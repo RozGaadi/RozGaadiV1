@@ -206,15 +206,8 @@ fun WorkerDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
         Text(text = "Worker's Toolkit", fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 24.dp))
         
         ServiceCard(title = "Find Nearby Jobs", description = "See work opportunities in ${jobViewModel.userCity}.", icon = Icons.Default.Work, color = Color(0xFFE57373), onClick = { onNavigate("NearbyJobs") })
-        Spacer(modifier = Modifier.height(16.dp))
-        ServiceCard(title = "Open Calculator", description = "Quick math for your work.", icon = Icons.Default.Calculate, color = Color(0xFF42A5F5), onClick = { onNavigate("Calculator") })
-        Spacer(modifier = Modifier.height(16.dp))
-        ServiceCard(title = "Google Search", description = "Search for Hunar & Avsar.", icon = Icons.Default.Search, color = Color(0xFF66BB6A), onClick = { onNavigate("GoogleSearch") })
-        Spacer(modifier = Modifier.height(16.dp))
-        ServiceCard(title = "Snake and Ladder", description = "Relax with a classic game.", icon = Icons.Default.Casino, color = Color(0xFFFFA726), onClick = { onNavigate("SnakeAndLadder") })
 
         Spacer(modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { onNavigate("RecordAudio") }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(12.dp)) { Icon(Icons.Default.Mic, contentDescription = null); Spacer(modifier = Modifier.width(8.dp)); Text("Change Welcome Audio", fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -246,10 +239,21 @@ fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, 
                 items(jobViewModel.myJobs) { job ->
                     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = job.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = job.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                                Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(job.type) }
+                                IconButton(onClick = { jobViewModel.deleteJob(job.id, authViewModel.currentUserId) }) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete Job", tint = MaterialTheme.colorScheme.error)
+                                }
+                            }
                             Text(text = "Location: ${job.city}", fontSize = 12.sp, color = Color.Gray)
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(text = job.description, fontSize = 14.sp)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                Text("Workers needed: ${job.countOfPeople}", fontSize = 12.sp)
+                                Text("Cost/Person: ₹${job.laborCostPerPerson}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -263,46 +267,110 @@ fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, 
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onJobPosted: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Post Opportunity", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(24.dp))
-        OutlinedTextField(value = jobViewModel.jobTitle, onValueChange = { jobViewModel.jobTitle = it }, label = { Text("Job Title") }, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(value = jobViewModel.jobDescription, onValueChange = { jobViewModel.jobDescription = it }, label = { Text("Job Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        if (jobViewModel.isPosting) CircularProgressIndicator()
-        else {
-            Button(onClick = {
-                jobViewModel.postJob(authViewModel.currentUserId, authViewModel.currentUserName) { success ->
-                    if (success) onJobPosted()
+    var expanded by remember { mutableStateOf(false) }
+    val jobTypes = com.example.myapplication.model.JobFactory.availableTypes
+
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Post Opportunity", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = jobViewModel.jobType,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Work Type") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        jobTypes.forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(type) },
+                                onClick = {
+                                    jobViewModel.jobType = type
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
                 }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Post to ${jobViewModel.userCity}") }
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(value = jobViewModel.jobTitle, onValueChange = { jobViewModel.jobTitle = it }, label = { Text("Job Title") }, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(value = jobViewModel.jobDescription, onValueChange = { jobViewModel.jobDescription = it }, label = { Text("Job Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = jobViewModel.countOfPeople, 
+                        onValueChange = { jobViewModel.countOfPeople = it }, 
+                        label = { Text("Workers Needed") }, 
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = jobViewModel.laborCostPerPerson, 
+                        onValueChange = { jobViewModel.laborCostPerPerson = it }, 
+                        label = { Text("Cost/Person") }, 
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(32.dp))
+                
+                if (jobViewModel.isPosting) CircularProgressIndicator()
+                else {
+                    Button(onClick = {
+                        jobViewModel.postJob(authViewModel.currentUserId, authViewModel.currentUserName) { success ->
+                            if (success) onJobPosted()
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Post to ${jobViewModel.userCity}") }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun NearbyJobsScreen(jobViewModel: JobViewModel) {
-    LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity) }
+fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel) {
+    LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Jobs in ${jobViewModel.userCity}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
         
-        if (jobViewModel.isLoadingJobs) Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        else if (jobViewModel.nearbyJobs.isEmpty()) Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("No jobs found nearby.") }
+        if (jobViewModel.isLoadingJobs) Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        else if (jobViewModel.nearbyJobs.isEmpty()) Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text("No jobs found nearby.") }
         else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(jobViewModel.nearbyJobs) { job ->
                     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = job.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = job.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                                Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) { Text(job.type) }
+                            }
                             Text(text = "By: ${job.providerName}", fontSize = 14.sp, color = Color.Gray)
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(text = job.description, fontSize = 16.sp)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                Text("Workers: ${job.countOfPeople}", fontWeight = FontWeight.SemiBold)
+                                Text("Cost: ₹${job.laborCostPerPerson}", fontWeight = FontWeight.SemiBold, color = Color(0xFF2E7D32))
+                            }
                         }
                     }
                 }
