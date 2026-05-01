@@ -8,6 +8,7 @@ interface JobRepository {
     fun postJob(job: Job, onComplete: (Boolean) -> Unit)
     fun getJobsByCity(city: String, onResult: (List<Job>) -> Unit)
     fun getMyJobs(providerId: String, onResult: (List<Job>) -> Unit)
+    fun deleteJob(jobId: String, onComplete: (Boolean) -> Unit)
 }
 
 class FirebaseJobRepository : JobRepository {
@@ -16,9 +17,13 @@ class FirebaseJobRepository : JobRepository {
     override fun postJob(job: Job, onComplete: (Boolean) -> Unit) {
         val jobsRef = db.reference.child("jobs")
         val jobId = jobsRef.push().key ?: return
-        val newJob = job.copy(id = jobId, city = job.city.lowercase())
-        Log.d("JobRepository", "Posting job to path /jobs/$jobId: $newJob")
-        jobsRef.child(jobId).setValue(newJob).addOnCompleteListener { task ->
+        
+        // Update the job object with the generated ID and lowercase city
+        job.id = jobId
+        job.city = job.city.lowercase()
+        
+        Log.d("JobRepository", "Posting job to path /jobs/$jobId: $job")
+        jobsRef.child(jobId).setValue(job).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Log.d("JobRepository", "Post job successful")
             } else {
@@ -73,5 +78,12 @@ class FirebaseJobRepository : JobRepository {
                     onResult(emptyList())
                 }
             }
+    }
+
+    override fun deleteJob(jobId: String, onComplete: (Boolean) -> Unit) {
+        Log.d("JobRepository", "Deleting job: $jobId")
+        db.reference.child("jobs").child(jobId).removeValue().addOnCompleteListener { task ->
+            onComplete(task.isSuccessful)
+        }
     }
 }

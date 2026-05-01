@@ -89,11 +89,9 @@ fun AppNavigation() {
                 Screen.Login -> LoginScreen(
                     viewModel = authViewModel,
                     onLoginSuccess = { 
-                        if (jobViewModel.userCity.isEmpty()) {
-                            currentScreen = Screen.LocationCapture
-                        } else {
-                            currentScreen = Screen.RoleSelection
-                        }
+                        // Always force location capture on login as requested
+                        jobViewModel.userCity = "" 
+                        currentScreen = Screen.LocationCapture
                     },
                     onNavigateToSignup = { currentScreen = Screen.Signup },
                     onNavigateToForgot = { currentScreen = Screen.ForgotPassword }
@@ -136,7 +134,10 @@ fun AppNavigation() {
                     jobViewModel = jobViewModel,
                     onJobPosted = { currentScreen = Screen.ProviderHome }
                 )
-                Screen.NearbyJobs -> NearbyJobsScreen(jobViewModel = jobViewModel)
+                Screen.NearbyJobs -> NearbyJobsScreen(
+                    authViewModel = authViewModel,
+                    jobViewModel = jobViewModel
+                )
             }
         }
     }
