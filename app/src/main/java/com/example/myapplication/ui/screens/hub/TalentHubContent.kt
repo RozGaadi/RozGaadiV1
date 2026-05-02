@@ -2,6 +2,7 @@ package com.example.myapplication.ui.screens.hub
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +16,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -80,7 +83,7 @@ fun TalentHubContent(
 @Composable
 private fun ProfileIconButton(userName: String, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp), shadowElevation = 4.dp) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = userName.take(1).uppercase(), 
@@ -129,17 +132,25 @@ private fun TalentSummary(
     onViewApproved: () -> Unit
 ) {
     Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-        Text("MY ACCOUNT", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-        Surface(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text("Welcome Back,", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                Text(userName, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+        SectionHeader("MY ACCOUNT")
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), 
+            shape = RoundedCornerShape(32.dp), 
+            color = MaterialTheme.colorScheme.surface, 
+            shadowElevation = 8.dp, 
+            border = androidx.compose.foundation.BorderStroke(1.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)))
+        ) {
+            Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), Color.Transparent)))) {
+                Column(modifier = Modifier.padding(28.dp)) {
+                    Text("Ready to Work,", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(userName, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-1).sp)
+                }
             }
         }
         
-        Spacer(modifier = Modifier.height(24.dp))
-        Text("WORKER DASHBOARD", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(32.dp))
+        SectionHeader("WORKER DASHBOARD")
+        Spacer(modifier = Modifier.height(12.dp))
         
         SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, onFindWork)
         SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), onViewRaised)
@@ -150,24 +161,31 @@ private fun TalentSummary(
 @Composable
 private fun SummaryTile(title: String, subtitle: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
+        shadowElevation = 6.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
     ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(48.dp), shape = RoundedCornerShape(12.dp), color = color.copy(alpha = 0.1f)) {
-                Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = color) }
+        Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.05f), Color.Transparent)))) {
+            Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(modifier = Modifier.size(52.dp), shape = RoundedCornerShape(14.dp), color = color.copy(alpha = 0.15f)) {
+                    Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = color, modifier = Modifier.size(24.dp)) }
+                }
+                Spacer(modifier = Modifier.width(20.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = color.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            }
-            Icon(Icons.Default.ChevronRight, null, tint = Color.Gray, modifier = Modifier.size(20.dp))
         }
     }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 8.dp), letterSpacing = 1.sp)
 }
 
 @Composable
@@ -188,15 +206,27 @@ private fun ApplicationStatusTile(app: JobApplication) {
     val context = LocalContext.current
     Surface(
         modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.3f))
+        shadowElevation = 4.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.2f))
     ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = status.color.copy(alpha = 0.1f)) {
+                Box(contentAlignment = Alignment.Center) { Icon(
+                    imageVector = when(status) {
+                        ApplicationStatus.Pending -> Icons.Default.Timer
+                        ApplicationStatus.Accepted -> Icons.Default.CheckCircle
+                        ApplicationStatus.Rejected -> Icons.Default.Cancel
+                    },
+                    contentDescription = null,
+                    tint = status.color
+                ) }
+            }
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.ExtraBold)
+                Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.Black)
                 if (status == ApplicationStatus.Accepted) {
                     Text(text = "Provider Phone: ${app.providerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
                 }
@@ -211,16 +241,6 @@ private fun ApplicationStatusTile(app: JobApplication) {
                 ) {
                     Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
                 }
-            } else {
-                Icon(
-                    imageVector = when(status) {
-                        ApplicationStatus.Pending -> Icons.Default.Timer
-                        ApplicationStatus.Rejected -> Icons.Default.Cancel
-                        else -> Icons.Default.Info
-                    },
-                    contentDescription = null,
-                    tint = status.color
-                )
             }
         }
     }

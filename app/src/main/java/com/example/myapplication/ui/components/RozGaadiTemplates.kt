@@ -26,10 +26,12 @@ fun RozGaadiScreen(
 ) {
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
     val background = MaterialTheme.colorScheme.background
+    val surface = MaterialTheme.colorScheme.surface
     val gradientBrush = remember(primaryContainer, background) {
         Brush.verticalGradient(
             colors = listOf(
-                primaryContainer.copy(alpha = 0.2f),
+                primaryContainer.copy(alpha = 0.15f),
+                background.copy(alpha = 0.95f),
                 background
             )
         )

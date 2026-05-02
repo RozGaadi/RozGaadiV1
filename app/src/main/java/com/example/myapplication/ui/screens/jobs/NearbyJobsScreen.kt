@@ -29,6 +29,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
         workerPhone = authViewModel.currentUserMobile,
         onNavigate = onNavigate,
         onRefresh = onRefresh,
+        onChangeLocation = { onNavigate("LocationCapture") },
         onBack = onBack
     )
 }

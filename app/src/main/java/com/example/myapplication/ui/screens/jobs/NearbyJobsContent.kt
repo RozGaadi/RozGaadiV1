@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ fun NearbyJobsContent(
     workerPhone: String,
     onNavigate: (String) -> Unit,
     onRefresh: () -> Unit,
+    onChangeLocation: () -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -99,12 +101,22 @@ fun NearbyJobsContent(
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = "Current City: $userCity",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Black,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Current City",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = userCity.ifBlank { "Not Set" },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            IconButton(onClick = onChangeLocation) {
+                                Icon(Icons.Default.EditLocation, "Change Location", tint = MaterialTheme.colorScheme.primary)
+                            }
                         }
                     }
                 }
@@ -234,7 +246,7 @@ private fun JobDiscoveryTile(
                             Icons.Default.Verified, 
                             contentDescription = "Verified", 
                             modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = Color(0xFF2E7D32)
                         )
                     }
                     Text(
@@ -297,15 +309,15 @@ private fun JobDiscoveryTile(
                 Button(
                     onClick = {
                         if (currentUserId.isBlank()) {
-                            android.widget.Toast.makeText(context, "Please sign in to send interest", android.widget.Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
                         } else if (workerPhone.isBlank()) {
-                            android.widget.Toast.makeText(context, "Profile incomplete: Please ensure your mobile number is set in Profile", android.widget.Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Profile incomplete: Please ensure your mobile number is set in Profile", Toast.LENGTH_LONG).show()
                         } else {
                             onApply(job, currentUserId, workerName, workerPhone) { success ->
                                 if (success) {
-                                    android.widget.Toast.makeText(context, "Interest sent successfully!", android.widget.Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    android.widget.Toast.makeText(context, "Interest failed: Ensure you have a stable connection", android.widget.Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Interest failed: Ensure you have a stable connection", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }

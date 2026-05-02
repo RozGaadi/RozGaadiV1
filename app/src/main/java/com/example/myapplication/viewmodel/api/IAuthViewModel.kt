@@ -11,6 +11,7 @@ interface IAuthViewModel {
     var password: String
     var confirmPassword: String
     var isLoading: Boolean
+    var isDetectingAddress: Boolean
     var errorMessage: String?
     var validationErrors: Set<String>
     

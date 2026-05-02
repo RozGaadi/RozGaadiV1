@@ -30,6 +30,7 @@ import com.example.myapplication.viewmodel.api.IAuthViewModel
 fun ProfileContent(
     viewModel: IAuthViewModel,
     userCity: String,
+    onAutoDetectAddress: () -> Unit,
     onLogout: () -> Unit,
     onChangeLocation: () -> Unit,
     onBack: () -> Unit
@@ -145,53 +146,37 @@ fun ProfileContent(
                     onValueChange = { viewModel.mobileNumber = it }
                 )
 
-                ProfileInfoItem(
-                    icon = Icons.Default.Home,
-                    label = "Full Address",
-                    value = viewModel.userAddress,
-                    isEditing = isEditing,
-                    onValueChange = { viewModel.userAddress = it },
-                    placeholder = "Add your address"
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                SectionHeader("Location Settings")
-
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 2.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(44.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                Column {
+                    ProfileInfoItem(
+                        icon = Icons.Default.Home,
+                        label = "Full Address",
+                        value = viewModel.userAddress,
+                        isEditing = isEditing,
+                        onValueChange = { viewModel.userAddress = it },
+                        placeholder = "Add your address"
+                    )
+                    if (isEditing) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            if (viewModel.isDetectingAddress) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Detecting...", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            } else {
+                                TextButton(onClick = onAutoDetectAddress) {
+                                    Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Auto-detect current", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
                             }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(text = "Work City", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(text = userCity.ifBlank { "Not Set" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
-                        IconButton(onClick = onChangeLocation) {
-                            Icon(Icons.Default.EditLocation, contentDescription = "Change City", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
-                
-                Spacer(modifier = Modifier.height(24.dp))
+
+                Spacer(modifier = Modifier.height(32.dp))
             }
 
             // Fixed Bottom Area (Footer + Sign Out)
@@ -202,7 +187,7 @@ fun ProfileContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 RozGaadiFooter(
-                    infoText = "Keep your profile and city updated to receive relevant jobs.",
+                    infoText = "Keep your profile and details updated.",
                     showBranding = false,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
