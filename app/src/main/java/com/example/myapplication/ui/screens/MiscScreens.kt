@@ -29,14 +29,8 @@ import com.example.myapplication.viewmodel.impl.AuthViewModel
 import kotlinx.coroutines.delay
 import java.io.File
 
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import com.example.myapplication.utils.LanguageConfig
-
 @Composable
 fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
-    val languages = LanguageConfig.supportedLanguages
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -60,19 +54,9 @@ fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
         
         Spacer(modifier = Modifier.height(48.dp))
         
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            items(languages) { lang ->
-                LanguageCard(
-                    title = lang.nativeName,
-                    subTitle = lang.nativeDescription,
-                    code = lang.code,
-                    onClick = onLanguageSelected
-                )
-            }
-        }
+        LanguageCard(title = "English", subTitle = "Apply for work in English", code = "en", onClick = onLanguageSelected)
+        Spacer(modifier = Modifier.height(16.dp))
+        LanguageCard(title = "हिंदी", subTitle = "काम के लिए हिंदी में आवेदन करें", code = "hi", onClick = onLanguageSelected)
     }
 }
 
