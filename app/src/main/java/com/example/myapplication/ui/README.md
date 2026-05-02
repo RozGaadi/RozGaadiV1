@@ -3,13 +3,20 @@
 The UI layer is responsible for the visual representation of the app and user interaction, built using Jetpack Compose.
 
 ## Structure
-- **`components/`**: Reusable UI atoms and molecules (e.g., `RoleCard`, `ServiceCard`). These are the building blocks of the UI.
+- **`components/`**: Reusable UI atoms like `RoleCard` and `ServiceCard`.
 - **`screens/`**:
-    - **`api/` (Stateless)**: Definitions of screens that only take data and callbacks. They have no dependency on ViewModels, making them highly extensible and testable.
-    - **`impl/` (Stateful)**: Implementations that connect the stateless screens to specific ViewModels or state providers.
-- **`theme/`**: The Design System, defining colors, typography, and shapes.
+    - **`api/` (Stateless)**: Definitions of screens that only take data and callbacks.
+    - **`impl/` (Stateful Implementation)**: The actual layout logic for the screens.
+    - **`DashboardScreens.kt`**: The stateful wrapper connecting logic to the UI.
+
+## Navigation Flow
+1. **Authentication**: Login/Signup.
+2. **Location**: Mandatory city capture on every login.
+3. **Dashboard**: Role-based selection (Worker/Provider).
+4. **Job Search**: Workers view nearby jobs and click to see full details (including address and contact).
+5. **Interest**: Workers click "Interested" to notify the provider.
+6. **Provider Management**: Providers see interested workers directly on their job cards.
 
 ## Scaling & Extensibility
-1.  **Atomic Design**: Changes to a component in `components/` reflect everywhere, ensuring brand consistency.
-2.  **State Hoisting**: By separating UI from logic (api/ vs impl/), we can swap out the logic (e.g., for A/B testing) without rewriting the UI code.
-3.  **Theming**: The implementation-agnostic theme allows for easy addition of Dark Mode or white-labeling.
+1.  **Atomic Design**: Centralized components ensure consistency.
+2.  **State Hoisting**: Separation of UI and logic (api vs impl) allows for easy UI testing and swapping.
