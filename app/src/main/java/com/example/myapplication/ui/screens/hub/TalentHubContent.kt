@@ -103,7 +103,8 @@ fun TalentHubContent(
             
             RozGaadiFooter(
                 infoText = "Showing jobs in $userCity based on your location.",
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 8.dp),
+                showBranding = false
             )
         }
     }

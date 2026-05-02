@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RozGaadiFooter(
     modifier: Modifier = Modifier,
-    infoText: String? = null
+    infoText: String? = null,
+    showBranding: Boolean = true
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val isWideScreen = maxWidth > 600.dp
@@ -33,43 +34,47 @@ fun RozGaadiFooter(
                 .padding(horizontal = if (isWideScreen) 48.dp else 0.dp)
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+            color = if (showBranding) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else Color.Transparent,
+            border = if (showBranding) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)) else null
         ) {
             Column(
                 modifier = Modifier.padding(if (isWideScreen) 24.dp else 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Main Branding Row
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Stars, 
-                        contentDescription = null, 
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Empowering Hunar, Connecting Avsar",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center
-                    )
+                // Main Branding Row (Anthum)
+                if (showBranding) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Stars, 
+                            contentDescription = null, 
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Empowering Hunar, Connecting Avsar",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
                 
                 // Optional Info Row
                 if (infoText != null) {
-                    HorizontalDivider(
-                        thickness = 0.5.dp, 
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                        modifier = Modifier.padding(horizontal = 32.dp)
-                    )
+                    if (showBranding) {
+                        HorizontalDivider(
+                            thickness = 0.5.dp, 
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                            modifier = Modifier.padding(horizontal = 32.dp)
+                        )
+                    }
                     
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

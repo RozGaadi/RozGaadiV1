@@ -183,7 +183,8 @@ fun JobDetailsContent(
                     
                     item {
                         RozGaadiFooter(
-                            infoText = "Review the overview and provider details before showing interest."
+                            infoText = "Review the overview and provider details before showing interest.",
+                            showBranding = false
                         )
                     }
                 }

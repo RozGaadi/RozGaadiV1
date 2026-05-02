@@ -300,7 +300,8 @@ fun RecruitHubContent(
             }
             
             RozGaadiFooter(
-                infoText = if (myJobs.isNotEmpty()) "You have ${myJobs.size} active opportunities posted." else "Post your first job to find talent nearby."
+                infoText = if (myJobs.isNotEmpty()) "You have ${myJobs.size} active opportunities posted." else "Post your first job to find talent nearby.",
+                showBranding = false
             )
         }
     }

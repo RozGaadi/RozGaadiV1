@@ -238,7 +238,8 @@ fun NearbyJobsContent(
             Spacer(modifier = Modifier.weight(1f))
             
             RozGaadiFooter(
-                infoText = "Tap on 'Interested' to let the provider know you are available."
+                infoText = "Tap on 'Interested' to let the provider know you are available.",
+                showBranding = false
             )
         }
     }
