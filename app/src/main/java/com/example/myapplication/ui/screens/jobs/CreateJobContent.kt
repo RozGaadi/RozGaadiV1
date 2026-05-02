@@ -3,6 +3,7 @@ package com.example.myapplication.ui.screens.jobs
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +28,7 @@ fun CreateJobContent(
     jobPosting: IJobPosting,
     userCity: String,
     onPostJob: () -> Unit,
+    onAutoDetectAddress: () -> Unit,
     onBack: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -118,14 +121,40 @@ fun CreateJobContent(
             }
 
             item {
-                OutlinedTextField(
-                    value = jobPosting.jobAddress, 
-                    onValueChange = { jobPosting.jobAddress = it }, 
-                    label = { Text("Work Location / Address") }, 
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Place, null) }
-                )
+                Column {
+                    OutlinedTextField(
+                        value = jobPosting.jobAddress, 
+                        onValueChange = { jobPosting.jobAddress = it }, 
+                        label = { Text("Exact Work Address") }, 
+                        placeholder = { Text("Enter street, landmark, etc.") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingIcon = {
+                            if (jobPosting.jobAddress.isNotBlank()) {
+                                Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                        )
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        TextButton(
+                            onClick = onAutoDetectAddress,
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
 
             item {

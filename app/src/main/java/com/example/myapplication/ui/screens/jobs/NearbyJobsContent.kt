@@ -225,7 +225,7 @@ fun NearbyJobsContent(
                                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                                     ) {
-                                        Text("I'm Interested", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                                        Text("Interested", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
