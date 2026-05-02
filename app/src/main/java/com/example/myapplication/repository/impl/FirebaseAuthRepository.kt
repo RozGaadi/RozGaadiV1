@@ -63,7 +63,12 @@ class FirebaseAuthRepository : AuthRepository {
                 val email = task.result.value.toString()
                 auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { authTask ->
                     if (authTask.isSuccessful) {
-                        onResult(true, null)
+                        val user = auth.currentUser
+                        if (user?.isEmailVerified == true) {
+                            onResult(true, null)
+                        } else {
+                            onResult(false, "firstly verify the email then u can login")
+                        }
                     } else {
                         onResult(false, authTask.exception?.message)
                     }

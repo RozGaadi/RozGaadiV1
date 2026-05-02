@@ -5,6 +5,7 @@ import java.io.File
 interface IAuthViewModel {
     var username: String
     var email: String
+    var countryCode: String
     var mobileNumber: String
     var password: String
     var confirmPassword: String

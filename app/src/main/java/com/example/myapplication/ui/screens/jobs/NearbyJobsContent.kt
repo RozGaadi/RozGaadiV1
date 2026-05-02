@@ -266,6 +266,8 @@ fun NearbyJobsContent(
                                         onClick = {
                                             if (currentUserId.isBlank()) {
                                                 Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
+                                            } else if (workerPhone.isBlank()) {
+                                                Toast.makeText(context, "Profile incomplete: Please ensure your mobile number is set in Profile", Toast.LENGTH_LONG).show()
                                             } else {
                                                 jobDiscovery.applyForJob(
                                                     job = job,

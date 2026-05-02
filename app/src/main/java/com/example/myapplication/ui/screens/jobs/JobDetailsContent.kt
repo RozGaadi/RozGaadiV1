@@ -35,8 +35,6 @@ fun JobDetailsContent(
     onBack: () -> Unit,
     onInterestClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(
             modifier = Modifier
@@ -141,6 +139,9 @@ fun JobDetailsContent(
                         DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
                         DetailItem(icon = Icons.Default.Groups, label = "Team Size Needed", value = "${job.countOfPeople} Workers")
                         DetailItem(icon = Icons.Default.Payments, label = "Daily Wage Offering", value = "₹${job.laborCostPerPerson} per person")
+                        if (job.secondaryPhone.isNotBlank()) {
+                            DetailItem(icon = Icons.Default.PhoneIphone, label = "Alternative Contact", value = job.secondaryPhone)
+                        }
                         
                         Spacer(modifier = Modifier.height(32.dp))
                         
@@ -166,24 +167,11 @@ fun JobDetailsContent(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                                    val registrationYear = if (providerProfile != null) {
-                                        val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
+                                    val registrationDate = if (providerProfile != null) {
+                                        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
                                         sdf.format(Date(providerProfile.createdAt))
-                                    } else "2024"
-                                    Text(text = "Verified Provider since $registrationYear", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                                }
-                                if (job.providerPhone.isNotBlank()) {
-                                    IconButton(
-                                        onClick = {
-                                            val intent = Intent(Intent.ACTION_DIAL).apply {
-                                                data = Uri.parse("tel:${job.providerPhone}")
-                                            }
-                                            context.startActivity(intent)
-                                        },
-                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                                    ) {
-                                        Icon(Icons.Default.Call, contentDescription = "Call", tint = Color.White)
-                                    }
+                                    } else "January 2024"
+                                    Text(text = "Verified Provider since $registrationDate", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                         }

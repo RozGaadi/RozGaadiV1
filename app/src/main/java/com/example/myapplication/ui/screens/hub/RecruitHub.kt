@@ -23,9 +23,10 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
             onNavigate("CreateJob")
         }
     }
-    val onPostNewClick = remember(jobViewModel, onNavigate) {
+    val onPostNewClick = remember(jobViewModel, onNavigate, authViewModel.currentUserMobile) {
         {
             jobViewModel.clearForm()
+            jobViewModel.initializeProviderDetails(authViewModel.currentUserMobile)
             onNavigate("CreateJob")
         }
     }

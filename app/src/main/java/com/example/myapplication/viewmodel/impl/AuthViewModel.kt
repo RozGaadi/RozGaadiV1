@@ -11,6 +11,7 @@ import java.io.File
 class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuthViewModel {
     override var username by mutableStateOf("")
     override var email by mutableStateOf("")
+    override var countryCode by mutableStateOf("+91")
     override var mobileNumber by mutableStateOf("")
     override var password by mutableStateOf("")
     override var confirmPassword by mutableStateOf("")
@@ -19,11 +20,20 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override var errorMessage by mutableStateOf<String?>(null)
     override var validationErrors by mutableStateOf<Set<String>>(emptySet())
 
+    private var _userId by mutableStateOf("")
+    override val currentUserId: String get() = _userId.ifBlank { repository.currentUserId }
+    
     override val currentUserName: String get() = repository.currentUserName
     override val currentUserEmail: String get() = repository.currentUserEmail
-    override val currentUserId: String get() = repository.currentUserId
     override var currentUserMobile by mutableStateOf("")
     override val isEmailVerified: Boolean get() = repository.isEmailVerified
+
+    init {
+        _userId = repository.currentUserId
+        if (_userId.isNotBlank()) {
+            fetchCurrentUserProfile()
+        }
+    }
 
     override fun login(onSuccess: () -> Unit) {
         login(username, password, onSuccess)
@@ -38,7 +48,13 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         errorMessage = null
         repository.login(usernameOverride, passwordOverride) { success, error ->
             isLoading = false
-            if (success) onSuccess() else errorMessage = error
+            if (success) {
+                _userId = repository.currentUserId
+                fetchCurrentUserProfile()
+                onSuccess()
+            } else {
+                errorMessage = error
+            }
         }
     }
 
@@ -64,7 +80,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         }
         isLoading = true
         errorMessage = null
-        repository.signup(username, email, password, mobileNumber) { success, error ->
+        val fullMobile = "${countryCode} ${mobileNumber}"
+        repository.signup(username, email, password, fullMobile) { success, error ->
             isLoading = false
             if (success) onSuccess() else errorMessage = error
         }
@@ -82,6 +99,11 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     }
 
     override fun clearState() {
+        username = ""
+        email = ""
+        mobileNumber = ""
+        password = ""
+        confirmPassword = ""
         errorMessage = null
         validationErrors = emptySet()
     }

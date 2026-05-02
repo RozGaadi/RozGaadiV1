@@ -9,6 +9,8 @@ interface IJobPosting {
     var jobRequirements: String
     var providerPhone: String
     var countryCode: String
+    var secondaryPhone: String
+    var secondaryCountryCode: String
     var jobType: String
     var countOfPeople: String
     var laborCostPerPerson: String
@@ -18,6 +20,7 @@ interface IJobPosting {
     var validationErrors: Set<String>
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
+    fun initializeProviderDetails(phone: String)
     fun onFieldChanged(field: String)
     fun prepareEdit(job: Job)
     fun clearForm()

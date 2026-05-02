@@ -106,6 +106,34 @@ fun CreateJobContent(
                         }
                     }
                 }
+
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CountryCodePicker(
+                                selectedCode = jobPosting.secondaryCountryCode, 
+                                onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
+                                modifier = Modifier.width(110.dp)
+                            )
+                            OutlinedTextField(
+                                value = jobPosting.secondaryPhone, 
+                                onValueChange = { 
+                                    val digitsOnly = it.filter { char -> char.isDigit() }
+                                    if (digitsOnly.length <= 12) {
+                                        jobPosting.secondaryPhone = digitsOnly
+                                    }
+                                }, 
+                                placeholder = { Text("Secondary number") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                singleLine = true
+                            )
+                        }
+                    }
+                }
                 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -218,14 +246,45 @@ fun CreateJobContent(
                             OutlinedTextField(
                                 value = jobPosting.providerPhone, 
                                 onValueChange = { 
-                                    jobPosting.providerPhone = it
-                                    jobPosting.onFieldChanged("providerPhone")
+                                    val digitsOnly = it.filter { char -> char.isDigit() }
+                                    if (digitsOnly.length <= 12) {
+                                        jobPosting.providerPhone = digitsOnly
+                                        jobPosting.onFieldChanged("providerPhone")
+                                    }
                                 }, 
                                 placeholder = { Text("9876543210") },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 isError = jobPosting.validationErrors.contains("providerPhone"),
                                 leadingIcon = { Icon(Icons.Default.Phone, null) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                singleLine = true
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CountryCodePicker(
+                                selectedCode = jobPosting.secondaryCountryCode, 
+                                onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
+                                modifier = Modifier.width(110.dp)
+                            )
+                            OutlinedTextField(
+                                value = jobPosting.secondaryPhone, 
+                                onValueChange = { 
+                                    val digitsOnly = it.filter { char -> char.isDigit() }
+                                    if (digitsOnly.length <= 12) {
+                                        jobPosting.secondaryPhone = digitsOnly
+                                    }
+                                }, 
+                                placeholder = { Text("Secondary number") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 singleLine = true
                             )
@@ -264,6 +323,34 @@ fun CreateJobContent(
                                 leadingIcon = { Icon(Icons.Default.Payments, null) },
                                 isError = jobPosting.validationErrors.contains("laborCostPerPerson"),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CountryCodePicker(
+                                selectedCode = jobPosting.secondaryCountryCode, 
+                                onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
+                                modifier = Modifier.width(110.dp)
+                            )
+                            OutlinedTextField(
+                                value = jobPosting.secondaryPhone, 
+                                onValueChange = { 
+                                    val digitsOnly = it.filter { char -> char.isDigit() }
+                                    if (digitsOnly.length <= 12) {
+                                        jobPosting.secondaryPhone = digitsOnly
+                                    }
+                                }, 
+                                placeholder = { Text("Secondary number") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 singleLine = true
                             )
                         }

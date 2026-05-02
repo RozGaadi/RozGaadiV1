@@ -98,7 +98,7 @@ fun SignupScreen(
                             viewModel.email = it
                             viewModel.onFieldChanged("email")
                         }, 
-                        placeholder = { Text("example@gmail.com") },
+                        placeholder = { Text("Enter gmail Id") },
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
@@ -112,18 +112,21 @@ fun SignupScreen(
 
                     MandatoryLabel("Mobile Number", hasError = viewModel.validationErrors.contains("mobileNumber"))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        var countryCode by remember { mutableStateOf("+91") }
                         CountryCodePicker(
-                            selectedCode = countryCode, 
-                            onCodeSelected = { countryCode = it }, 
+                            selectedCode = viewModel.countryCode, 
+                            onCodeSelected = { viewModel.countryCode = it }, 
                             modifier = Modifier.width(110.dp)
                         )
                         OutlinedTextField(
                             value = viewModel.mobileNumber, 
                             onValueChange = { 
-                                viewModel.mobileNumber = it
-                                viewModel.onFieldChanged("mobileNumber")
+                                val digitsOnly = it.filter { char -> char.isDigit() }
+                                if (digitsOnly.length <= 12) {
+                                    viewModel.mobileNumber = digitsOnly
+                                    viewModel.onFieldChanged("mobileNumber")
+                                }
                             }, 
+                            placeholder = { Text("Enter Mobile number") },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                             isError = viewModel.validationErrors.contains("mobileNumber"),

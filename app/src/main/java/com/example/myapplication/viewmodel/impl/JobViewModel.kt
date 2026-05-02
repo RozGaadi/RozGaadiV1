@@ -19,6 +19,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var jobRequirements by mutableStateOf("")
     override var providerPhone by mutableStateOf("")
     override var countryCode by mutableStateOf("+91")
+    override var secondaryPhone by mutableStateOf("")
+    override var secondaryCountryCode by mutableStateOf("+91")
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
     override var laborCostPerPerson by mutableStateOf("0")
@@ -67,6 +69,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             address = jobAddress
             requirements = jobRequirements
             this.providerPhone = "${this@JobViewModel.countryCode} ${this@JobViewModel.providerPhone}"
+            this.secondaryPhone = if (this@JobViewModel.secondaryPhone.isNotBlank()) 
+                "${this@JobViewModel.secondaryCountryCode} ${this@JobViewModel.secondaryPhone}" 
+                else ""
             this.providerId = providerId
             this.providerName = providerName
             countOfPeople = this@JobViewModel.countOfPeople.toIntOrNull() ?: 1
@@ -83,6 +88,18 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
+    override fun initializeProviderDetails(phone: String) {
+        if (phone.isNotBlank()) {
+            val parts = phone.split(" ", limit = 2)
+            if (parts.size == 2) {
+                countryCode = parts[0]
+                providerPhone = parts[1]
+            } else {
+                providerPhone = phone
+            }
+        }
+    }
+
     override fun onFieldChanged(field: String) {
         if (validationErrors.contains(field)) {
             validationErrors = validationErrors.toMutableSet().apply { remove(field) }
@@ -95,7 +112,29 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         jobDescription = job.description
         jobAddress = job.address
         jobRequirements = job.requirements
-        providerPhone = job.providerPhone
+        
+        // Parse primary phone
+        val primaryParts = job.providerPhone.split(" ", limit = 2)
+        if (primaryParts.size == 2) {
+            countryCode = primaryParts[0]
+            providerPhone = primaryParts[1]
+        } else {
+            providerPhone = job.providerPhone
+        }
+
+        // Parse secondary phone
+        if (job.secondaryPhone.isNotBlank()) {
+            val secondaryParts = job.secondaryPhone.split(" ", limit = 2)
+            if (secondaryParts.size == 2) {
+                secondaryCountryCode = secondaryParts[0]
+                secondaryPhone = secondaryParts[1]
+            } else {
+                secondaryPhone = job.secondaryPhone
+            }
+        } else {
+            secondaryPhone = ""
+        }
+
         jobType = job.type
         countOfPeople = job.countOfPeople.toString()
         laborCostPerPerson = job.laborCostPerPerson.toString()
@@ -108,6 +147,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         jobAddress = ""
         jobRequirements = ""
         providerPhone = ""
+        secondaryPhone = ""
         countOfPeople = "1"
         laborCostPerPerson = "0"
         validationErrors = emptySet()

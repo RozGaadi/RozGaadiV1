@@ -30,6 +30,7 @@ import com.example.myapplication.ui.utils.PreferencesManager
 fun ProfileContent(
     userName: String,
     userEmail: String,
+    userMobile: String,
     userCity: String,
     onLogout: () -> Unit,
     onChangeLocation: () -> Unit,
@@ -121,6 +122,14 @@ fun ProfileContent(
                     icon = Icons.Default.LocationOn, 
                     label = "Current Work City", 
                     value = userCity.ifBlank { "Not Set" }
+                )
+                
+                Spacer(modifier = Modifier.height(12.dp))
+
+                ProfileInfoRow(
+                    icon = Icons.Default.Phone, 
+                    label = "Contact Number", 
+                    value = userMobile.ifBlank { "Not Set" }
                 )
                 
                 Spacer(modifier = Modifier.height(32.dp))

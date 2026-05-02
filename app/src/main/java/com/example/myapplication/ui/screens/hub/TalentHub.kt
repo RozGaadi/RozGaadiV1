@@ -10,7 +10,10 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val currentUserId = authViewModel.currentUserId
     LaunchedEffect(currentUserId) {
-        jobViewModel.fetchMyApplications(currentUserId)
+        if (currentUserId.isNotBlank()) {
+            authViewModel.fetchCurrentUserProfile()
+            jobViewModel.fetchMyApplications(currentUserId)
+        }
     }
     
     val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
