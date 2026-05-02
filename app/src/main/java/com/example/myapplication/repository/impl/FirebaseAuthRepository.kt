@@ -118,4 +118,10 @@ class FirebaseAuthRepository : AuthRepository {
             onResult(null)
         }
     }
+
+    override fun updateUserProfile(user: User, onComplete: (Boolean) -> Unit) {
+        db.reference.child("users").child(user.id).setValue(user).addOnCompleteListener { task ->
+            onComplete(task.isSuccessful)
+        }
+    }
 }

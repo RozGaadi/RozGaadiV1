@@ -8,9 +8,10 @@ data class User(
     var username: String = "",
     var email: String = "",
     var mobileNumber: String = "",
+    var address: String = "",
     var createdAt: Long = System.currentTimeMillis()
 ) {
-    constructor() : this("", "", "", "", System.currentTimeMillis())
+    constructor() : this("", "", "", "", "", System.currentTimeMillis())
 
     fun getFormattedRegistrationDate(): String {
         val sdf = java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.getDefault())
