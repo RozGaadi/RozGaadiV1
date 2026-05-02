@@ -11,4 +11,6 @@ interface JobRepository {
     
     fun applyForJob(application: JobApplication, onComplete: (Boolean) -> Unit)
     fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit)
+    fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit)
+    fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit)
 }

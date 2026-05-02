@@ -29,8 +29,10 @@ class FirebaseAuthRepository : AuthRepository {
                         db.reference.child("usernames").child(username).setValue(email)
                         val profileUpdates = userProfileChangeRequest { displayName = username }
                         user?.updateProfile(profileUpdates)?.addOnCompleteListener {
-                            user.sendEmailVerification()
-                            onResult(true, null)
+                            user.reload().addOnCompleteListener {
+                                user.sendEmailVerification()
+                                onResult(true, null)
+                            }
                         }
                     } else {
                         onResult(false, authTask.exception?.message)

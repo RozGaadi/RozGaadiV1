@@ -86,9 +86,16 @@ class FirebaseJobRepository : JobRepository {
     }
 
     override fun applyForJob(application: JobApplication, onComplete: (Boolean) -> Unit) {
+        if (application.workerId.isBlank() || application.jobId.isBlank()) {
+            Log.e("FirebaseJobRepository", "Cannot apply: workerId or jobId is blank")
+            onComplete(false)
+            return
+        }
         val applicationId = applicationsRef.push().key ?: return
         application.id = applicationId
         applicationsRef.child(applicationId).setValue(application).addOnCompleteListener { task ->
+            if (task.isSuccessful) Log.d("FirebaseJobRepository", "Application sent: $applicationId")
+            else Log.e("FirebaseJobRepository", "Application failed: ${task.exception?.message}")
             onComplete(task.isSuccessful)
         }
     }
@@ -107,5 +114,27 @@ class FirebaseJobRepository : JobRepository {
                     onResult(emptyList())
                 }
             })
+    }
+
+    override fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit) {
+        applicationsRef.orderByChild("workerId").equalTo(workerId)
+            .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
+                override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    }
+                    onResult(apps)
+                }
+                override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                    onResult(emptyList())
+                }
+            })
+    }
+
+    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) {
+        applicationsRef.child(applicationId).child("status").setValue(status).addOnCompleteListener { task ->
+            onComplete(task.isSuccessful)
+        }
     }
 }

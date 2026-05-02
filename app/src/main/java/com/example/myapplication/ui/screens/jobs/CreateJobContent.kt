@@ -18,6 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.CountryCodePicker
+import com.example.myapplication.ui.components.MandatoryLabel
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
@@ -66,75 +68,95 @@ fun CreateJobContent(
                 }
 
                 item {
-                    ExposedDropdownMenuBox(
-                        expanded = expanded,
-                        onExpandedChange = { expanded = !expanded },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
-                        OutlinedTextField(
-                            value = jobPosting.jobType,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Work Category") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            leadingIcon = { Icon(metadata.icon, null) }
-                        )
-                        ExposedDropdownMenu(
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Work Category", hasError = jobPosting.validationErrors.contains("jobType"))
+                        ExposedDropdownMenuBox(
                             expanded = expanded,
-                            onDismissRequest = { expanded = false }
+                            onExpandedChange = { expanded = !expanded },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            jobTypes.forEach { type ->
-                                DropdownMenuItem(
-                                    text = { Text(type) },
-                                    onClick = {
-                                        jobPosting.jobType = type
-                                        expanded = false
-                                    },
-                                    leadingIcon = {
-                                        Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
-                                    }
-                                )
+                            val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
+                            OutlinedTextField(
+                                value = jobPosting.jobType,
+                                onValueChange = {},
+                                readOnly = true,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(metadata.icon, null) }
+                            )
+                            ExposedDropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                jobTypes.forEach { type ->
+                                    DropdownMenuItem(
+                                        text = { Text(type) },
+                                        onClick = {
+                                            jobPosting.jobType = type
+                                            jobPosting.onFieldChanged("jobType")
+                                            expanded = false
+                                        },
+                                        leadingIcon = {
+                                            Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
                 
                 item {
-                    OutlinedTextField(
-                        value = jobPosting.jobTitle, 
-                        onValueChange = { jobPosting.jobTitle = it }, 
-                        label = { Text("Short Title (e.g. Need Painter)") }, 
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Title, null) },
-                        singleLine = true
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Short Title", hasError = jobPosting.validationErrors.contains("jobTitle"))
+                        OutlinedTextField(
+                            value = jobPosting.jobTitle, 
+                            onValueChange = { 
+                                jobPosting.jobTitle = it
+                                jobPosting.onFieldChanged("jobTitle")
+                            }, 
+                            placeholder = { Text("e.g. Need Painter") }, 
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Title, null) },
+                            isError = jobPosting.validationErrors.contains("jobTitle"),
+                            singleLine = true
+                        )
+                    }
                 }
 
                 item {
-                    OutlinedTextField(
-                        value = jobPosting.jobDescription, 
-                        onValueChange = { jobPosting.jobDescription = it }, 
-                        label = { Text("Describe the Work") }, 
-                        modifier = Modifier.fillMaxWidth(), 
-                        minLines = 3,
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Description, null) }
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Describe the Work", hasError = jobPosting.validationErrors.contains("jobDescription"))
+                        OutlinedTextField(
+                            value = jobPosting.jobDescription, 
+                            onValueChange = { 
+                                jobPosting.jobDescription = it
+                                jobPosting.onFieldChanged("jobDescription")
+                            }, 
+                            modifier = Modifier.fillMaxWidth(), 
+                            minLines = 3,
+                            shape = RoundedCornerShape(12.dp),
+                            isError = jobPosting.validationErrors.contains("jobDescription"),
+                            leadingIcon = { Icon(Icons.Default.Description, null) }
+                        )
+                    }
                 }
 
                 item {
                     Column {
+                        MandatoryLabel("Exact Work Address", hasError = jobPosting.validationErrors.contains("jobAddress"))
                         OutlinedTextField(
                             value = jobPosting.jobAddress, 
-                            onValueChange = { jobPosting.jobAddress = it }, 
-                            label = { Text("Exact Work Address") }, 
+                            onValueChange = { 
+                                jobPosting.jobAddress = it
+                                jobPosting.onFieldChanged("jobAddress")
+                            }, 
                             placeholder = { Text("Enter street, landmark, etc.") },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
+                            isError = jobPosting.validationErrors.contains("jobAddress"),
                             leadingIcon = { Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.primary) },
                             trailingIcon = {
                                 if (jobPosting.jobAddress.isNotBlank()) {
@@ -171,52 +193,80 @@ fun CreateJobContent(
                 }
 
                 item {
-                    OutlinedTextField(
-                        value = jobPosting.jobRequirements, 
-                        onValueChange = { jobPosting.jobRequirements = it }, 
-                        label = { Text("Requirements (Optional)") }, 
-                        placeholder = { Text("e.g. Must bring own tools") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Build, null) }
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Requirements", isMandatory = false)
+                        OutlinedTextField(
+                            value = jobPosting.jobRequirements, 
+                            onValueChange = { jobPosting.jobRequirements = it }, 
+                            placeholder = { Text("e.g. Must bring own tools") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Build, null) }
+                        )
+                    }
                 }
 
                 item {
-                    OutlinedTextField(
-                        value = jobPosting.providerPhone, 
-                        onValueChange = { jobPosting.providerPhone = it }, 
-                        label = { Text("Your Contact Number") }, 
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Phone, null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        singleLine = true
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel("Your Contact Number", hasError = jobPosting.validationErrors.contains("providerPhone"))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CountryCodePicker(
+                                selectedCode = jobPosting.countryCode, 
+                                onCodeSelected = { jobPosting.countryCode = it },
+                                modifier = Modifier.width(110.dp)
+                            )
+                            OutlinedTextField(
+                                value = jobPosting.providerPhone, 
+                                onValueChange = { 
+                                    jobPosting.providerPhone = it
+                                    jobPosting.onFieldChanged("providerPhone")
+                                }, 
+                                placeholder = { Text("9876543210") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                isError = jobPosting.validationErrors.contains("providerPhone"),
+                                leadingIcon = { Icon(Icons.Default.Phone, null) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                singleLine = true
+                            )
+                        }
+                    }
                 }
                 
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        OutlinedTextField(
-                            value = jobPosting.countOfPeople, 
-                            onValueChange = { jobPosting.countOfPeople = it }, 
-                            label = { Text("Workers") }, 
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            leadingIcon = { Icon(Icons.Default.Groups, null) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            value = jobPosting.laborCostPerPerson, 
-                            onValueChange = { jobPosting.laborCostPerPerson = it }, 
-                            label = { Text("Rate/Head") }, 
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            leadingIcon = { Icon(Icons.Default.Payments, null) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            MandatoryLabel("Workers")
+                            OutlinedTextField(
+                                value = jobPosting.countOfPeople, 
+                                onValueChange = { 
+                                    jobPosting.countOfPeople = it
+                                    jobPosting.onFieldChanged("countOfPeople")
+                                }, 
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.Groups, null) },
+                                isError = jobPosting.validationErrors.contains("countOfPeople"),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            MandatoryLabel("Rate/Head")
+                            OutlinedTextField(
+                                value = jobPosting.laborCostPerPerson, 
+                                onValueChange = { 
+                                    jobPosting.laborCostPerPerson = it
+                                    jobPosting.onFieldChanged("laborCostPerPerson")
+                                }, 
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.Payments, null) },
+                                isError = jobPosting.validationErrors.contains("laborCostPerPerson"),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true
+                            )
+                        }
                     }
                 }
                 

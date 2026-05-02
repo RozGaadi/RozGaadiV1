@@ -9,6 +9,7 @@ interface IAuthViewModel {
     var confirmPassword: String
     var isLoading: Boolean
     var errorMessage: String?
+    var validationErrors: Set<String>
     
     val currentUserName: String
     val currentUserEmail: String
@@ -18,6 +19,7 @@ interface IAuthViewModel {
     fun login(onSuccess: () -> Unit)
     fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit)
     fun signup(onSuccess: () -> Unit)
+    fun onFieldChanged(field: String)
     fun resetPassword(onComplete: (String?) -> Unit)
     fun logout()
     fun uploadAudio(file: File, onComplete: (Boolean) -> Unit)

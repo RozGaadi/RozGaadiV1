@@ -55,81 +55,90 @@ fun NearbyJobsContent(
             }
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
-            Text(
-                text = "MY LOCATION",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(start = 8.dp, top = 16.dp),
-                letterSpacing = 1.sp
-            )
-            Surface(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            LazyColumn(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 2.dp,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                )
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.Place,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
+                item {
                     Text(
-                        text = "Current City: $userCity",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "MY LOCATION",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.primary
+                        modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                        letterSpacing = 1.sp
                     )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Text(
-                text = "AVAILABLE AVSAR",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(start = 8.dp),
-                letterSpacing = 1.sp
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            if (jobDiscovery.isLoadingJobs) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (jobDiscovery.nearbyJobs.isEmpty()) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("No jobs found in your area yet.", color = Color.Gray)
-                        TextButton(onClick = onRefresh) {
-                            Text("Try refreshing")
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 2.dp,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.Place,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "Current City: $userCity",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    contentPadding = PaddingValues(bottom = 32.dp, top = 16.dp, start = 16.dp, end = 16.dp)
-                ) {
+
+                item {
+                    Text(
+                        text = "AVAILABLE AVSAR",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+                        letterSpacing = 1.sp
+                    )
+                }
+
+                if (jobDiscovery.isLoadingJobs) {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                } else if (jobDiscovery.nearbyJobs.isEmpty()) {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text("No jobs found in your area yet.", color = Color.Gray)
+                                TextButton(onClick = onRefresh) {
+                                    Text("Try refreshing")
+                                }
+                            }
+                        }
+                    }
+                } else {
                     items(
                         items = jobDiscovery.nearbyJobs,
                         key = { it.id }
@@ -255,16 +264,20 @@ fun NearbyJobsContent(
                                     
                                     Button(
                                         onClick = {
-                                            jobDiscovery.applyForJob(
-                                                jobId = job.id,
-                                                jobTitle = job.title,
-                                                workerId = currentUserId,
-                                                workerName = workerName
-                                            ) { success ->
-                                                if (success) {
-                                                    Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    Toast.makeText(context, "Failed to send interest.", Toast.LENGTH_SHORT).show()
+                                            if (currentUserId.isBlank()) {
+                                                Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
+                                            } else {
+                                                jobDiscovery.applyForJob(
+                                                    jobId = job.id,
+                                                    jobTitle = job.title,
+                                                    workerId = currentUserId,
+                                                    workerName = workerName
+                                                ) { success ->
+                                                    if (success) {
+                                                        Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
+                                                    } else {
+                                                        Toast.makeText(context, "Interest failed: Ensure you have a stable connection", Toast.LENGTH_LONG).show()
+                                                    }
                                                 }
                                             }
                                         },

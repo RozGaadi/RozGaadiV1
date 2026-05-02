@@ -18,17 +18,20 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var jobAddress by mutableStateOf("")
     override var jobRequirements by mutableStateOf("")
     override var providerPhone by mutableStateOf("")
+    override var countryCode by mutableStateOf("+91")
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
     override var laborCostPerPerson by mutableStateOf("0")
     override var isPosting by mutableStateOf(false)
     override var isDetectingAddress by mutableStateOf(false)
     override var editingJobId by mutableStateOf<String?>(null)
+    override var validationErrors by mutableStateOf<Set<String>>(emptySet())
 
     // IJobDiscovery Implementation
     override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
     override var isLoadingJobs by mutableStateOf(false)
     override var selectedJob by mutableStateOf<Job?>(null)
+    override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
 
     // IJobManagement Implementation
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
@@ -37,8 +40,22 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     // Unified State
     override var userCity by mutableStateOf("")
 
+    private fun validatePosting(): Boolean {
+        val errors = mutableSetOf<String>()
+        if (jobTitle.isBlank()) errors.add("jobTitle")
+        if (jobDescription.isBlank()) errors.add("jobDescription")
+        if (jobAddress.isBlank()) errors.add("jobAddress")
+        if (providerPhone.isBlank()) errors.add("providerPhone")
+        if (jobType.isBlank()) errors.add("jobType")
+        validationErrors = errors
+        return errors.isEmpty()
+    }
+
     override fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
-        if (jobTitle.isBlank() || jobDescription.isBlank()) return
+        if (!validatePosting()) {
+            onComplete(false)
+            return
+        }
         isPosting = true
         
         val job = JobFactory.createJob(jobType).apply {
@@ -48,7 +65,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             city = userCity
             address = jobAddress
             requirements = jobRequirements
-            this.providerPhone = this@JobViewModel.providerPhone
+            this.providerPhone = "${this@JobViewModel.countryCode} ${this@JobViewModel.providerPhone}"
             this.providerId = providerId
             this.providerName = providerName
             countOfPeople = this@JobViewModel.countOfPeople.toIntOrNull() ?: 1
@@ -62,6 +79,12 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
                 fetchMyJobs(providerId)
             }
             onComplete(success)
+        }
+    }
+
+    override fun onFieldChanged(field: String) {
+        if (validationErrors.contains(field)) {
+            validationErrors = validationErrors.toMutableSet().apply { remove(field) }
         }
     }
 
@@ -86,6 +109,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         providerPhone = ""
         countOfPeople = "1"
         laborCostPerPerson = "0"
+        validationErrors = emptySet()
     }
 
     override fun fetchMyJobs(providerId: String) {
@@ -106,6 +130,12 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
+    override fun fetchMyApplications(workerId: String) {
+        repository.getMyApplications(workerId) { apps ->
+            myApplications = apps
+        }
+    }
+
     override fun deleteJob(jobId: String, providerId: String) {
         repository.deleteJob(jobId) { success ->
             if (success) {
@@ -121,13 +151,23 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         workerName: String,
         onComplete: (Boolean) -> Unit
     ) {
+        if (workerId.isBlank()) {
+            onComplete(false)
+            return
+        }
+        val finalWorkerName = if (workerName.isBlank()) "Anonymous Talent" else workerName
         val application = JobApplication(
             jobId = jobId,
             jobTitle = jobTitle,
             workerId = workerId,
-            workerName = workerName
+            workerName = finalWorkerName,
+            status = "Pending",
+            appliedAt = System.currentTimeMillis()
         )
         repository.applyForJob(application) { success ->
+            if (success) {
+                fetchMyApplications(workerId)
+            }
             onComplete(success)
         }
     }
@@ -151,6 +191,14 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
                         jobApplications = appsMap.toMap()
                     }
                 }
+            }
+        }
+    }
+
+    override fun updateApplicationStatus(jobId: String, applicationId: String, newStatus: String, providerId: String) {
+        repository.updateApplicationStatus(jobId, applicationId, newStatus) { success ->
+            if (success) {
+                fetchApplicationsForMyJobs(providerId)
             }
         }
     }

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.MandatoryLabel
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 
 @Composable
@@ -58,7 +59,7 @@ fun SignupScreen(
             Text(
                 text = "Empowering Hunar, Connecting Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.primary, // Blue only
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
             
@@ -72,27 +73,35 @@ fun SignupScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondaryContainer)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
+                    MandatoryLabel("Username", hasError = viewModel.validationErrors.contains("username"))
                     OutlinedTextField(
                         value = viewModel.username, 
-                        onValueChange = { viewModel.username = it }, 
-                        label = { Text("Username") }, 
+                        onValueChange = { 
+                            viewModel.username = it
+                            viewModel.onFieldChanged("username")
+                        }, 
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("username"),
                         leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
                         singleLine = true
                     )
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
+                    MandatoryLabel("Email Address", hasError = viewModel.validationErrors.contains("email"))
                     OutlinedTextField(
                         value = viewModel.email, 
-                        onValueChange = { viewModel.email = it }, 
-                        label = { Text("Email Address") }, 
+                        onValueChange = { 
+                            viewModel.email = it
+                            viewModel.onFieldChanged("email")
+                        }, 
                         placeholder = { Text("example@gmail.com") },
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("email"),
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
@@ -100,10 +109,13 @@ fun SignupScreen(
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
+                    MandatoryLabel("Password", hasError = viewModel.validationErrors.contains("password"))
                     OutlinedTextField(
                         value = viewModel.password, 
-                        onValueChange = { viewModel.password = it }, 
-                        label = { Text("Password") }, 
+                        onValueChange = { 
+                            viewModel.password = it
+                            viewModel.onFieldChanged("password")
+                        }, 
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -114,16 +126,20 @@ fun SignupScreen(
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("password"),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )
                     
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    MandatoryLabel("Confirm Password", hasError = viewModel.validationErrors.contains("confirmPassword"))
                     OutlinedTextField(
                         value = viewModel.confirmPassword, 
-                        onValueChange = { viewModel.confirmPassword = it }, 
-                        label = { Text("Confirm Password") }, 
+                        onValueChange = { 
+                            viewModel.confirmPassword = it
+                            viewModel.onFieldChanged("confirmPassword")
+                        }, 
                         visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
@@ -134,6 +150,7 @@ fun SignupScreen(
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("confirmPassword"),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )

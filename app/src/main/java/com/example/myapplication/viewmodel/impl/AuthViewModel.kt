@@ -16,6 +16,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     
     override var isLoading by mutableStateOf(false)
     override var errorMessage by mutableStateOf<String?>(null)
+    override var validationErrors by mutableStateOf<Set<String>>(emptySet())
 
     override val currentUserName: String get() = repository.currentUserName
     override val currentUserEmail: String get() = repository.currentUserEmail
@@ -39,9 +40,19 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         }
     }
 
+    private fun validateSignup(): Boolean {
+        val errors = mutableSetOf<String>()
+        if (username.isBlank()) errors.add("username")
+        if (email.isBlank()) errors.add("email")
+        if (password.isBlank()) errors.add("password")
+        if (confirmPassword.isBlank()) errors.add("confirmPassword")
+        validationErrors = errors
+        return errors.isEmpty()
+    }
+
     override fun signup(onSuccess: () -> Unit) {
-        if (username.isBlank() || email.isBlank() || password.isBlank()) {
-            errorMessage = "Fields cannot be empty"
+        if (!validateSignup()) {
+            errorMessage = "failed to create: please provide the required details"
             return
         }
         if (password != confirmPassword) {
@@ -53,6 +64,15 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         repository.signup(username, email, password) { success, error ->
             isLoading = false
             if (success) onSuccess() else errorMessage = error
+        }
+    }
+
+    override fun onFieldChanged(field: String) {
+        if (validationErrors.contains(field)) {
+            validationErrors = validationErrors.toMutableSet().apply { remove(field) }
+        }
+        if (validationErrors.isEmpty()) {
+            errorMessage = null
         }
     }
 
