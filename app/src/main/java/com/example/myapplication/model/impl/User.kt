@@ -11,4 +11,9 @@ data class User(
     var createdAt: Long = System.currentTimeMillis()
 ) {
     constructor() : this("", "", "", "", System.currentTimeMillis())
+
+    fun getFormattedRegistrationDate(): String {
+        val sdf = java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.getDefault())
+        return sdf.format(java.util.Date(createdAt))
+    }
 }

@@ -116,6 +116,22 @@ class FirebaseJobRepository : JobRepository {
             })
     }
 
+    override fun getApplicationsForProvider(providerId: String, onResult: (List<JobApplication>) -> Unit) {
+        applicationsRef.orderByChild("providerId").equalTo(providerId)
+            .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
+                override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    }
+                    onResult(apps)
+                }
+                override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                    onResult(emptyList())
+                }
+            })
+    }
+
     override fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit) {
         applicationsRef.orderByChild("workerId").equalTo(workerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {

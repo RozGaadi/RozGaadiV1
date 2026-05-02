@@ -167,10 +167,7 @@ fun JobDetailsContent(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                                    val registrationDate = if (providerProfile != null) {
-                                        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                                        sdf.format(Date(providerProfile.createdAt))
-                                    } else "January 2024"
+                                    val registrationDate = providerProfile?.getFormattedRegistrationDate() ?: "January 2024"
                                     Text(text = "Verified Provider since $registrationDate", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }

@@ -37,24 +37,22 @@ fun TalentHubContent(
     onBack: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
-    val pendingApps = myApplications.filter { it.status == "Pending" }
-    val approvedApps = myApplications.filter { it.status == "Accepted" }
+    val pendingApps = remember(myApplications) { 
+        myApplications.filter { it.status == "Pending" } 
+    }
+    val approvedApps = remember(myApplications) { 
+        myApplications.filter { it.status == "Accepted" } 
+    }
 
     RozGaadiScreen(
-        title = if (selectedTab == "Summary") "My Hunar Hub" else selectedTab,
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub" else selectedTab },
         navigationIcon = {
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
         },
         actions = {
-            IconButton(onClick = onProfileClick, modifier = Modifier.padding(end = 12.dp)) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(userName.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                    }
-                }
-            }
+            ProfileIconButton(userName, onProfileClick)
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
@@ -68,22 +66,55 @@ fun TalentHubContent(
                     onViewApproved = { selectedTab = "Approved Work" }
                 )
             } else {
-                LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    when (selectedTab) {
-                        "Raised Requests" -> {
-                            item { SectionTitle("PENDING APPLICATIONS") }
-                            if (pendingApps.isEmpty()) item { EmptyState("No pending requests") }
-                            items(pendingApps) { app -> ApplicationStatusTile(app) }
-                        }
-                        "Approved Work" -> {
-                            item { SectionTitle("CONFIRMED OPPORTUNITIES") }
-                            if (approvedApps.isEmpty()) item { EmptyState("No approved work") }
-                            items(approvedApps) { app -> ApplicationStatusTile(app) }
-                        }
-                    }
-                }
+                TalentDetailsList(
+                    selectedTab = selectedTab,
+                    pendingApps = pendingApps,
+                    approvedApps = approvedApps
+                )
             }
             RozGaadiFooter(showBranding = false, modifier = Modifier.padding(bottom = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileIconButton(userName: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = userName.take(1).uppercase(), 
+                    style = MaterialTheme.typography.titleSmall, 
+                    fontWeight = FontWeight.Bold, 
+                    color = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TalentDetailsList(
+    selectedTab: String,
+    pendingApps: List<JobApplication>,
+    approvedApps: List<JobApplication>
+) {
+    LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        when (selectedTab) {
+            "Raised Requests" -> {
+                item { SectionTitle("PENDING APPLICATIONS") }
+                if (pendingApps.isEmpty()) item { EmptyState("No pending requests") }
+                items(pendingApps, key = { it.id }) { app -> 
+                    ApplicationStatusTile(app) 
+                }
+            }
+            "Approved Work" -> {
+                item { SectionTitle("CONFIRMED OPPORTUNITIES") }
+                if (approvedApps.isEmpty()) item { EmptyState("No approved work") }
+                items(approvedApps, key = { it.id }) { app -> 
+                    ApplicationStatusTile(app) 
+                }
+            }
         }
     }
 }
