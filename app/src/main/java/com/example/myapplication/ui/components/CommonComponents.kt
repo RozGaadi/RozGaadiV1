@@ -3,7 +3,6 @@ package com.example.myapplication.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
@@ -20,32 +19,100 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RoleCard(title: String, description: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }, 
-        shape = RoundedCornerShape(20.dp), 
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.15f)), 
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }, 
+        shape = RoundedCornerShape(24.dp), 
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), 
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
     ) {
-        Row(modifier = Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(56.dp).background(color, CircleShape), contentAlignment = Alignment.Center) { 
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp)) 
+        Row(
+            modifier = Modifier.padding(20.dp), 
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(64.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = color.copy(alpha = 0.1f)
+            ) {
+                Box(contentAlignment = Alignment.Center) { 
+                    Icon(
+                        imageVector = icon, 
+                        contentDescription = null, 
+                        tint = color, 
+                        modifier = Modifier.size(32.dp)
+                    ) 
+                }
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column { 
-                Text(text = title, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = color)
-                Text(text = description, fontSize = 14.sp, color = Color.DarkGray) 
+            Spacer(modifier = Modifier.width(20.dp))
+            Column(modifier = Modifier.weight(1f)) { 
+                Text(
+                    text = title, 
+                    fontWeight = FontWeight.ExtraBold, 
+                    fontSize = 18.sp, 
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = description, 
+                    fontSize = 14.sp, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 20.sp
+                ) 
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                contentDescription = null,
+                tint = color.copy(alpha = 0.5f),
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }
 
 @Composable
 fun ServiceCard(title: String, description: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().clickable { onClick() }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.15f)), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        Row(modifier = Modifier.padding(20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(52.dp).background(color, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }, 
+        shape = RoundedCornerShape(20.dp), 
+        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)), 
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(), 
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(color, RoundedCornerShape(12.dp)), 
+                contentAlignment = Alignment.Center
+            ) { 
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) 
+            }
             Spacer(modifier = Modifier.width(16.dp))
-            Column { Text(text = title, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = color); Text(text = description, fontSize = 14.sp, color = Color.DarkGray) }
-            Spacer(modifier = Modifier.weight(1f)); Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = color.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+            Column(modifier = Modifier.weight(1f)) { 
+                Text(
+                    text = title, 
+                    fontWeight = FontWeight.Bold, 
+                    fontSize = 17.sp, 
+                    color = color
+                ) 
+                Text(
+                    text = description, 
+                    fontSize = 13.sp, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                ) 
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos, 
+                contentDescription = null, 
+                tint = color.copy(alpha = 0.6f), 
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }

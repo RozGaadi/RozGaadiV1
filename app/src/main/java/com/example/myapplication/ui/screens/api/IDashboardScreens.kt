@@ -5,7 +5,11 @@ import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
 
 @Composable
-fun RoleSelectionContent(onNavigate: (String) -> Unit) {
+fun RoleSelectionContent(
+    userName: String,
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
+) {
     // Stateless definition to be implemented in impl/
 }
 
