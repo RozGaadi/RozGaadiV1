@@ -1,10 +1,12 @@
 # Model Layer
 
-This package contains the data models (POJOs/Data Classes) used throughout the application.
+This layer defines the data structures used by the application, separated into contracts and implementations.
 
-## Key Classes
-- **`Job.kt`**: Represents a job listing, including details like title, description, location, and salary.
+## Structure
+- **`api/`**: Contains interfaces like `IJob` that define the essential properties of data entities.
+- **`impl/`**: Contains the concrete `Job` class and its specialized subclasses (`FarmingJob`, `ElectricianJob`, etc.).
 
-## Responsibilities
-- Defining the structure of data received from or sent to Firebase.
-- Ensuring type safety across the application.
+## Job Extensibility
+New job types can be added by:
+1.  Creating a new class in `impl/` that extends `Job`.
+2.  Updating the `JobFactory` in `impl/Job.kt` to include the new type.
