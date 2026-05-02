@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens
+package com.example.myapplication.ui.screens.misc
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -6,8 +6,6 @@ import android.media.MediaRecorder
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,86 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.airbnb.lottie.compose.*
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.viewmodel.impl.AuthViewModel
-import kotlinx.coroutines.delay
 import java.io.File
-
-@Composable
-fun SplashScreen(authViewModel: AuthViewModel, onFinished: (Boolean) -> Unit) {
-    val context = LocalContext.current
-    val words = listOf("RozGaadi", "Hunar", "aur", "Avsar", "ka", "Sangam")
-    var visibleWords by remember { mutableStateOf(0) }
-    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets10.lottiefiles.com/packages/lf20_96bovdur.json"))
-    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
-
-    LaunchedEffect(Unit) {
-        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
-        val savedUser = prefsManager.getSavedUsername()
-        val savedPass = prefsManager.getSavedPassword()
-        
-        var loginSuccess = false
-        if (!savedUser.isNullOrBlank() && !savedPass.isNullOrBlank() && prefsManager.isRememberMeEnabled()) {
-            // Attempt auto-login in background while animation plays
-            authViewModel.login(savedUser, savedPass) { 
-                loginSuccess = true
-            }
-        }
-
-        // Play word animation
-        for (i in 1..words.size) { 
-            delay(350) // Slightly faster animation for premium feel
-            visibleWords = i 
-        }
-        
-        // If we have saved credentials, wait for the login process to finalize
-        if (!savedUser.isNullOrBlank()) {
-            val timeout = 4000L // 4 seconds max wait for network
-            var waited = 0L
-            while (waited < timeout && !loginSuccess) {
-                if (authViewModel.currentUserId.isNotEmpty()) {
-                    loginSuccess = true
-                    break
-                }
-                delay(100)
-                waited += 100
-            }
-        }
-        
-        // Transition directly to the dashboard if loginSuccess is true
-        onFinished(loginSuccess && authViewModel.currentUserId.isNotEmpty())
-    }
-
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            LottieAnimation(composition = composition, progress = { progress }, modifier = Modifier.size(200.dp))
-            Spacer(modifier = Modifier.height(24.dp))
-            Row {
-                words.take(1).forEach { word ->
-                    Text(text = "$word ", fontSize = 48.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row {
-                words.drop(1).forEachIndexed { index, word ->
-                    AnimatedVisibility(visible = index < visibleWords - 1, enter = fadeIn() + slideInVertically()) {
-                        Text(
-                            text = "$word ", 
-                            fontSize = 20.sp, 
-                            fontWeight = FontWeight.Medium, 
-                            color = MaterialTheme.colorScheme.primary // Blue only
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun RecordAudioScreen(authViewModel: AuthViewModel, onBack: () -> Unit) {
@@ -110,6 +33,19 @@ fun RecordAudioScreen(authViewModel: AuthViewModel, onBack: () -> Unit) {
     var isUploading by remember { mutableStateOf(false) }
     var mediaRecorder by remember { mutableStateOf<MediaRecorder?>(null) }
     val audioFile = remember { File(context.filesDir, "temp_audio.mp4") }
+
+    // RAII Implementation: Ensure resources are released when the Composable leaves the screen
+    DisposableEffect(Unit) {
+        onDispose {
+            mediaRecorder?.apply {
+                try {
+                    stop()
+                } catch (e: Exception) { /* Ignore */ }
+                release()
+            }
+            mediaRecorder = null
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         if (!isGranted) Toast.makeText(context, "Permission Denied", Toast.LENGTH_SHORT).show()
@@ -154,7 +90,7 @@ fun RecordAudioScreen(authViewModel: AuthViewModel, onBack: () -> Unit) {
                 text = if (isRecording) "Speak clearly about your skills." else "Record a short intro for providers to hear.", 
                 style = MaterialTheme.typography.bodyLarge, 
                 color = MaterialTheme.colorScheme.secondary,
-                textAlign = TextAlign.Center
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             
             Spacer(modifier = Modifier.height(48.dp))

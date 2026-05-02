@@ -1,0 +1,13 @@
+package com.example.myapplication.ui.utils
+
+/**
+ * Strategy pattern for credential storage.
+ * Allows switching between SharedPreferences, EncryptedSharedPreferences, or DataStore in the future.
+ */
+interface ICredentialStorage {
+    fun saveCredentials(username: String, password: String)
+    fun clearCredentials()
+    fun getSavedUsername(): String?
+    fun getSavedPassword(): String?
+    fun isRememberMeEnabled(): Boolean
+}

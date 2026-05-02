@@ -22,34 +22,3 @@ open class Job(
     // Required for Firebase
     constructor() : this("", "General", "", "", "", "", "", "", "", 1, 0.0, "", System.currentTimeMillis())
 }
-
-class FarmingJob : Job {
-    constructor() : super() {
-        type = "Farming"
-    }
-}
-
-class ElectricianJob : Job {
-    constructor() : super() {
-        type = "Electrician"
-    }
-}
-
-class ConstructionJob : Job {
-    constructor() : super() {
-        type = "Construction"
-    }
-}
-
-object JobFactory {
-    val availableTypes = listOf("Farming", "Electrician", "Construction", "General")
-
-    fun createJob(type: String): Job {
-        return when (type) {
-            "Farming" -> FarmingJob()
-            "Electrician" -> ElectricianJob()
-            "Construction" -> ConstructionJob()
-            else -> Job()
-        }
-    }
-}

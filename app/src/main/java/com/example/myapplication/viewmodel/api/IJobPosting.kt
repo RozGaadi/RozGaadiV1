@@ -1,0 +1,20 @@
+package com.example.myapplication.viewmodel.api
+
+import com.example.myapplication.model.impl.Job
+
+interface IJobPosting {
+    var jobTitle: String
+    var jobDescription: String
+    var jobAddress: String
+    var jobRequirements: String
+    var providerPhone: String
+    var jobType: String
+    var countOfPeople: String
+    var laborCostPerPerson: String
+    var isPosting: Boolean
+    var editingJobId: String?
+
+    fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
+    fun prepareEdit(job: Job)
+    fun clearForm()
+}

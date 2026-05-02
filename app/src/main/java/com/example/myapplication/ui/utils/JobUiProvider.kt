@@ -2,13 +2,6 @@ package com.example.myapplication.ui.utils
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.myapplication.model.impl.Job
-
-data class JobUiMetadata(
-    val icon: ImageVector,
-    val contentDescription: String? = null
-)
 
 object JobUiProvider {
     /**

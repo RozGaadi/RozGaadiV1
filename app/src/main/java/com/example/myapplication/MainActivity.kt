@@ -8,20 +8,21 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.repository.impl.FirebaseAuthRepository
 import com.example.myapplication.repository.impl.FirebaseJobRepository
-import com.example.myapplication.ui.screens.*
+import com.example.myapplication.ui.screens.auth.*
+import com.example.myapplication.ui.screens.dashboard.*
+import com.example.myapplication.ui.screens.misc.*
+import com.example.myapplication.ui.screens.tools.*
 import com.example.myapplication.ui.theme.CalculatorTheme
+import com.example.myapplication.ui.utils.NavigationState
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
-import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,25 +38,6 @@ class MainActivity : ComponentActivity() {
 
 enum class Screen {
     Splash, Login, Signup, RoleSelection, LocationCapture, TalentHub, RecruitHub, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile
-}
-
-class NavigationState(initialScreen: Screen) {
-    private val stack = mutableStateListOf(initialScreen)
-    
-    val currentScreen: Screen get() = stack.lastOrNull() ?: Screen.Login
-
-    fun navigateTo(screen: Screen, clearStack: Boolean = false) {
-        if (clearStack) {
-            stack.clear()
-        }
-        stack.add(screen)
-    }
-
-    fun navigateBack() {
-        if (stack.size > 1) {
-            stack.removeAt(stack.size - 1)
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,29 +94,39 @@ fun AppNavigation() {
                     Screen.RoleSelection -> RoleSelectionScreen(
                         authViewModel = authViewModel,
                         onNavigate = { screenName ->
-                            val target = if (screenName == "WorkerHome") Screen.TalentHub else if (screenName == "ProviderHome") Screen.RecruitHub else Screen.valueOf(screenName)
+                            val target = when(screenName) {
+                                "WorkerHome" -> Screen.TalentHub
+                                "ProviderHome" -> Screen.RecruitHub
+                                else -> Screen.valueOf(screenName)
+                            }
                             navigationState.navigateTo(target)
                         }
                     )
                     Screen.LocationCapture -> LocationCaptureScreen(
                         jobViewModel = jobViewModel,
                         onLocationCaptured = { 
-                            if (navigationState.currentScreen == Screen.LocationCapture) {
-                                // If it was part of initial flow, go to RoleSelection
+                            val previous = navigationState.getPrevious()
+                            if (previous == Screen.Login || previous == Screen.Splash) {
                                 navigationState.navigateTo(Screen.RoleSelection, clearStack = true)
                             } else {
                                 navigationState.navigateBack()
                             }
                         },
-                        onBack = { navigationState.navigateBack() }
+                        onBack = { 
+                            if (navigationState.hasPrevious()) {
+                                navigationState.navigateBack()
+                            } else {
+                                navigationState.navigateTo(Screen.Login, clearStack = true)
+                            }
+                        }
                     )
-                    Screen.TalentHub -> WorkerDashboard(
+                    Screen.TalentHub -> TalentHub(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
                         onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
                         onBack = { navigationState.navigateBack() }
                     )
-                    Screen.RecruitHub -> ProviderDashboard(
+                    Screen.RecruitHub -> RecruitHub(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
                         onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
