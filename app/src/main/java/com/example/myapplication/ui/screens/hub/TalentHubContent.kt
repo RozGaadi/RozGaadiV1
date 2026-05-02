@@ -61,82 +61,84 @@ fun TalentHubContent(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
-                Text(
-                    text = "MY ACCOUNT",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Black,
-                    modifier = Modifier.padding(start = 8.dp, top = 16.dp),
-                    letterSpacing = 1.sp
-                )
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 2.dp,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Text(
+                        text = "MY ACCOUNT",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                        letterSpacing = 1.sp
                     )
-                ) {
-                    Column(modifier = Modifier.padding(24.dp)) {
-                        Text(
-                            text = "Ready to Work,",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 2.dp,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         )
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
+                            Text(
+                                text = "Ready to Work,",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "$userName!",
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         Text(
-                            text = "$userName!",
-                            style = MaterialTheme.typography.headlineLarge,
+                            text = "WORKER TOOLS",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Black,
-                            color = MaterialTheme.colorScheme.primary
+                            modifier = Modifier.padding(top = 8.dp),
+                            letterSpacing = 1.sp
+                        )
+
+                        ServiceCard(
+                            title = "Find Nearby Jobs",
+                            description = "Explore available work opportunities in $userCity.",
+                            icon = Icons.Default.Work,
+                            color = MaterialTheme.colorScheme.primary,
+                            onClick = onNearbyJobsClick
                         )
                     }
                 }
             }
-
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = "WORKER TOOLS",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Black,
-                        modifier = Modifier.padding(top = 8.dp),
-                        letterSpacing = 1.sp
-                    )
-
-                    ServiceCard(
-                        title = "Find Nearby Jobs",
-                        description = "Explore available work opportunities in $userCity.",
-                        icon = Icons.Default.Work,
-                        color = MaterialTheme.colorScheme.primary,
-                        onClick = onNearbyJobsClick
-                    )
-                }
-            }
-
-            item {
-                RozGaadiFooter(
-                    infoText = "Showing jobs in $userCity based on your location.",
-                    modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
-                    showBranding = true
-                )
-            }
+            RozGaadiFooter(
+                infoText = "Showing jobs in $userCity based on your location.",
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                showBranding = false
+            )
         }
     }
 }
