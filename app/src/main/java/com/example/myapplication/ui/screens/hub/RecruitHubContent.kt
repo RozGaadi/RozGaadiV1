@@ -307,11 +307,9 @@ fun RecruitHubContent(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
-
             Button(
                 onClick = onPostNewClickAction,
-                modifier = Modifier.fillMaxWidth().height(60.dp).padding(bottom = 8.dp), 
+                modifier = Modifier.fillMaxWidth().height(60.dp).padding(vertical = 8.dp), 
                 shape = RoundedCornerShape(16.dp),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
             ) {
@@ -319,10 +317,10 @@ fun RecruitHubContent(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text("POST NEW OPPORTUNITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
-            
+
             RozGaadiFooter(
                 infoText = if (myJobs.isNotEmpty()) "You have ${myJobs.size} active opportunities posted." else "Post your first job to find talent nearby.",
-                showBranding = true,
+                showBranding = false,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }

@@ -43,209 +43,212 @@ fun CreateJobContent(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp), 
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            item {
-                Text(
-                    "Fill in the details to find the right talent (Hunar) for your work.",
-                    color = MaterialTheme.colorScheme.secondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-
-            item {
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
-                    OutlinedTextField(
-                        value = jobPosting.jobType,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Work Category") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(metadata.icon, null) }
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 24.dp), 
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp)
+            ) {
+                item {
+                    Text(
+                        "Fill in the details to find the right talent (Hunar) for your work.",
+                        color = MaterialTheme.colorScheme.secondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
-                    ExposedDropdownMenu(
+                }
+
+                item {
+                    ExposedDropdownMenuBox(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        onExpandedChange = { expanded = !expanded },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        jobTypes.forEach { type ->
-                            DropdownMenuItem(
-                                text = { Text(type) },
-                                onClick = {
-                                    jobPosting.jobType = type
-                                    expanded = false
-                                },
-                                leadingIcon = {
-                                    Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
+                        val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
+                        OutlinedTextField(
+                            value = jobPosting.jobType,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Work Category") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(metadata.icon, null) }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            jobTypes.forEach { type ->
+                                DropdownMenuItem(
+                                    text = { Text(type) },
+                                    onClick = {
+                                        jobPosting.jobType = type
+                                        expanded = false
+                                    },
+                                    leadingIcon = {
+                                        Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                
+                item {
+                    OutlinedTextField(
+                        value = jobPosting.jobTitle, 
+                        onValueChange = { jobPosting.jobTitle = it }, 
+                        label = { Text("Short Title (e.g. Need Painter)") }, 
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Title, null) },
+                        singleLine = true
+                    )
+                }
+
+                item {
+                    OutlinedTextField(
+                        value = jobPosting.jobDescription, 
+                        onValueChange = { jobPosting.jobDescription = it }, 
+                        label = { Text("Describe the Work") }, 
+                        modifier = Modifier.fillMaxWidth(), 
+                        minLines = 3,
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Description, null) }
+                    )
+                }
+
+                item {
+                    Column {
+                        OutlinedTextField(
+                            value = jobPosting.jobAddress, 
+                            onValueChange = { jobPosting.jobAddress = it }, 
+                            label = { Text("Exact Work Address") }, 
+                            placeholder = { Text("Enter street, landmark, etc.") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingIcon = {
+                                if (jobPosting.jobAddress.isNotBlank()) {
+                                    Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
                                 }
+                            },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                            )
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                            if (jobPosting.isDetectingAddress) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Detecting...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            } else {
+                                TextButton(
+                                    onClick = onAutoDetectAddress,
+                                    contentPadding = PaddingValues(horizontal = 8.dp)
+                                ) {
+                                    Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    OutlinedTextField(
+                        value = jobPosting.jobRequirements, 
+                        onValueChange = { jobPosting.jobRequirements = it }, 
+                        label = { Text("Requirements (Optional)") }, 
+                        placeholder = { Text("e.g. Must bring own tools") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Build, null) }
+                    )
+                }
+
+                item {
+                    OutlinedTextField(
+                        value = jobPosting.providerPhone, 
+                        onValueChange = { jobPosting.providerPhone = it }, 
+                        label = { Text("Your Contact Number") }, 
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Phone, null) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        singleLine = true
+                    )
+                }
+                
+                item {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        OutlinedTextField(
+                            value = jobPosting.countOfPeople, 
+                            onValueChange = { jobPosting.countOfPeople = it }, 
+                            label = { Text("Workers") }, 
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Groups, null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = jobPosting.laborCostPerPerson, 
+                            onValueChange = { jobPosting.laborCostPerPerson = it }, 
+                            label = { Text("Rate/Head") }, 
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Payments, null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true
+                        )
+                    }
+                }
+                
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    if (jobPosting.isPosting) {
+                        CircularProgressIndicator()
+                    } else {
+                        Button(
+                            onClick = onPostJob, 
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        ) { 
+                            Icon(if (jobPosting.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                if (jobPosting.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
+                                fontSize = 16.sp, 
+                                fontWeight = FontWeight.Bold, 
+                                letterSpacing = 1.sp
                             )
                         }
                     }
                 }
             }
-            
-            item {
-                OutlinedTextField(
-                    value = jobPosting.jobTitle, 
-                    onValueChange = { jobPosting.jobTitle = it }, 
-                    label = { Text("Short Title (e.g. Need Painter)") }, 
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Title, null) },
-                    singleLine = true
-                )
-            }
-
-            item {
-                OutlinedTextField(
-                    value = jobPosting.jobDescription, 
-                    onValueChange = { jobPosting.jobDescription = it }, 
-                    label = { Text("Describe the Work") }, 
-                    modifier = Modifier.fillMaxWidth(), 
-                    minLines = 3,
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Description, null) }
-                )
-            }
-
-            item {
-                Column {
-                    OutlinedTextField(
-                        value = jobPosting.jobAddress, 
-                        onValueChange = { jobPosting.jobAddress = it }, 
-                        label = { Text("Exact Work Address") }, 
-                        placeholder = { Text("Enter street, landmark, etc.") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.primary) },
-                        trailingIcon = {
-                            if (jobPosting.jobAddress.isNotBlank()) {
-                                Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Next
-                        )
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                        if (jobPosting.isDetectingAddress) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Detecting...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        } else {
-                            TextButton(
-                                onClick = onAutoDetectAddress,
-                                contentPadding = PaddingValues(horizontal = 8.dp)
-                            ) {
-                                Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-            }
-
-            item {
-                OutlinedTextField(
-                    value = jobPosting.jobRequirements, 
-                    onValueChange = { jobPosting.jobRequirements = it }, 
-                    label = { Text("Requirements (Optional)") }, 
-                    placeholder = { Text("e.g. Must bring own tools") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Build, null) }
-                )
-            }
-
-            item {
-                OutlinedTextField(
-                    value = jobPosting.providerPhone, 
-                    onValueChange = { jobPosting.providerPhone = it }, 
-                    label = { Text("Your Contact Number") }, 
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Phone, null) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    singleLine = true
-                )
-            }
-            
-            item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OutlinedTextField(
-                        value = jobPosting.countOfPeople, 
-                        onValueChange = { jobPosting.countOfPeople = it }, 
-                        label = { Text("Workers") }, 
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Groups, null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = jobPosting.laborCostPerPerson, 
-                        onValueChange = { jobPosting.laborCostPerPerson = it }, 
-                        label = { Text("Rate/Head") }, 
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Payments, null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true
-                    )
-                }
-            }
-            
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                if (jobPosting.isPosting) {
-                    CircularProgressIndicator()
-                } else {
-                    Button(
-                        onClick = onPostJob, 
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                    ) { 
-                        Icon(if (jobPosting.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            if (jobPosting.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
-                            fontSize = 16.sp, 
-                            fontWeight = FontWeight.Bold, 
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(20.dp))
-            }
-            
-            item {
-                RozGaadiFooter(
-                    infoText = "Post accurate details to get better responses from talent.",
-                    showBranding = true
-                )
-            }
+            RozGaadiFooter(
+                infoText = "Post accurate details to get better responses from talent.",
+                showBranding = false,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
+            )
         }
     }
 }

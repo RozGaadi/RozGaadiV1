@@ -70,113 +70,115 @@ fun RoleSelectionContent(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
-                Text(
-                    text = "MY ACCOUNT",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Black,
-                    modifier = Modifier.padding(start = 8.dp, top = 16.dp),
-                    letterSpacing = 1.sp
-                )
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 2.dp,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Text(
+                        text = "MY ACCOUNT",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                        letterSpacing = 1.sp
                     )
-                ) {
-                    Column(modifier = Modifier.padding(24.dp)) {
-                        Text(
-                            text = "Welcome Back,",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 2.dp,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         )
-                        Text(
-                            text = userName,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Black,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        Spacer(modifier = Modifier.height(32.dp))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
                             Text(
-                                text = "Your Goal Today",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
+                                text = "Welcome Back,",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
                             )
-                            IconButton(
-                                onClick = onVoiceSearchClick,
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                            Text(
+                                text = userName,
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Spacer(modifier = Modifier.height(32.dp))
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "Your Goal Today",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
                                 )
-                            ) {
-                                Icon(
-                                    Icons.Default.Mic,
-                                    contentDescription = "Voice Search",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                                IconButton(
+                                    onClick = onVoiceSearchClick,
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                    )
+                                ) {
+                                    Icon(
+                                        Icons.Default.Mic,
+                                        contentDescription = "Voice Search",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            item {
-                Column(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = "QUICK ACTIONS",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Black,
-                        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
-                        letterSpacing = 1.sp
-                    )
-                    RoleCard(
-                        title = "I want to Earn",
-                        description = "Find opportunities (Avsar) and start your project today.",
-                        icon = Icons.AutoMirrored.Filled.TrendingUp,
-                        color = MaterialTheme.colorScheme.secondary,
-                        onClick = onWorkerHomeClick
-                    )
+                item {
+                    Column(
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Text(
+                            text = "QUICK ACTIONS",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
+                            letterSpacing = 1.sp
+                        )
+                        RoleCard(
+                            title = "I want to Earn",
+                            description = "Find opportunities (Avsar) and start your project today.",
+                            icon = Icons.AutoMirrored.Filled.TrendingUp,
+                            color = MaterialTheme.colorScheme.secondary,
+                            onClick = onWorkerHomeClick
+                        )
 
-                    RoleCard(
-                        title = "I want to Hire",
-                        description = "Post requirements and find skilled talent (Hunar) nearby.",
-                        icon = Icons.Default.Groups,
-                        color = MaterialTheme.colorScheme.primary,
-                        onClick = onProviderHomeClick
-                    )
+                        RoleCard(
+                            title = "I want to Hire",
+                            description = "Post requirements and find skilled talent (Hunar) nearby.",
+                            icon = Icons.Default.Groups,
+                            color = MaterialTheme.colorScheme.primary,
+                            onClick = onProviderHomeClick
+                        )
+                    }
                 }
             }
-
-            item {
-                RozGaadiFooter(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    showBranding = true
-                )
-            }
+            RozGaadiFooter(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                showBranding = true
+            )
         }
     }
 }

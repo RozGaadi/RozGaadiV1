@@ -110,11 +110,11 @@ fun NearbyJobsContent(
             Spacer(modifier = Modifier.height(8.dp))
             
             if (jobDiscovery.isLoadingJobs) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             } else if (jobDiscovery.nearbyJobs.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
                         Spacer(modifier = Modifier.height(16.dp))
@@ -126,7 +126,7 @@ fun NearbyJobsContent(
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     contentPadding = PaddingValues(bottom = 32.dp, top = 16.dp, start = 16.dp, end = 16.dp)
                 ) {
@@ -281,11 +281,9 @@ fun NearbyJobsContent(
                 }
             }
             
-            Spacer(modifier = Modifier.weight(1f))
-            
             RozGaadiFooter(
                 infoText = "Tap on 'Interested' to let the provider know you are available.",
-                showBranding = true,
+                showBranding = false,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
