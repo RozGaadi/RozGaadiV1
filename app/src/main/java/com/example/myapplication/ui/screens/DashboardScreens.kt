@@ -32,8 +32,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.example.myapplication.viewmodel.AuthViewModel
-import com.example.myapplication.viewmodel.JobViewModel
+import com.example.myapplication.viewmodel.impl.AuthViewModel
+import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import java.util.*
@@ -271,7 +271,7 @@ fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, 
 @Composable
 fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onJobPosted: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    val jobTypes = com.example.myapplication.model.JobFactory.availableTypes
+    val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         item {

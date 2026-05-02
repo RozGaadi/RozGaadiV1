@@ -16,12 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.myapplication.repository.FirebaseAuthRepository
-import com.example.myapplication.repository.FirebaseJobRepository
+import com.example.myapplication.repository.impl.FirebaseAuthRepository
+import com.example.myapplication.repository.impl.FirebaseJobRepository
 import com.example.myapplication.ui.screens.*
 import com.example.myapplication.ui.theme.CalculatorTheme
-import com.example.myapplication.viewmodel.AuthViewModel
-import com.example.myapplication.viewmodel.JobViewModel
+import com.example.myapplication.viewmodel.impl.AuthViewModel
+import com.example.myapplication.viewmodel.impl.JobViewModel
 import java.io.File
 
 class MainActivity : ComponentActivity() {

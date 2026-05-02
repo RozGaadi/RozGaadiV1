@@ -1,29 +1,30 @@
-package com.example.myapplication.viewmodel
+package com.example.myapplication.viewmodel.impl
 
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.myapplication.model.Job
-import com.example.myapplication.model.JobFactory
-import com.example.myapplication.repository.JobRepository
+import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.JobFactory
+import com.example.myapplication.repository.api.JobRepository
+import com.example.myapplication.viewmodel.api.IJobViewModel
 
-class JobViewModel(private val repository: JobRepository) : ViewModel() {
-    var jobTitle by mutableStateOf("")
-    var jobDescription by mutableStateOf("")
-    var userCity by mutableStateOf("")
-    var jobType by mutableStateOf("General")
-    var countOfPeople by mutableStateOf("1")
-    var laborCostPerPerson by mutableStateOf("0")
+class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobViewModel {
+    override var jobTitle by mutableStateOf("")
+    override var jobDescription by mutableStateOf("")
+    override var userCity by mutableStateOf("")
+    override var jobType by mutableStateOf("General")
+    override var countOfPeople by mutableStateOf("1")
+    override var laborCostPerPerson by mutableStateOf("0")
     
-    var isPosting by mutableStateOf(false)
-    var isLoadingJobs by mutableStateOf(false)
+    override var isPosting by mutableStateOf(false)
+    override var isLoadingJobs by mutableStateOf(false)
     
-    var myJobs by mutableStateOf<List<Job>>(emptyList())
-    var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
+    override var myJobs by mutableStateOf<List<Job>>(emptyList())
+    override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
 
-    fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
+    override fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
         if (jobTitle.isBlank() || jobDescription.isBlank()) return
         isPosting = true
         
@@ -50,7 +51,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel() {
         }
     }
 
-    fun fetchMyJobs(providerId: String) {
+    override fun fetchMyJobs(providerId: String) {
+        if (isLoadingJobs) return // Prevent concurrent fetches
         Log.d("JobViewModel", "Fetching my jobs for: $providerId")
         isLoadingJobs = true
         myJobs = emptyList() // Clear previous state
@@ -61,7 +63,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel() {
         }
     }
 
-    fun fetchNearbyJobs(city: String, currentUserId: String) {
+    override fun fetchNearbyJobs(city: String, currentUserId: String) {
+        if (isLoadingJobs) return // Prevent concurrent fetches
         Log.d("JobViewModel", "Fetching nearby jobs for: $city")
         isLoadingJobs = true
         nearbyJobs = emptyList() // Clear previous state
@@ -73,7 +76,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel() {
         }
     }
 
-    fun deleteJob(jobId: String, providerId: String) {
+    override fun deleteJob(jobId: String, providerId: String) {
         repository.deleteJob(jobId) { success ->
             if (success) {
                 fetchMyJobs(providerId)

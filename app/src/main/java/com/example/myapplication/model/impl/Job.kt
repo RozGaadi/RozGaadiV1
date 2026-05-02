@@ -1,19 +1,20 @@
-package com.example.myapplication.model
+package com.example.myapplication.model.impl
 
+import com.example.myapplication.model.api.IJob
 import com.google.firebase.database.IgnoreExtraProperties
 
 @IgnoreExtraProperties
 open class Job(
-    var id: String = "",
-    var type: String = "General",
-    var title: String = "",
-    var description: String = "",
-    var city: String = "",
-    var providerId: String = "",
-    var providerName: String = "",
-    var countOfPeople: Int = 1,
-    var laborCostPerPerson: Double = 0.0
-) {
+    override var id: String = "",
+    override var type: String = "General",
+    override var title: String = "",
+    override var description: String = "",
+    override var city: String = "",
+    override var providerId: String = "",
+    override var providerName: String = "",
+    override var countOfPeople: Int = 1,
+    override var laborCostPerPerson: Double = 0.0
+) : IJob {
     // Required for Firebase
     constructor() : this("", "General", "", "", "", "", "", 1, 0.0)
 }

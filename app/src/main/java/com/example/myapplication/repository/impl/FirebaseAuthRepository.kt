@@ -1,26 +1,12 @@
-package com.example.myapplication.repository
+package com.example.myapplication.repository.impl
 
 import android.net.Uri
+import com.example.myapplication.repository.api.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.storage.FirebaseStorage
 import java.io.File
-
-interface AuthRepository {
-    val currentUserName: String
-    val currentUserEmail: String
-    val currentUserId: String
-    val isEmailVerified: Boolean
-    
-    fun signup(username: String, email: String, password: String, onResult: (Boolean, String?) -> Unit)
-    fun login(username: String, password: String, onResult: (Boolean, String?) -> Unit)
-    fun resetPassword(username: String, onResult: (Boolean, String?) -> Unit)
-    fun logout()
-    fun uploadAudio(file: File, onComplete: (Boolean) -> Unit)
-    fun downloadAudio(localFile: File, onComplete: (Boolean) -> Unit)
-    fun sendVerificationEmail()
-}
 
 class FirebaseAuthRepository : AuthRepository {
     private val auth = FirebaseAuth.getInstance()
