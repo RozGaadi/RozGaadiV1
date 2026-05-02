@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.airbnb.lottie.compose.*
-import com.example.myapplication.viewmodel.AuthViewModel
+import com.example.myapplication.viewmodel.impl.AuthViewModel
 import kotlinx.coroutines.delay
 import java.io.File
 

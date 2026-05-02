@@ -1,12 +1,15 @@
 # Repository Layer
 
-The Repository layer acts as a mediator between the data sources (Firebase) and the ViewModels.
+The Repository layer manages data synchronization between the app and external data sources (Firebase).
 
-## Key Classes
-- **`AuthRepository.kt`**: Handles all Firebase Authentication logic (Login, Sign Up, Sign Out).
-- **`JobRepository.kt`**: Manages CRUD operations for job listings in the Firebase Realtime Database.
+## Structure
+- **`api/`**: Contains interfaces (`AuthRepository`, `JobRepository`) that define how the app interacts with data.
+- **`impl/`**: Contains concrete implementations like `FirebaseAuthRepository` and `FirebaseJobRepository`.
 
-## Responsibilities
-- Abstracting data sources from the rest of the app.
-- Handling data persistence and retrieval logic.
-- Providing a clean API for the ViewModels to consume.
+## Key Responsibilities
+- **Authentication**: Managing user accounts and profiles.
+- **Jobs**: CRUD operations for job postings, including city-based filtering.
+- **Applications**: Managing the "Interest" flow where workers apply for jobs and providers retrieve those applications.
+
+## Extensibility
+To change the data source (e.g., from Firebase to a REST API), simply create a new implementation in `impl/` that satisfies the interface in `api/`.
