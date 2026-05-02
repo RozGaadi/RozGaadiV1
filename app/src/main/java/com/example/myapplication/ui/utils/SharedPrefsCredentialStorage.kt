@@ -28,4 +28,10 @@ class SharedPrefsCredentialStorage(context: Context) : ICredentialStorage {
     override fun getSavedUsername(): String? = prefs.getString("u_name", null)
     override fun getSavedPassword(): String? = prefs.getString("u_pass", null)
     override fun isRememberMeEnabled(): Boolean = prefs.getBoolean("rem_me", false)
+
+    override fun saveUserCity(city: String) {
+        prefs.edit().putString("u_city", city).apply()
+    }
+
+    override fun getUserCity(): String? = prefs.getString("u_city", null)
 }
