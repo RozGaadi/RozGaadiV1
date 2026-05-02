@@ -43,20 +43,25 @@ fun RoleSelectionContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
-    RozGaadiScreen(
-        title = "RozGaadi",
-        navigationIcon = {
-            IconButton(onClick = onProfileClick) {
+     RozGaadiScreen(
+        title = "Dashboard",
+        actions = {
+            IconButton(
+                onClick = onProfileClick,
+                modifier = Modifier.padding(end = 12.dp)
+            ) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(38.dp),
+                    shadowElevation = 6.dp,
+                    border = androidx.compose.foundation.BorderStroke(2.dp, Color.White.copy(alpha = 0.5f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = userName.take(1).uppercase(),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
                             color = Color.White
                         )
                     }
@@ -136,7 +141,7 @@ fun RoleSelectionContent(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Empowering Hunar, Connecting Avsar",
+                        text = "Empowering Hunar, Connecting Awasar",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
