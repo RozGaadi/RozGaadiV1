@@ -76,21 +76,40 @@ fun RecruitHubContent(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Column(modifier = Modifier.padding(horizontal = 8.dp)) {
-                Text(
-                    text = "Welcome Back,",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium
+            Text(
+                text = "MY ACCOUNT",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                letterSpacing = 1.sp
+            )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 2.dp,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                 )
-                Text(
-                    text = userName,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text(
+                        text = "Welcome Back,",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = userName,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -101,9 +120,11 @@ fun RecruitHubContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Your Postings", 
-                    style = MaterialTheme.typography.titleLarge, 
-                    fontWeight = FontWeight.ExtraBold
+                    "ACTIVE POSTS", 
+                    style = MaterialTheme.typography.labelLarge, 
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 1.sp
                 )
                 if (myJobs.isNotEmpty()) {
                     Surface(
@@ -301,7 +322,8 @@ fun RecruitHubContent(
             
             RozGaadiFooter(
                 infoText = if (myJobs.isNotEmpty()) "You have ${myJobs.size} active opportunities posted." else "Post your first job to find talent nearby.",
-                showBranding = false
+                showBranding = true,
+                modifier = Modifier.padding(bottom = 8.dp)
             )
         }
     }

@@ -9,11 +9,13 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.components.ServiceCard
@@ -59,53 +61,82 @@ fun TalentHubContent(
             }
         }
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Column {
+            item {
                 Text(
-                    text = "Ready to Work,",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "MY ACCOUNT",
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                    letterSpacing = 1.sp
                 )
-                Text(
-                    text = "$userName!",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 2.dp,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(24.dp)) {
+                        Text(
+                            text = "Ready to Work,",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "$userName!",
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
-            
-            Text(
-                text = "Hunar Toolkit",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-            
-            ServiceCard(
-                title = "Find Nearby Jobs",
-                description = "Explore available work opportunities in $userCity.",
-                icon = Icons.Default.Work,
-                color = MaterialTheme.colorScheme.primary,
-                onClick = onNearbyJobsClick
-            )
+            item {
+                Column(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "WORKER TOOLS",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(top = 8.dp),
+                        letterSpacing = 1.sp
+                    )
 
-            Spacer(modifier = Modifier.weight(1f))
-            
-            RozGaadiFooter(
-                infoText = "Showing jobs in $userCity based on your location.",
-                modifier = Modifier.padding(bottom = 8.dp),
-                showBranding = false
-            )
+                    ServiceCard(
+                        title = "Find Nearby Jobs",
+                        description = "Explore available work opportunities in $userCity.",
+                        icon = Icons.Default.Work,
+                        color = MaterialTheme.colorScheme.primary,
+                        onClick = onNearbyJobsClick
+                    )
+                }
+            }
+
+            item {
+                RozGaadiFooter(
+                    infoText = "Showing jobs in $userCity based on your location.",
+                    modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
+                    showBranding = true
+                )
+            }
         }
     }
 }

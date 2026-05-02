@@ -243,7 +243,7 @@ fun CreateJobContent(
             item {
                 RozGaadiFooter(
                     infoText = "Post accurate details to get better responses from talent.",
-                    showBranding = false
+                    showBranding = true
                 )
             }
         }

@@ -185,7 +185,7 @@ fun ProfileContent(
             ) {
                 RozGaadiFooter(
                     infoText = "Keep your profile and city updated to receive relevant jobs.",
-                    showBranding = false,
+                    showBranding = true,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
                 
