@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.jobs
 
 import android.widget.Toast
 import androidx.compose.animation.*
@@ -27,13 +27,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
-import com.example.myapplication.viewmodel.impl.AuthViewModel
-import com.example.myapplication.viewmodel.impl.JobViewModel
+import com.example.myapplication.viewmodel.api.IJobDiscovery
 
 @Composable
-fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
+fun NearbyJobsContent(
+    jobDiscovery: IJobDiscovery,
+    userCity: String,
+    currentUserId: String,
+    workerName: String,
+    onNavigate: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
 
     RozGaadiScreen(
         title = "Available Jobs",
@@ -43,30 +49,30 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
             }
         },
         actions = {
-            IconButton(onClick = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }) {
+            IconButton(onClick = onRefresh) {
                 Icon(Icons.Default.Refresh, "Refresh")
             }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
             Text(
-                text = "Showing work in ${jobViewModel.userCity}",
+                text = "Showing work in $userCity",
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
             
-            if (jobViewModel.isLoadingJobs) {
+            if (jobDiscovery.isLoadingJobs) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-            } else if (jobViewModel.nearbyJobs.isEmpty()) {
+            } else if (jobDiscovery.nearbyJobs.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("No jobs found in your area yet.", color = Color.Gray)
-                        TextButton(onClick = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }) {
+                        TextButton(onClick = onRefresh) {
                             Text("Try refreshing")
                         }
                     }
@@ -77,7 +83,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     contentPadding = PaddingValues(bottom = 32.dp, top = 16.dp, start = 16.dp, end = 16.dp)
                 ) {
-                    items(jobViewModel.nearbyJobs) { job ->
+                    items(jobDiscovery.nearbyJobs) { job ->
                         val interactionSource = remember { MutableInteractionSource() }
                         val isPressed by interactionSource.collectIsPressedAsState()
                         val scale by animateFloatAsState(targetValue = if (isPressed) 0.97f else 1f, label = "cardScale")
@@ -96,7 +102,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                     interactionSource = interactionSource,
                                     indication = ripple(),
                                     onClick = {
-                                        jobViewModel.selectedJob = job
+                                        jobDiscovery.selectedJob = job
                                         onNavigate("JobDetails")
                                     }
                                 ), 
@@ -190,11 +196,11 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                     
                                     Button(
                                         onClick = {
-                                            jobViewModel.applyForJob(
+                                            jobDiscovery.applyForJob(
                                                 jobId = job.id,
                                                 jobTitle = job.title,
-                                                workerId = authViewModel.currentUserId,
-                                                workerName = authViewModel.currentUserName
+                                                workerId = currentUserId,
+                                                workerName = workerName
                                             ) { success ->
                                                 if (success) {
                                                     Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()

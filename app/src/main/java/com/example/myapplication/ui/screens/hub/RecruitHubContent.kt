@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard.impl
+package com.example.myapplication.ui.screens.hub
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
@@ -23,7 +23,7 @@ import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 
 @Composable
-fun ProviderDashboardContent(
+fun RecruitHubContent(
     userName: String,
     isLoading: Boolean,
     myJobs: List<Job>,
@@ -77,14 +77,14 @@ fun ProviderDashboardContent(
                 Text(
                     text = "Welcome Back,",
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary, // Blue only
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = userName,
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.primary // Blue only
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 

@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.location
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.example.myapplication.ui.screens.dashboard.impl.LocationCaptureContent
 import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority

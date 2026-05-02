@@ -16,7 +16,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.repository.impl.FirebaseAuthRepository
 import com.example.myapplication.repository.impl.FirebaseJobRepository
 import com.example.myapplication.ui.screens.auth.*
-import com.example.myapplication.ui.screens.dashboard.*
+import com.example.myapplication.ui.screens.hub.*
+import com.example.myapplication.ui.screens.jobs.*
+import com.example.myapplication.ui.screens.location.*
+import com.example.myapplication.ui.screens.profile.*
 import com.example.myapplication.ui.screens.misc.*
 import com.example.myapplication.ui.screens.tools.*
 import com.example.myapplication.ui.theme.CalculatorTheme

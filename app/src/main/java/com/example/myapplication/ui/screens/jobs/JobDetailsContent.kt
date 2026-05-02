@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard.impl
+package com.example.myapplication.ui.screens.jobs
 
 import android.content.Intent
 import android.net.Uri

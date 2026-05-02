@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard.impl
+package com.example.myapplication.ui.screens.location
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,7 +44,7 @@ fun LocationCaptureContent(
             
             Surface(
                 modifier = Modifier.size(120.dp),
-                shape = RoundedCornerShape(32.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
             ) {
                 Box(contentAlignment = Alignment.Center) {

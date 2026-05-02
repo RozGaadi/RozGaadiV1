@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.jobs
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,12 +18,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
-import com.example.myapplication.viewmodel.impl.AuthViewModel
-import com.example.myapplication.viewmodel.impl.JobViewModel
+import com.example.myapplication.viewmodel.api.IJobPosting
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onJobPosted: () -> Unit, onBack: () -> Unit) {
+fun CreateJobContent(
+    jobPosting: IJobPosting,
+    userCity: String,
+    onPostJob: () -> Unit,
+    onBack: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
@@ -58,9 +62,9 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                     onExpandedChange = { expanded = !expanded },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    val metadata = JobUiProvider.getMetadata(jobViewModel.jobType)
+                    val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
                     OutlinedTextField(
-                        value = jobViewModel.jobType,
+                        value = jobPosting.jobType,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Work Category") },
@@ -77,7 +81,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                             DropdownMenuItem(
                                 text = { Text(type) },
                                 onClick = {
-                                    jobViewModel.jobType = type
+                                    jobPosting.jobType = type
                                     expanded = false
                                 },
                                 leadingIcon = {
@@ -91,8 +95,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
             
             item {
                 OutlinedTextField(
-                    value = jobViewModel.jobTitle, 
-                    onValueChange = { jobViewModel.jobTitle = it }, 
+                    value = jobPosting.jobTitle, 
+                    onValueChange = { jobPosting.jobTitle = it }, 
                     label = { Text("Short Title (e.g. Need Painter)") }, 
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -103,8 +107,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
             item {
                 OutlinedTextField(
-                    value = jobViewModel.jobDescription, 
-                    onValueChange = { jobViewModel.jobDescription = it }, 
+                    value = jobPosting.jobDescription, 
+                    onValueChange = { jobPosting.jobDescription = it }, 
                     label = { Text("Describe the Work") }, 
                     modifier = Modifier.fillMaxWidth(), 
                     minLines = 3,
@@ -115,8 +119,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
             item {
                 OutlinedTextField(
-                    value = jobViewModel.jobAddress, 
-                    onValueChange = { jobViewModel.jobAddress = it }, 
+                    value = jobPosting.jobAddress, 
+                    onValueChange = { jobPosting.jobAddress = it }, 
                     label = { Text("Work Location / Address") }, 
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -126,8 +130,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
             item {
                 OutlinedTextField(
-                    value = jobViewModel.jobRequirements, 
-                    onValueChange = { jobViewModel.jobRequirements = it }, 
+                    value = jobPosting.jobRequirements, 
+                    onValueChange = { jobPosting.jobRequirements = it }, 
                     label = { Text("Requirements (Optional)") }, 
                     placeholder = { Text("e.g. Must bring own tools") },
                     modifier = Modifier.fillMaxWidth(),
@@ -138,8 +142,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
             item {
                 OutlinedTextField(
-                    value = jobViewModel.providerPhone, 
-                    onValueChange = { jobViewModel.providerPhone = it }, 
+                    value = jobPosting.providerPhone, 
+                    onValueChange = { jobPosting.providerPhone = it }, 
                     label = { Text("Your Contact Number") }, 
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -152,8 +156,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     OutlinedTextField(
-                        value = jobViewModel.countOfPeople, 
-                        onValueChange = { jobViewModel.countOfPeople = it }, 
+                        value = jobPosting.countOfPeople, 
+                        onValueChange = { jobPosting.countOfPeople = it }, 
                         label = { Text("Workers") }, 
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
@@ -162,8 +166,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         singleLine = true
                     )
                     OutlinedTextField(
-                        value = jobViewModel.laborCostPerPerson, 
-                        onValueChange = { jobViewModel.laborCostPerPerson = it }, 
+                        value = jobPosting.laborCostPerPerson, 
+                        onValueChange = { jobPosting.laborCostPerPerson = it }, 
                         label = { Text("Rate/Head") }, 
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
@@ -177,23 +181,19 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                if (jobViewModel.isPosting) {
+                if (jobPosting.isPosting) {
                     CircularProgressIndicator()
                 } else {
                     Button(
-                        onClick = {
-                            jobViewModel.postJob(authViewModel.currentUserId, authViewModel.currentUserName) { success ->
-                                if (success) onJobPosted()
-                            }
-                        }, 
+                        onClick = onPostJob, 
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(12.dp),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                     ) { 
-                        Icon(if (jobViewModel.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
+                        Icon(if (jobPosting.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            if (jobViewModel.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
+                            if (jobPosting.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
                             fontSize = 16.sp, 
                             fontWeight = FontWeight.Bold, 
                             letterSpacing = 1.sp

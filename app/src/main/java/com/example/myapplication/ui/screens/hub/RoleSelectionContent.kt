@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard.impl
+package com.example.myapplication.ui.screens.hub
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.components.RoleCard
@@ -23,7 +24,7 @@ fun RoleSelectionContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
      RozGaadiScreen(
         title = "Dashboard",
         actions = {

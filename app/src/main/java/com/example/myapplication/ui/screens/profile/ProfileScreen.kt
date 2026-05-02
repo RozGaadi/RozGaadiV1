@@ -1,7 +1,6 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.profile
 
 import androidx.compose.runtime.Composable
-import com.example.myapplication.ui.screens.dashboard.impl.ProfileContent
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 

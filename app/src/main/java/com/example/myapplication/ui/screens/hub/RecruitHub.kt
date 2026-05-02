@@ -1,8 +1,7 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.hub
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.example.myapplication.ui.screens.dashboard.impl.ProviderDashboardContent
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 
@@ -13,7 +12,7 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
     }
     
-    ProviderDashboardContent(
+    RecruitHubContent(
         userName = authViewModel.currentUserName,
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,

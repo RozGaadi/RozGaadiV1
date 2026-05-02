@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.screens.dashboard.impl
+package com.example.myapplication.ui.screens.hub
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,7 +17,7 @@ import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.components.ServiceCard
 
 @Composable
-fun WorkerDashboardContent(
+fun TalentHubContent(
     userName: String,
     userCity: String,
     onNavigate: (String) -> Unit,
@@ -67,14 +67,14 @@ fun WorkerDashboardContent(
                 Text(
                     text = "Ready to Work,",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary, // Blue only
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = "$userName!",
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary // Blue only
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 

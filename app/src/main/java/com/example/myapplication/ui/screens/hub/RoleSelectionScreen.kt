@@ -1,7 +1,6 @@
-package com.example.myapplication.ui.screens.dashboard
+package com.example.myapplication.ui.screens.hub
 
 import androidx.compose.runtime.Composable
-import com.example.myapplication.ui.screens.dashboard.impl.RoleSelectionContent
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 
 @Composable
