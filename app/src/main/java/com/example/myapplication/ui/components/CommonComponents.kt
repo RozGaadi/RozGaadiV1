@@ -28,72 +28,58 @@ import androidx.compose.ui.unit.sp
 fun RoleCard(title: String, description: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.96f else 1f)
+    val scale by animateFloatAsState(targetValue = if (isPressed) 0.98f else 1f)
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
+                indication = ripple(),
                 onClick = onClick
-            ), 
-        shape = RoundedCornerShape(24.dp), 
-        colors = CardDefaults.cardColors(
-            containerColor = color.copy(alpha = 0.05f)
-        ), 
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 2.dp else 4.dp),
-        border = androidx.compose.foundation.BorderStroke(2.dp, color.copy(alpha = 0.15f))
+            ),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     ) {
         Row(
-            modifier = Modifier
-                .background(
-                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        colors = listOf(color.copy(alpha = 0.1f), Color.Transparent)
-                    )
-                )
-                .padding(24.dp),
+            modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                modifier = Modifier.size(64.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = color.copy(alpha = 0.1f)
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(color.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) { 
-                    Icon(
-                        imageVector = icon, 
-                        contentDescription = null, 
-                        tint = color, 
-                        modifier = Modifier.size(32.dp)
-                    ) 
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(28.dp)
+                )
             }
-            Spacer(modifier = Modifier.width(20.dp))
-            Column(modifier = Modifier.weight(1f)) { 
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title, 
-                    fontWeight = FontWeight.ExtraBold, 
-                    fontSize = 18.sp, 
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = description, 
-                    fontSize = 14.sp, 
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 20.sp
-                ) 
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                 contentDescription = null,
-                tint = color.copy(alpha = 0.5f),
-                modifier = Modifier.size(16.dp)
+                tint = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(14.dp)
             )
         }
     }
@@ -103,9 +89,9 @@ fun RoleCard(title: String, description: String, icon: ImageVector, color: Color
 fun ServiceCard(title: String, description: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.98f else 1f)
+    val scale by animateFloatAsState(targetValue = if (isPressed) 0.99f else 1f)
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
@@ -114,44 +100,39 @@ fun ServiceCard(title: String, description: String, icon: ImageVector, color: Co
                 indication = ripple(),
                 onClick = onClick
             ),
-        shape = RoundedCornerShape(20.dp), 
-        colors = CardDefaults.cardColors(
-            containerColor = color.copy(alpha = 0.12f)
-        ), 
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(), 
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(color, RoundedCornerShape(12.dp)), 
-                contentAlignment = Alignment.Center
-            ) { 
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) 
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(24.dp)
+            )
             Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) { 
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title, 
-                    fontWeight = FontWeight.Bold, 
-                    fontSize = 17.sp, 
-                    color = color
-                ) 
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
-                    text = description, 
-                    fontSize = 13.sp, 
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                ) 
+                )
             }
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos, 
-                contentDescription = null, 
-                tint = color.copy(alpha = 0.6f), 
-                modifier = Modifier.size(14.dp)
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(12.dp)
             )
         }
     }
