@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -60,7 +61,8 @@ fun RoleSelectionContent(onNavigate: (String) -> Unit) {
 fun WorkerDashboardContent(
     userName: String,
     userCity: String,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
 ) {
     val greeting = remember {
         val calendar = Calendar.getInstance()
@@ -73,18 +75,27 @@ fun WorkerDashboardContent(
     }
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f))) {
-            Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(60.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, contentDescription = "Profile", tint = Color.White, modifier = Modifier.size(36.dp)) }
-                Spacer(modifier = Modifier.width(16.dp)); Column { 
-                    Text(text = userName, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(text = "Location: $userCity", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary) 
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
+            }
+            IconButton(onClick = onProfileClick) {
+                Icon(
+                    Icons.Default.AccountCircle,
+                    contentDescription = "Profile",
+                    modifier = Modifier.size(40.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
+
         Spacer(modifier = Modifier.height(24.dp))
-        Text(text = "$greeting,", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
-        Text(text = "Worker's Toolkit", fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 24.dp))
+        Text(text = "Worker's Toolkit", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 16.dp))
         
         ServiceCard(title = "Find Nearby Jobs", description = "See work opportunities in $userCity.", icon = Icons.Default.Work, color = Color(0xFFE57373), onClick = { onNavigate("NearbyJobs") })
 
@@ -100,21 +111,41 @@ fun ProviderDashboardContent(
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
 ) {
+    val greeting = remember {
+        val calendar = Calendar.getInstance()
+        when (calendar.get(Calendar.HOUR_OF_DAY)) {
+            in 0..11 -> "Good Morning"
+            in 12..16 -> "Good Afternoon"
+            in 17..20 -> "Good Evening"
+            else -> "Good Night"
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))) {
-            Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(60.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { Icon(Icons.Default.Business, contentDescription = "Provider", tint = Color.White, modifier = Modifier.size(36.dp)) }
-                Spacer(modifier = Modifier.width(16.dp)); Column { 
-                    Text(text = userName, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(text = "Posting from: $userCity", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary) 
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
+            }
+            IconButton(onClick = onProfileClick) {
+                Icon(
+                    Icons.Default.AccountCircle,
+                    contentDescription = "Profile",
+                    modifier = Modifier.size(40.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("My Posted Opportunities", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("My Posted Opportunities", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
 
         if (isLoading) {
@@ -298,6 +329,87 @@ fun JobDetailsContent(
             shape = RoundedCornerShape(12.dp)
         ) {
             Text("I AM INTERESTED IN THIS WORK", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun ProfileContent(
+    userName: String,
+    userEmail: String,
+    userCity: String,
+    onLogout: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+            
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = userName.take(1).uppercase(),
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(text = userName, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text("Personal Information", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            ProfileInfoRow(icon = Icons.Default.Email, label = "Email", value = userEmail)
+            ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Current City", value = userCity)
+            
+            Spacer(modifier = Modifier.weight(1f))
+            
+            Button(
+                onClick = onLogout,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("LOGOUT", fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileInfoRow(icon: ImageVector, label: String, value: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 12.dp).fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(text = label, fontSize = 12.sp, color = Color.Gray)
+            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         }
     }
 }

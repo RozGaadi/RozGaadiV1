@@ -29,6 +29,7 @@ import com.example.myapplication.ui.screens.impl.RoleSelectionContent
 import com.example.myapplication.ui.screens.impl.WorkerDashboardContent
 import com.example.myapplication.ui.screens.impl.ProviderDashboardContent
 import com.example.myapplication.ui.screens.impl.JobDetailsContent
+import com.example.myapplication.ui.screens.impl.ProfileContent
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import java.util.*
@@ -132,7 +133,8 @@ fun WorkerDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
     WorkerDashboardContent(
         userName = authViewModel.currentUserName,
         userCity = jobViewModel.userCity,
-        onNavigate = onNavigate
+        onNavigate = onNavigate,
+        onProfileClick = { onNavigate("Profile") }
     )
 }
 
@@ -150,7 +152,8 @@ fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, 
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
         onDeleteJob = { jobId -> jobViewModel.deleteJob(jobId, authViewModel.currentUserId) },
-        onNavigate = onNavigate
+        onNavigate = onNavigate,
+        onProfileClick = { onNavigate("Profile") }
     )
 }
 
@@ -307,4 +310,15 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
             Text("Job details not found.")
         }
     }
+}
+
+@Composable
+fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLogout: () -> Unit, onBack: () -> Unit) {
+    ProfileContent(
+        userName = authViewModel.currentUserName,
+        userEmail = authViewModel.currentUserEmail,
+        userCity = jobViewModel.userCity,
+        onLogout = onLogout,
+        onBack = onBack
+    )
 }

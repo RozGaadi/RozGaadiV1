@@ -13,7 +13,8 @@ fun RoleSelectionContent(onNavigate: (String) -> Unit) {
 fun WorkerDashboardContent(
     userName: String,
     userCity: String,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
 }
@@ -26,7 +27,19 @@ fun ProviderDashboardContent(
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
+) {
+    // Stateless definition to be implemented in impl/
+}
+
+@Composable
+fun ProfileContent(
+    userName: String,
+    userEmail: String,
+    userCity: String,
+    onLogout: () -> Unit,
+    onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
 }

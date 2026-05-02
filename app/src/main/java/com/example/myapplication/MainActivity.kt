@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen {
-    Splash, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails
+    Splash, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +63,10 @@ fun AppNavigation() {
                                     Screen.Calculator, Screen.GoogleSearch, Screen.SnakeAndLadder, Screen.RecordAudio, Screen.NearbyJobs -> currentScreen = Screen.WorkerHome
                                     Screen.JobDetails -> currentScreen = Screen.NearbyJobs
                                     Screen.CreateJob -> currentScreen = Screen.ProviderHome
+                                    Screen.Profile -> {
+                                        // Go back to wherever we came from
+                                        currentScreen = Screen.RoleSelection
+                                    }
                                     else -> currentScreen = Screen.RoleSelection
                                 }
                             }) {
@@ -71,14 +75,7 @@ fun AppNavigation() {
                         }
                     },
                     actions = {
-                        if (currentScreen == Screen.RoleSelection || currentScreen == Screen.WorkerHome || currentScreen == Screen.ProviderHome || currentScreen == Screen.LocationCapture) {
-                            IconButton(onClick = { 
-                                authViewModel.logout()
-                                currentScreen = Screen.Login 
-                            }) {
-                                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout")
-                            }
-                        }
+                        // Logout is now handled in the Profile Screen for a cleaner UI
                     }
                 )
             }
@@ -144,6 +141,18 @@ fun AppNavigation() {
                     authViewModel = authViewModel,
                     jobViewModel = jobViewModel,
                     onBack = { currentScreen = Screen.NearbyJobs }
+                )
+                Screen.Profile -> ProfileScreen(
+                    authViewModel = authViewModel,
+                    jobViewModel = jobViewModel,
+                    onLogout = {
+                        authViewModel.logout()
+                        currentScreen = Screen.Login
+                    },
+                    onBack = { 
+                        // Logic to return to previous dashboard
+                        currentScreen = Screen.RoleSelection 
+                    }
                 )
             }
         }
