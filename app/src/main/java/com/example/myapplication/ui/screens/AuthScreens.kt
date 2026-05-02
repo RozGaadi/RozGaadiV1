@@ -73,59 +73,71 @@ fun LoginScreen(
             
             Text(
                 text = "Welcome Back",
-                fontSize = 32.sp,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                letterSpacing = (-1).sp
             )
             Text(
-                text = "Sign in to continue your journey",
+                text = "Connecting Hunar with Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Medium
             )
             
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
-            OutlinedTextField(
-                value = viewModel.username, 
-                onValueChange = { viewModel.username = it }, 
-                label = { Text("Username") }, 
-                placeholder = { Text("Enter your unique username") },
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-                singleLine = true
-            )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            OutlinedTextField(
-                value = viewModel.password, 
-                onValueChange = { viewModel.password = it }, 
-                label = { Text("Password") }, 
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = null
-                        )
-                    }
-                },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-            )
-            
-            TextButton(
-                onClick = onNavigateToForgot, 
-                modifier = Modifier.align(Alignment.End),
-                contentPadding = PaddingValues(0.dp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(28.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Text("Forgot Password?", fontWeight = FontWeight.Bold)
+                Column(modifier = Modifier.padding(24.dp)) {
+                    OutlinedTextField(
+                        value = viewModel.username, 
+                        onValueChange = { viewModel.username = it }, 
+                        label = { Text("Username") }, 
+                        placeholder = { Text("Enter your unique username") },
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(14.dp),
+                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                        singleLine = true
+                    )
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    OutlinedTextField(
+                        value = viewModel.password, 
+                        onValueChange = { viewModel.password = it }, 
+                        label = { Text("Password") }, 
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(14.dp),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                    
+                    TextButton(
+                        onClick = onNavigateToForgot, 
+                        modifier = Modifier.align(Alignment.End),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text("Forgot Password?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -203,83 +215,95 @@ fun SignupScreen(
         ) {
             Text(
                 text = "Join RozGaadi",
-                fontSize = 32.sp,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
+                letterSpacing = (-1).sp
             )
             Text(
                 text = "Create an account to get started",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Medium
             )
             
             Spacer(modifier = Modifier.height(40.dp))
 
-            OutlinedTextField(
-                value = viewModel.username, 
-                onValueChange = { viewModel.username = it }, 
-                label = { Text("Username") }, 
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
-                singleLine = true
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            OutlinedTextField(
-                value = viewModel.email, 
-                onValueChange = { viewModel.email = it }, 
-                label = { Text("Email Address") }, 
-                placeholder = { Text("example@gmail.com") },
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            OutlinedTextField(
-                value = viewModel.password, 
-                onValueChange = { viewModel.password = it }, 
-                label = { Text("Password") }, 
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
-                    }
-                },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(28.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    OutlinedTextField(
+                        value = viewModel.username, 
+                        onValueChange = { viewModel.username = it }, 
+                        label = { Text("Username") }, 
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
+                        singleLine = true
+                    )
+                    
+                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    OutlinedTextField(
+                        value = viewModel.email, 
+                        onValueChange = { viewModel.email = it }, 
+                        label = { Text("Email Address") }, 
+                        placeholder = { Text("example@gmail.com") },
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    )
+                    
+                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    OutlinedTextField(
+                        value = viewModel.password, 
+                        onValueChange = { viewModel.password = it }, 
+                        label = { Text("Password") }, 
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
+                            }
+                        },
+                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                    
+                    Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = viewModel.confirmPassword, 
-                onValueChange = { viewModel.confirmPassword = it }, 
-                label = { Text("Confirm Password") }, 
-                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                        Icon(if (confirmPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
-                    }
-                },
-                leadingIcon = { Icon(Icons.Default.LockClock, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(), 
-                enabled = !viewModel.isLoading,
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-            )
+                    OutlinedTextField(
+                        value = viewModel.confirmPassword, 
+                        onValueChange = { viewModel.confirmPassword = it }, 
+                        label = { Text("Confirm Password") }, 
+                        visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                                Icon(if (confirmPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
+                            }
+                        },
+                        leadingIcon = { Icon(Icons.Default.LockClock, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(), 
+                        enabled = !viewModel.isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                }
+            }
             
             Spacer(modifier = Modifier.height(32.dp))
             

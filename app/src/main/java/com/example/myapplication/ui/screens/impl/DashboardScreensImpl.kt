@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -43,10 +44,23 @@ fun RoleSelectionContent(
     onProfileClick: () -> Unit
 ) {
     RozGaadiScreen(
-        title = "Choose Your Role",
+        title = "Dashboard",
         navigationIcon = {
             IconButton(onClick = onProfileClick) {
-                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = userName.take(1).uppercase(),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->
@@ -56,62 +70,75 @@ fun RoleSelectionContent(
                 .padding(innerPadding)
                 .padding(24.dp)
         ) {
-            Column(modifier = Modifier.padding(vertical = 16.dp)) {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    text = "Hi, $userName!",
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    text = "Welcome Back,",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Welcome back to your RozGaadi",
-                    fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.secondary
+                    text = userName,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = (-0.5).sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
             Text(
-                text = "What would you like to do today?",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
+                text = "What is your goal today?",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
             RoleCard(
-                title = "I am searching for Work", 
-                description = "Find opportunities (Avsar) near you and start earning based on your skills.", 
-                icon = Icons.Default.Search, 
-                color = Color(0xFF42A5F5), 
+                title = "I want to Earn", 
+                description = "Find work (Avsar) that matches your skill and get paid quickly.", 
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
+                color = Color(0xFF1E88E5), 
                 onClick = { onNavigate("WorkerHome") }
             )
             
             Spacer(modifier = Modifier.height(20.dp))
             
             RoleCard(
-                title = "I want to provide Work", 
-                description = "Post work opportunities and find skilled workers (Hunar) for your projects.", 
-                icon = Icons.Default.BusinessCenter, 
-                color = Color(0xFF66BB6A), 
+                title = "I want to Hire", 
+                description = "Post your work and find reliable workers (Hunar) near you.", 
+                icon = Icons.Default.Groups, 
+                color = Color(0xFF43A047),
                 onClick = { onNavigate("ProviderHome") }
             )
 
             Spacer(modifier = Modifier.weight(1f))
             
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)),
-                shape = RoundedCornerShape(16.dp)
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+                shape = RoundedCornerShape(24.dp)
             ) {
-                Text(
-                    text = "Empowering Hunar, Connecting Avsar",
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    textAlign = TextAlign.Center,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    modifier = Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Info, 
+                        null, 
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Your RozGaadi helps connect local talent with local opportunities.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        lineHeight = 18.sp
+                    )
+                }
             }
         }
     }
@@ -124,21 +151,24 @@ fun WorkerDashboardContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
-    val greeting = remember {
-        val calendar = Calendar.getInstance()
-        when (calendar.get(Calendar.HOUR_OF_DAY)) {
-            in 0..11 -> "Good Morning"
-            in 12..16 -> "Good Afternoon"
-            in 17..20 -> "Good Evening"
-            else -> "Good Night"
-        }
-    }
-
     RozGaadiScreen(
-        title = "Worker Dashboard",
+        title = "Worker Hub",
         navigationIcon = {
             IconButton(onClick = onProfileClick) {
-                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = userName.take(1).uppercase(),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->
@@ -150,35 +180,54 @@ fun WorkerDashboardContent(
         ) {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    text = "Welcome, $userName",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    text = "Ready to Work,",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "$greeting!",
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.secondary
+                    text = "$userName!",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
+            
             Text(
                 text = "Hunar Toolkit",
                 fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
             
             ServiceCard(
                 title = "Find Nearby Jobs",
-                description = "See all active work opportunities (Avsar) in $userCity.",
+                description = "Explore available Avsar in $userCity and start your next project.",
                 icon = Icons.Default.Work,
                 color = Color(0xFFE57373),
                 onClick = { onNavigate("NearbyJobs") }
             )
 
             Spacer(modifier = Modifier.weight(1f))
+            
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(20.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        "Showing jobs in $userCity based on your current location.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
@@ -198,7 +247,20 @@ fun ProviderDashboardContent(
         title = "Provider Hub",
         navigationIcon = {
             IconButton(onClick = onProfileClick) {
-                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = userName.take(1).uppercase(),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->
@@ -210,20 +272,33 @@ fun ProviderDashboardContent(
         ) {
             Column(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = "Welcome, $userName",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    text = "Work Provider,",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Manage your work opportunities",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.secondary
+                    text = userName,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            Text("Your Active Postings", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Your Active Postings", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                if (myJobs.isNotEmpty()) {
+                    Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+                        Text("${myJobs.size} Total", modifier = Modifier.padding(4.dp))
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             if (isLoading) {
@@ -464,21 +539,31 @@ fun ProfileContent(
     onLogout: () -> Unit,
     onBack: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(240.dp)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.primaryContainer
+                        )
                     )
                 ),
             contentAlignment = Alignment.Center
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.align(Alignment.TopStart).padding(16.dp).background(Color.White.copy(alpha = 0.3f), CircleShape)
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(16.dp)
+                    .background(Color.White.copy(alpha = 0.2f), CircleShape)
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
@@ -499,25 +584,48 @@ fun ProfileContent(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(text = userName, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = userName, 
+                    fontSize = 28.sp, 
+                    fontWeight = FontWeight.ExtraBold, 
+                    color = Color.White
+                )
+                Text(
+                    text = "Member of RozGaadi", 
+                    fontSize = 14.sp, 
+                    color = Color.White.copy(alpha = 0.8f)
+                )
             }
         }
 
-        Column(modifier = Modifier.padding(24.dp)) {
-            Text("Personal Information", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Column(
+            modifier = Modifier
+                .padding(24.dp)
+                .fillMaxWidth()
+        ) {
+            Text(
+                text = "Account Details", 
+                fontSize = 16.sp, 
+                fontWeight = FontWeight.Bold, 
+                color = MaterialTheme.colorScheme.primary
+            )
             Spacer(modifier = Modifier.height(16.dp))
             
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     ProfileInfoRow(icon = Icons.Default.Email, label = "Email Address", value = userEmail)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-                    ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Active City", value = userCity)
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp), 
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Current City", value = userCity)
                 }
             }
             
@@ -525,16 +633,26 @@ fun ProfileContent(
             
             Button(
                 onClick = onLogout,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text("SIGN OUT", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "Version 1.0.0",
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                fontSize = 12.sp,
+                color = Color.Gray
+            )
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }

@@ -43,12 +43,20 @@ fun RoleCard(title: String, description: String, icon: ImageVector, color: Color
                 onClick = onClick
             ), 
         shape = RoundedCornerShape(24.dp), 
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), 
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 2.dp else 6.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
+        colors = CardDefaults.cardColors(
+            containerColor = color.copy(alpha = 0.05f)
+        ), 
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 2.dp else 4.dp),
+        border = androidx.compose.foundation.BorderStroke(2.dp, color.copy(alpha = 0.15f))
     ) {
         Row(
-            modifier = Modifier.padding(24.dp), 
+            modifier = Modifier
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        colors = listOf(color.copy(alpha = 0.1f), Color.Transparent)
+                    )
+                )
+                .padding(24.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
@@ -107,8 +115,11 @@ fun ServiceCard(title: String, description: String, icon: ImageVector, color: Co
                 onClick = onClick
             ),
         shape = RoundedCornerShape(20.dp), 
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)), 
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = color.copy(alpha = 0.12f)
+        ), 
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(), 

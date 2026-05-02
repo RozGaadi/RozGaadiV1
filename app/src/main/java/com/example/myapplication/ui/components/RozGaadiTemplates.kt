@@ -43,7 +43,8 @@ fun RozGaadiScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
                             MaterialTheme.colorScheme.surface
                         )
                     )
