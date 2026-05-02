@@ -2,12 +2,14 @@ package com.example.myapplication.repository.impl
 
 import android.util.Log
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.repository.api.JobRepository
 import com.google.firebase.database.FirebaseDatabase
 
 class FirebaseJobRepository : JobRepository {
     private val db = FirebaseDatabase.getInstance()
     private val jobsRef = db.reference.child("jobs")
+    private val applicationsRef = db.reference.child("applications")
 
     override fun postJob(job: Job, onComplete: (Boolean) -> Unit) {
         val jobId = jobsRef.push().key ?: return
@@ -81,5 +83,29 @@ class FirebaseJobRepository : JobRepository {
         jobsRef.child(jobId).removeValue().addOnCompleteListener { task ->
             onComplete(task.isSuccessful)
         }
+    }
+
+    override fun applyForJob(application: JobApplication, onComplete: (Boolean) -> Unit) {
+        val applicationId = applicationsRef.push().key ?: return
+        application.id = applicationId
+        applicationsRef.child(applicationId).setValue(application).addOnCompleteListener { task ->
+            onComplete(task.isSuccessful)
+        }
+    }
+
+    override fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit) {
+        applicationsRef.orderByChild("jobId").equalTo(jobId)
+            .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
+                override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    }
+                    onResult(apps)
+                }
+                override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                    onResult(emptyList())
+                }
+            })
     }
 }

@@ -1,6 +1,7 @@
 package com.example.myapplication.viewmodel.api
 
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.JobApplication
 
 interface IJobViewModel {
     var jobTitle: String
@@ -18,10 +19,14 @@ interface IJobViewModel {
     
     var myJobs: List<Job>
     var nearbyJobs: List<Job>
+    var jobApplications: Map<String, List<JobApplication>>
     var selectedJob: Job?
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
     fun fetchMyJobs(providerId: String)
     fun fetchNearbyJobs(city: String, currentUserId: String)
     fun deleteJob(jobId: String, providerId: String)
+    
+    fun applyForJob(jobId: String, jobTitle: String, workerId: String, workerName: String, onComplete: (Boolean) -> Unit)
+    fun fetchApplicationsForMyJobs(providerId: String)
 }

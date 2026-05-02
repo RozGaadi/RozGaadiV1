@@ -141,6 +141,7 @@ fun AppNavigation() {
                     onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
                 )
                 Screen.JobDetails -> JobDetailsScreen(
+                    authViewModel = authViewModel,
                     jobViewModel = jobViewModel,
                     onBack = { currentScreen = Screen.NearbyJobs }
                 )

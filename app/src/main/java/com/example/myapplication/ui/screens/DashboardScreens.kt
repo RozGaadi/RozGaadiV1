@@ -138,13 +138,17 @@ fun WorkerDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
 @Composable
 fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
-    LaunchedEffect(Unit) { jobViewModel.fetchMyJobs(authViewModel.currentUserId) }
+    LaunchedEffect(Unit) { 
+        jobViewModel.fetchMyJobs(authViewModel.currentUserId)
+        jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
+    }
     
     ProviderDashboardContent(
         userName = authViewModel.currentUserName,
         userCity = jobViewModel.userCity,
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,
+        jobApplications = jobViewModel.jobApplications,
         onDeleteJob = { jobId -> jobViewModel.deleteJob(jobId, authViewModel.currentUserId) },
         onNavigate = onNavigate
     )
@@ -276,9 +280,28 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
 }
 
 @Composable
-fun JobDetailsScreen(jobViewModel: JobViewModel, onBack: () -> Unit) {
+fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onBack: () -> Unit) {
+    val context = LocalContext.current
     jobViewModel.selectedJob?.let { job ->
-        JobDetailsContent(job = job, onBack = onBack)
+        JobDetailsContent(
+            job = job, 
+            onBack = onBack,
+            onInterestClick = {
+                jobViewModel.applyForJob(
+                    jobId = job.id,
+                    jobTitle = job.title,
+                    workerId = authViewModel.currentUserId,
+                    workerName = authViewModel.currentUserName
+                ) { success ->
+                    if (success) {
+                        Toast.makeText(context, "Interest sent to provider!", Toast.LENGTH_SHORT).show()
+                        onBack()
+                    } else {
+                        Toast.makeText(context, "Failed to send interest.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
     } ?: run {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Job details not found.")

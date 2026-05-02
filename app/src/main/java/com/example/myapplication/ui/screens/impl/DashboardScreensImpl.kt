@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.RoleCard
 import com.example.myapplication.ui.components.ServiceCard
 import java.util.*
@@ -97,6 +98,7 @@ fun ProviderDashboardContent(
     userCity: String,
     isLoading: Boolean,
     myJobs: List<Job>,
+    jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
     onNavigate: (String) -> Unit
 ) {
@@ -139,6 +141,33 @@ fun ProviderDashboardContent(
                                 Text("Workers needed: ${job.countOfPeople}", fontSize = 12.sp)
                                 Text("Cost/Person: ₹${job.laborCostPerPerson}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
+                            
+                            val applications = jobApplications[job.id] ?: emptyList()
+                            if (applications.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                HorizontalDivider(thickness = 0.5.dp)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "${applications.size} WORKERS INTERESTED:",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF2E7D32)
+                                )
+                                applications.forEach { app ->
+                                    Row(
+                                        modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.Gray)
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(text = app.workerName, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                        Spacer(modifier = Modifier.weight(1f))
+                                        Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
+                                            Text("Pending", fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -155,7 +184,8 @@ fun ProviderDashboardContent(
 @Composable
 fun JobDetailsContent(
     job: Job,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onInterestClick: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     
@@ -260,7 +290,7 @@ fun JobDetailsContent(
         }
         
         Button(
-            onClick = { /* Interest Logic */ },
+            onClick = onInterestClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)

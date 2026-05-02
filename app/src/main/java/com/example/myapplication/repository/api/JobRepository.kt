@@ -1,10 +1,14 @@
 package com.example.myapplication.repository.api
 
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.JobApplication
 
 interface JobRepository {
     fun postJob(job: Job, onComplete: (Boolean) -> Unit)
     fun getJobsByCity(city: String, onResult: (List<Job>) -> Unit)
     fun getMyJobs(providerId: String, onResult: (List<Job>) -> Unit)
     fun deleteJob(jobId: String, onComplete: (Boolean) -> Unit)
+    
+    fun applyForJob(application: JobApplication, onComplete: (Boolean) -> Unit)
+    fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit)
 }
