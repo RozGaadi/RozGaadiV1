@@ -19,6 +19,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override var confirmPassword by mutableStateOf("")
     
     override var isLoading by mutableStateOf(false)
+    override var isDetectingAddress by mutableStateOf(false)
     override var errorMessage by mutableStateOf<String?>(null)
     override var validationErrors by mutableStateOf<Set<String>>(emptySet())
 

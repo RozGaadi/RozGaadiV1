@@ -30,6 +30,7 @@ import com.example.myapplication.viewmodel.api.IAuthViewModel
 fun ProfileContent(
     viewModel: IAuthViewModel,
     userCity: String,
+    onAutoDetectAddress: () -> Unit,
     onLogout: () -> Unit,
     onChangeLocation: () -> Unit,
     onBack: () -> Unit
@@ -145,14 +146,35 @@ fun ProfileContent(
                     onValueChange = { viewModel.mobileNumber = it }
                 )
 
-                ProfileInfoItem(
-                    icon = Icons.Default.Home,
-                    label = "Full Address",
-                    value = viewModel.userAddress,
-                    isEditing = isEditing,
-                    onValueChange = { viewModel.userAddress = it },
-                    placeholder = "Add your address"
-                )
+                Column {
+                    ProfileInfoItem(
+                        icon = Icons.Default.Home,
+                        label = "Full Address",
+                        value = viewModel.userAddress,
+                        isEditing = isEditing,
+                        onValueChange = { viewModel.userAddress = it },
+                        placeholder = "Add your address"
+                    )
+                    if (isEditing) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (viewModel.isDetectingAddress) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Detecting...", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            } else {
+                                TextButton(onClick = onAutoDetectAddress) {
+                                    Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Auto-detect current", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(32.dp))
 
