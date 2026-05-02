@@ -10,20 +10,30 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 
 @Composable
 fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onBack: () -> Unit) {
-    jobViewModel.selectedJob?.let { job ->
-        JobDetailsContent(
-            job = job, 
-            onBack = onBack,
-            onInterestClick = {
+    val job = jobViewModel.selectedJob
+    val currentUserId = authViewModel.currentUserId
+    val currentUserName = authViewModel.currentUserName
+    
+    val onInterestClick = remember(job, currentUserId, currentUserName) {
+        {
+            if (job != null) {
                 jobViewModel.applyForJob(
                     jobId = job.id,
                     jobTitle = job.title,
-                    workerId = authViewModel.currentUserId,
-                    workerName = authViewModel.currentUserName
+                    workerId = currentUserId,
+                    workerName = currentUserName
                 ) { /* Handle result if needed */ }
             }
+        }
+    }
+
+    if (job != null) {
+        JobDetailsContent(
+            job = job, 
+            onBack = onBack,
+            onInterestClick = onInterestClick
         )
-    } ?: run {
+    } else {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Job details not found.")
         }

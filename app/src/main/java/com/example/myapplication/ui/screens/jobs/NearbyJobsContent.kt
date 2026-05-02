@@ -83,10 +83,18 @@ fun NearbyJobsContent(
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     contentPadding = PaddingValues(bottom = 32.dp, top = 16.dp, start = 16.dp, end = 16.dp)
                 ) {
-                    items(jobDiscovery.nearbyJobs) { job ->
+                    items(
+                        items = jobDiscovery.nearbyJobs,
+                        key = { it.id }
+                    ) { job ->
                         val interactionSource = remember { MutableInteractionSource() }
                         val isPressed by interactionSource.collectIsPressedAsState()
-                        val scale by animateFloatAsState(targetValue = if (isPressed) 0.97f else 1f, label = "cardScale")
+                        val scale by animateFloatAsState(
+                            targetValue = if (isPressed) 0.97f else 1f,
+                            label = "cardScale"
+                        )
+
+                        val metadata = remember(job.type) { JobUiProvider.getMetadata(job.type) }
 
                         Surface(
                             modifier = Modifier
@@ -110,14 +118,18 @@ fun NearbyJobsContent(
                         ) {
                             Column(modifier = Modifier.padding(20.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val metadata = JobUiProvider.getMetadata(job.type)
                                     Surface(
                                         modifier = Modifier.size(44.dp),
                                         shape = RoundedCornerShape(12.dp),
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                            Icon(
+                                                imageVector = metadata.icon,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(22.dp)
+                                            )
                                         }
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))

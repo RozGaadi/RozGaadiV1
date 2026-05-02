@@ -2,20 +2,28 @@ package com.example.myapplication.ui.screens.jobs
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 
 @Composable
 fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
-    LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
+    val currentUserId = authViewModel.currentUserId
+    val userCity = jobViewModel.userCity
+    
+    LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(userCity, currentUserId) }
+
+    val onRefresh = remember(jobViewModel, userCity, currentUserId) {
+        { jobViewModel.fetchNearbyJobs(userCity, currentUserId) }
+    }
 
     NearbyJobsContent(
         jobDiscovery = jobViewModel,
-        userCity = jobViewModel.userCity,
-        currentUserId = authViewModel.currentUserId,
+        userCity = userCity,
+        currentUserId = currentUserId,
         workerName = authViewModel.currentUserName,
         onNavigate = onNavigate,
-        onRefresh = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) },
+        onRefresh = onRefresh,
         onBack = onBack
     )
 }

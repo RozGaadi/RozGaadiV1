@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,17 @@ fun RozGaadiScreen(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val background = MaterialTheme.colorScheme.background
+    val gradientBrush = remember(primaryContainer, background) {
+        Brush.verticalGradient(
+            colors = listOf(
+                primaryContainer.copy(alpha = 0.2f),
+                background
+            )
+        )
+    }
+
     Scaffold(
         topBar = {
             if (showTopBar && title != null) {
@@ -44,19 +56,12 @@ fun RozGaadiScreen(
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = background
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
-                            MaterialTheme.colorScheme.background
-                        )
-                    )
-                )
+                .background(brush = gradientBrush)
         ) {
             content(innerPadding)
         }

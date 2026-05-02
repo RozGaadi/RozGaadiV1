@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +35,9 @@ fun RecruitHubContent(
     onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
+    val onPostNewClickAction = remember(onPostNewClick) { onPostNewClick }
+    val onProfileClickAction = remember(onProfileClick) { onProfileClick }
+
     RozGaadiScreen(
         title = "Recruit Hub",
         navigationIcon = {
@@ -43,7 +47,7 @@ fun RecruitHubContent(
         },
         actions = {
             IconButton(
-                onClick = onProfileClick,
+                onClick = onProfileClickAction,
                 modifier = Modifier.padding(end = 12.dp)
             ) {
                 Surface(
@@ -141,8 +145,16 @@ fun RecruitHubContent(
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp), contentPadding = PaddingValues(bottom = 80.dp)) {
-                    items(myJobs) { job ->
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    contentPadding = PaddingValues(bottom = 80.dp)
+                ) {
+                    items(
+                        items = myJobs,
+                        key = { it.id }
+                    ) { job ->
+                        val metadata = remember(job.type) { JobUiProvider.getMetadata(job.type) }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
@@ -151,14 +163,18 @@ fun RecruitHubContent(
                         ) {
                             Column(modifier = Modifier.padding(20.dp).animateContentSize()) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val metadata = JobUiProvider.getMetadata(job.type)
                                     Surface(
                                         modifier = Modifier.size(48.dp),
                                         shape = RoundedCornerShape(14.dp),
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                            Icon(
+                                                imageVector = metadata.icon,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(24.dp)
+                                            )
                                         }
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))
@@ -271,7 +287,7 @@ fun RecruitHubContent(
 
             Spacer(modifier = Modifier.height(16.dp))
             Button(
-                onClick = onPostNewClick,
+                onClick = onPostNewClickAction,
                 modifier = Modifier.fillMaxWidth().height(60.dp).padding(bottom = 8.dp), 
                 shape = RoundedCornerShape(16.dp),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)

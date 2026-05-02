@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,13 +26,20 @@ fun RoleSelectionContent(
     onProfileClick: () -> Unit
 ) {
     val context = LocalContext.current
-     RozGaadiScreen(
+    val onWorkerHomeClick = remember(onNavigate) { { onNavigate("WorkerHome") } }
+    val onProviderHomeClick = remember(onNavigate) { { onNavigate("ProviderHome") } }
+    val onLanguageSelectionClick = remember(context) { 
+        { Toast.makeText(context, "Future feature implementation: Language Selection", Toast.LENGTH_SHORT).show() } 
+    }
+    val onVoiceSearchClick = remember(context) { 
+        { Toast.makeText(context, "Future feature implementation: Voice Search", Toast.LENGTH_SHORT).show() } 
+    }
+
+    RozGaadiScreen(
         title = "Dashboard",
         actions = {
             TextButton(
-                onClick = { 
-                    Toast.makeText(context, "Future feature implementation: Language Selection", Toast.LENGTH_SHORT).show()
-                },
+                onClick = onLanguageSelectionClick,
                 modifier = Modifier.padding(end = 4.dp)
             ) {
                 Text("EN/हि", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -93,9 +101,7 @@ fun RoleSelectionContent(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(
-                    onClick = { 
-                        Toast.makeText(context, "Future feature implementation: Voice Search", Toast.LENGTH_SHORT).show()
-                    },
+                    onClick = onVoiceSearchClick,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                 ) {
                     Icon(Icons.Default.Mic, contentDescription = "Voice Search", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
@@ -109,7 +115,7 @@ fun RoleSelectionContent(
                 description = "Find opportunities (Avsar) and start your project today.", 
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                 color = MaterialTheme.colorScheme.secondary,
-                onClick = { onNavigate("WorkerHome") }
+                onClick = onWorkerHomeClick
             )
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -119,7 +125,7 @@ fun RoleSelectionContent(
                 description = "Post requirements and find skilled talent (Hunar) nearby.", 
                 icon = Icons.Default.Groups, 
                 color = MaterialTheme.colorScheme.primary,
-                onClick = { onNavigate("ProviderHome") }
+                onClick = onProviderHomeClick
             )
 
             Spacer(modifier = Modifier.weight(1f))
