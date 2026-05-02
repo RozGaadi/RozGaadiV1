@@ -317,12 +317,13 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
 }
 
 @Composable
-fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLogout: () -> Unit, onBack: () -> Unit) {
+fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLogout: () -> Unit, onChangeLanguage: () -> Unit, onBack: () -> Unit) {
     ProfileContent(
         userName = authViewModel.currentUserName,
         userEmail = authViewModel.currentUserEmail,
         userCity = jobViewModel.userCity,
         onLogout = onLogout,
+        onChangeLanguage = onChangeLanguage,
         onBack = onBack
     )
 }
