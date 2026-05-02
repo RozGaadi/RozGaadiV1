@@ -33,88 +33,87 @@ import com.example.myapplication.ui.components.RoleCard
 import com.example.myapplication.ui.components.ServiceCard
 import java.util.*
 
+import com.example.myapplication.ui.components.RozGaadiScreen
+import com.example.myapplication.ui.utils.JobUiProvider
+
 @Composable
 fun RoleSelectionContent(
     userName: String,
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(24.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+    RozGaadiScreen(
+        title = "Choose Your Role",
+        navigationIcon = {
+            IconButton(onClick = onProfileClick) {
+                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(24.dp)
         ) {
-            Column {
+            Column(modifier = Modifier.padding(vertical = 16.dp)) {
                 Text(
                     text = "Hi, $userName!",
-                    fontSize = 28.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Welcome back to RozGaadi",
-                    fontSize = 16.sp,
+                    text = "Welcome back to your RozGaadi",
+                    fontSize = 18.sp,
                     color = MaterialTheme.colorScheme.secondary
                 )
             }
-            IconButton(onClick = onProfileClick) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = "Profile",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            
+            Text(
+                text = "What would you like to do today?",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 24.dp)
+            )
+
+            RoleCard(
+                title = "I am searching for Work", 
+                description = "Find opportunities (Avsar) near you and start earning based on your skills.", 
+                icon = Icons.Default.Search, 
+                color = Color(0xFF42A5F5), 
+                onClick = { onNavigate("WorkerHome") }
+            )
+            
+            Spacer(modifier = Modifier.height(20.dp))
+            
+            RoleCard(
+                title = "I want to provide Work", 
+                description = "Post work opportunities and find skilled workers (Hunar) for your projects.", 
+                icon = Icons.Default.BusinessCenter, 
+                color = Color(0xFF66BB6A), 
+                onClick = { onNavigate("ProviderHome") }
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+            
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = "Empowering Hunar, Connecting Avsar",
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    textAlign = TextAlign.Center,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
-
-        Spacer(modifier = Modifier.height(48.dp))
-        
-        Text(
-            text = "What would you like to do today?",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
-
-        RoleCard(
-            title = "I am searching for Work", 
-            description = "Find opportunities (Avsar) near your location and start earning.", 
-            icon = Icons.Default.Search, 
-            color = Color(0xFF42A5F5), 
-            onClick = { onNavigate("WorkerHome") }
-        )
-        
-        Spacer(modifier = Modifier.height(20.dp))
-        
-        RoleCard(
-            title = "I want to provide Work", 
-            description = "Post work and find skilled workers (Hunar) for your projects.", 
-            icon = Icons.Default.BusinessCenter, 
-            color = Color(0xFF66BB6A), 
-            onClick = { onNavigate("ProviderHome") }
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-        
-        Text(
-            text = "Empowering Hunar, Connecting Avsar",
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-            fontSize = 12.sp,
-            color = Color.Gray
-        )
     }
 }
 
@@ -135,32 +134,52 @@ fun WorkerDashboardContent(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
-            }
+    RozGaadiScreen(
+        title = "Worker Dashboard",
+        navigationIcon = {
             IconButton(onClick = onProfileClick) {
-                Icon(
-                    Icons.Default.AccountCircle,
-                    contentDescription = "Profile",
-                    modifier = Modifier.size(40.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
             }
         }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = "Welcome, $userName",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "$greeting!",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(text = "Worker's Toolkit", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 16.dp))
-        
-        ServiceCard(title = "Find Nearby Jobs", description = "See work opportunities in $userCity.", icon = Icons.Default.Work, color = Color(0xFFE57373), onClick = { onNavigate("NearbyJobs") })
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(
+                text = "Hunar Toolkit",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            
+            ServiceCard(
+                title = "Find Nearby Jobs",
+                description = "See all active work opportunities (Avsar) in $userCity.",
+                icon = Icons.Default.Work,
+                color = Color(0xFFE57373),
+                onClick = { onNavigate("NearbyJobs") }
+            )
 
-        Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
+        }
     }
 }
 
@@ -175,87 +194,125 @@ fun ProviderDashboardContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
-    val greeting = remember {
-        val calendar = Calendar.getInstance()
-        when (calendar.get(Calendar.HOUR_OF_DAY)) {
-            in 0..11 -> "Good Morning"
-            in 12..16 -> "Good Afternoon"
-            in 17..20 -> "Good Evening"
-            else -> "Good Night"
-        }
-    }
-
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
-            }
+    RozGaadiScreen(
+        title = "Provider Hub",
+        navigationIcon = {
             IconButton(onClick = onProfileClick) {
-                Icon(
-                    Icons.Default.AccountCircle,
-                    contentDescription = "Profile",
-                    modifier = Modifier.size(40.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                Icon(Icons.Default.AccountCircle, "Profile", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp)
+        ) {
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(
+                    text = "Welcome, $userName",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Manage your work opportunities",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Text("My Posted Opportunities", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+            Text("Your Active Postings", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(16.dp))
 
-        if (isLoading) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        } else if (myJobs.isEmpty()) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text("You haven't posted any jobs yet.") }
-        } else {
-            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(myJobs) { job ->
-                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                        Column(modifier = Modifier.padding(16.dp).animateContentSize()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = job.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                                Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(job.type) }
-                                IconButton(onClick = { onDeleteJob(job.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete Job", tint = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                            Text(text = "Location: ${job.city}", fontSize = 12.sp, color = Color.Gray)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(text = job.description, fontSize = 14.sp)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                Text("Workers needed: ${job.countOfPeople}", fontSize = 12.sp)
-                                Text("Cost/Person: ₹${job.laborCostPerPerson}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            }
-                            
-                            val applications = jobApplications[job.id] ?: emptyList()
-                            if (applications.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(thickness = 0.5.dp)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = "${applications.size} WORKERS INTERESTED:",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E7D32)
-                                )
-                                applications.forEach { app ->
-                                    Row(
-                                        modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else if (myJobs.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f), 
+                    contentAlignment = Alignment.Center
+                ) { 
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.PostAdd, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("You haven't posted any jobs yet.", color = Color.Gray)
+                    }
+                }
+            } else {
+                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    items(myJobs) { job ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp).animateContentSize()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    val metadata = JobUiProvider.getMetadata(job.type)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.primaryContainer),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.Gray)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = app.workerName, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                        Spacer(modifier = Modifier.weight(1f))
-                                        Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
-                                            Text("Pending", fontSize = 10.sp)
+                                        Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = job.title,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    IconButton(onClick = { onDeleteJob(job.id) }) {
+                                        Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                                
+                                Text(text = "In ${job.city}", fontSize = 13.sp, color = Color.Gray)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(text = job.description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                    Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
+                                        Text("${job.countOfPeople} Workers needed", modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                    }
+                                    Text("₹${job.laborCostPerPerson}/Person", fontWeight = FontWeight.Bold)
+                                }
+                                
+                                val applications = jobApplications[job.id] ?: emptyList()
+                                if (applications.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Text(
+                                        text = "INTERESTED TALENT (${applications.size})",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    applications.forEach { app ->
+                                        Row(
+                                            modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(app.workerName.take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            }
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Text(text = app.workerName, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                            Spacer(modifier = Modifier.weight(1f))
+                                            IconButton(onClick = { /* Contact worker logic */ }) {
+                                                Icon(Icons.Default.Call, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(20.dp))
+                                            }
                                         }
                                     }
                                 }
@@ -264,11 +321,16 @@ fun ProviderDashboardContent(
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = { onNavigate("CreateJob") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-            Icon(Icons.Default.Add, contentDescription = null); Spacer(modifier = Modifier.width(8.dp)); Text("Post a New Job Opportunity")
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = { onNavigate("CreateJob") }, 
+                modifier = Modifier.fillMaxWidth().height(56.dp), 
+                shape = RoundedCornerShape(12.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+            ) {
+                Icon(Icons.Default.Add, null); Spacer(modifier = Modifier.width(8.dp)); Text("POST NEW OPPORTUNITY", fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

@@ -38,6 +38,8 @@ import com.example.myapplication.ui.screens.impl.WorkerDashboardContent
 import com.example.myapplication.ui.screens.impl.ProviderDashboardContent
 import com.example.myapplication.ui.screens.impl.JobDetailsContent
 import com.example.myapplication.ui.screens.impl.ProfileContent
+import com.example.myapplication.ui.components.RozGaadiScreen
+import com.example.myapplication.ui.utils.JobUiProvider
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import java.util.*
@@ -227,15 +229,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
     var expanded by remember { mutableStateOf(false) }
     val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Post New Opportunity", fontWeight = FontWeight.ExtraBold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-        }
+    RozGaadiScreen(
+        title = "Post New Opportunity"
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -243,11 +238,11 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                 .padding(innerPadding)
                 .padding(24.dp), 
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
                 Text(
-                    "Fill in the details below to find the right hunar (talent) for your project.",
+                    "Fill in the details to find the right talent (Hunar) for your work.",
                     color = MaterialTheme.colorScheme.secondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -260,6 +255,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                     onExpandedChange = { expanded = !expanded },
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    val metadata = JobUiProvider.getMetadata(jobViewModel.jobType)
                     OutlinedTextField(
                         value = jobViewModel.jobType,
                         onValueChange = {},
@@ -268,7 +264,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier.menuAnchor().fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Category, null) }
+                        leadingIcon = { Icon(metadata.icon, null) }
                     )
                     ExposedDropdownMenu(
                         expanded = expanded,
@@ -280,6 +276,9 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                                 onClick = {
                                     jobViewModel.jobType = type
                                     expanded = false
+                                },
+                                leadingIcon = {
+                                    Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
                                 }
                             )
                         }
@@ -294,7 +293,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                     label = { Text("Short Title (e.g. Need Painter)") }, 
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Title, null) }
+                    leadingIcon = { Icon(Icons.Default.Title, null) },
+                    singleLine = true
                 )
             }
 
@@ -325,7 +325,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                 OutlinedTextField(
                     value = jobViewModel.jobRequirements, 
                     onValueChange = { jobViewModel.jobRequirements = it }, 
-                    label = { Text("Special Requirements (Optional)") }, 
+                    label = { Text("Requirements (Optional)") }, 
                     placeholder = { Text("e.g. Must bring own tools") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -341,12 +341,13 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     leadingIcon = { Icon(Icons.Default.Phone, null) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    singleLine = true
                 )
             }
             
             item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     OutlinedTextField(
                         value = jobViewModel.countOfPeople, 
                         onValueChange = { jobViewModel.countOfPeople = it }, 
@@ -354,7 +355,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         leadingIcon = { Icon(Icons.Default.Groups, null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
                     )
                     OutlinedTextField(
                         value = jobViewModel.laborCostPerPerson, 
@@ -363,13 +365,14 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         leadingIcon = { Icon(Icons.Default.Payments, null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
                     )
                 }
             }
             
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 
                 if (jobViewModel.isPosting) {
                     CircularProgressIndicator()
@@ -385,38 +388,36 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                     ) { 
                         Icon(Icons.Default.CloudUpload, null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("POST OPPORTUNITY", fontWeight = FontWeight.Bold) 
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("POST OPPORTUNITY", fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) 
                     }
                 }
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
     LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { 
-                    Column {
-                        Text("Available Avsar", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text(jobViewModel.userCity, fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }) {
-                        Icon(Icons.Default.Refresh, "Refresh")
-                    }
-                }
-            )
+    RozGaadiScreen(
+        title = "Available Avsar",
+        actions = {
+            IconButton(onClick = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }) {
+                Icon(Icons.Default.Refresh, "Refresh")
+            }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
+            Text(
+                text = "Showing work in ${jobViewModel.userCity}",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            
             if (jobViewModel.isLoadingJobs) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -436,7 +437,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(vertical = 16.dp)
+                    contentPadding = PaddingValues(bottom = 32.dp, top = 8.dp)
                 ) {
                     items(jobViewModel.nearbyJobs) { job ->
                         Card(
@@ -446,7 +447,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                     jobViewModel.selectedJob = job
                                     onNavigate("JobDetails")
                                 }, 
-                            shape = RoundedCornerShape(16.dp), 
+                            shape = RoundedCornerShape(20.dp), 
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
@@ -454,19 +455,15 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(
                                         modifier = Modifier
-                                            .size(48.dp)
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .size(52.dp)
+                                            .clip(RoundedCornerShape(14.dp))
                                             .background(MaterialTheme.colorScheme.primaryContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
+                                        val metadata = JobUiProvider.getMetadata(job.type)
                                         Icon(
-                                            imageVector = when(job.type) {
-                                                "Farming" -> Icons.Default.Agriculture
-                                                "Electrician" -> Icons.Default.ElectricBolt
-                                                "Construction" -> Icons.Default.Construction
-                                                else -> Icons.Default.Work
-                                            },
-                                            contentDescription = null,
+                                            imageVector = metadata.icon,
+                                            contentDescription = metadata.contentDescription,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -476,7 +473,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                         Text(text = "By ${job.providerName}", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
                                     }
                                     Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
-                                        Text(job.type, modifier = Modifier.padding(horizontal = 4.dp))
+                                        Text(job.type, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                                     }
                                 }
                                 
@@ -500,13 +497,13 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Groups, null, modifier = Modifier.size(16.dp), tint = Color.Gray)
-                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         Text("${job.countOfPeople} People", fontSize = 13.sp, color = Color.Gray)
                                     }
                                     Text(
                                         text = "₹${job.laborCostPerPerson}/head", 
                                         fontWeight = FontWeight.ExtraBold, 
-                                        fontSize = 16.sp,
+                                        fontSize = 17.sp,
                                         color = Color(0xFF2E7D32)
                                     )
                                 }
