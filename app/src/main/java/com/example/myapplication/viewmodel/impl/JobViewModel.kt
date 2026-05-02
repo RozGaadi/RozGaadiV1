@@ -29,12 +29,14 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
     override var jobApplications by mutableStateOf<Map<String, List<JobApplication>>>(emptyMap())
     override var selectedJob by mutableStateOf<Job?>(null)
+    override var editingJobId by mutableStateOf<String?>(null)
 
     override fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
         if (jobTitle.isBlank() || jobDescription.isBlank()) return
         isPosting = true
         
         val job = JobFactory.createJob(jobType).apply {
+            id = editingJobId ?: "" // Use existing ID if editing
             title = jobTitle
             description = jobDescription
             city = userCity
@@ -50,17 +52,39 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         repository.postJob(job) { success ->
             isPosting = false
             if (success) {
-                jobTitle = ""
-                jobDescription = ""
-                jobAddress = ""
-                jobRequirements = ""
-                providerPhone = ""
-                countOfPeople = "1"
-                laborCostPerPerson = "0"
+                clearForm()
                 fetchMyJobs(providerId)
             }
             onComplete(success)
         }
+    }
+
+    override fun updateJob(onComplete: (Boolean) -> Unit) {
+        // Since Firebase setValue replaces at the path, postJob with existing ID will work as update
+        // if we modify the repository
+    }
+
+    override fun prepareEdit(job: Job) {
+        editingJobId = job.id
+        jobTitle = job.title
+        jobDescription = job.description
+        jobAddress = job.address
+        jobRequirements = job.requirements
+        providerPhone = job.providerPhone
+        jobType = job.type
+        countOfPeople = job.countOfPeople.toString()
+        laborCostPerPerson = job.laborCostPerPerson.toString()
+    }
+
+    override fun clearForm() {
+        editingJobId = null
+        jobTitle = ""
+        jobDescription = ""
+        jobAddress = ""
+        jobRequirements = ""
+        providerPhone = ""
+        countOfPeople = "1"
+        laborCostPerPerson = "0"
     }
 
     override fun fetchMyJobs(providerId: String) {

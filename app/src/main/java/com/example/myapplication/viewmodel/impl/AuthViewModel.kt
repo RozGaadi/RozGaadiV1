@@ -23,13 +23,17 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override val isEmailVerified: Boolean get() = repository.isEmailVerified
 
     override fun login(onSuccess: () -> Unit) {
-        if (username.isBlank() || password.isBlank()) {
+        login(username, password, onSuccess)
+    }
+
+    override fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit) {
+        if (usernameOverride.isBlank() || passwordOverride.isBlank()) {
             errorMessage = "Fields cannot be empty"
             return
         }
         isLoading = true
         errorMessage = null
-        repository.login(username, password) { success, error ->
+        repository.login(usernameOverride, passwordOverride) { success, error ->
             isLoading = false
             if (success) onSuccess() else errorMessage = error
         }

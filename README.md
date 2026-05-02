@@ -12,7 +12,8 @@ This project follows a standard multi-module Android project structure (currentl
 ## Technologies Used
 
 - **Language**: Kotlin
-- **UI Framework**: Jetpack Compose
+- **UI Framework**: Jetpack Compose (Material 3)
+- **Animations**: Compose Animation (Smooth transitions, interactive cards)
 - **Backend**: Firebase (Authentication, Real-time Database, Storage)
 - **Dependency Management**: Gradle Version Catalog
 - **Other Libraries**: Lottie for animations, Play Services Location for location-based features.
@@ -29,3 +30,4 @@ This project follows a standard multi-module Android project structure (currentl
 - Use the `feature/` branch naming convention for new features.
 - Ensure all Compose previews are working before submitting a PR.
 - Follow the clean architecture principles as implemented in the `app` module.
+- Every major change should be accompanied by an update to the relevant README files.
