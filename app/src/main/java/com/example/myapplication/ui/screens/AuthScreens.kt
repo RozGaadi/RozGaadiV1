@@ -33,7 +33,43 @@ fun LoginScreen(
     onNavigateToForgot: () -> Unit
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
+    var showSaveDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val prefsManager = remember { com.example.myapplication.ui.utils.PreferencesManager(context) }
+
+    if (showSaveDialog) {
+        AlertDialog(
+            onDismissRequest = { 
+                showSaveDialog = false
+                onLoginSuccess() 
+            },
+            title = { Text("Save Credentials?", fontWeight = FontWeight.Bold) },
+            text = { Text("Would you like to save your login details for faster access next time?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        prefsManager.saveCredentials(viewModel.username, viewModel.password)
+                        showSaveDialog = false
+                        onLoginSuccess()
+                    }
+                ) {
+                    Text("SAVE")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        prefsManager.clearCredentials()
+                        showSaveDialog = false
+                        onLoginSuccess()
+                    }
+                ) {
+                    Text("NOT NOW")
+                }
+            },
+            shape = RoundedCornerShape(24.dp)
+        )
+    }
 
     Box(
         modifier = Modifier
@@ -81,7 +117,7 @@ fun LoginScreen(
             Text(
                 text = "Connecting Hunar with Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.primary, // Blue only
                 fontWeight = FontWeight.Medium
             )
             
@@ -146,7 +182,18 @@ fun LoginScreen(
                 CircularProgressIndicator(modifier = Modifier.size(48.dp))
             } else {
                 Button(
-                    onClick = { viewModel.login(onLoginSuccess) },
+                    onClick = { 
+                        viewModel.login {
+                            val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+                            if (prefsManager.isRememberMeEnabled()) {
+                                // Already saved or user previously opted in, just update if needed or continue
+                                prefsManager.saveCredentials(viewModel.username, viewModel.password)
+                                onLoginSuccess()
+                            } else {
+                                showSaveDialog = true 
+                            }
+                        } 
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
@@ -221,9 +268,9 @@ fun SignupScreen(
                 letterSpacing = (-1).sp
             )
             Text(
-                text = "Create an account to get started",
+                text = "Empowering Hunar, Connecting Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.primary, // Blue only
                 fontWeight = FontWeight.Medium
             )
             

@@ -21,8 +21,12 @@ interface IJobViewModel {
     var nearbyJobs: List<Job>
     var jobApplications: Map<String, List<JobApplication>>
     var selectedJob: Job?
+    var editingJobId: String?
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
+    fun updateJob(onComplete: (Boolean) -> Unit)
+    fun prepareEdit(job: Job)
+    fun clearForm()
     fun fetchMyJobs(providerId: String)
     fun fetchNearbyJobs(city: String, currentUserId: String)
     fun deleteJob(jobId: String, providerId: String)

@@ -8,8 +8,11 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,12 +20,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -115,17 +121,18 @@ fun LocationCaptureScreen(onLocationCaptured: () -> Unit, jobViewModel: JobViewM
 }
 
 @Composable
-fun WorkerDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
+fun WorkerDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     WorkerDashboardContent(
         userName = authViewModel.currentUserName,
         userCity = jobViewModel.userCity,
         onNavigate = onNavigate,
-        onProfileClick = { onNavigate("Profile") }
+        onProfileClick = { onNavigate("Profile") },
+        onBack = onBack
     )
 }
 
 @Composable
-fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
+fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { 
         jobViewModel.fetchMyJobs(authViewModel.currentUserId)
         jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
@@ -138,19 +145,33 @@ fun ProviderDashboard(authViewModel: AuthViewModel, jobViewModel: JobViewModel, 
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
         onDeleteJob = { jobId -> jobViewModel.deleteJob(jobId, authViewModel.currentUserId) },
+        onEditJob = { job ->
+            jobViewModel.prepareEdit(job)
+            onNavigate("CreateJob")
+        },
+        onPostNewClick = {
+            jobViewModel.clearForm()
+            onNavigate("CreateJob")
+        },
         onNavigate = onNavigate,
-        onProfileClick = { onNavigate("Profile") }
+        onProfileClick = { onNavigate("Profile") },
+        onBack = onBack
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onJobPosted: () -> Unit) {
+fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onJobPosted: () -> Unit, onBack: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
     RozGaadiScreen(
-        title = "Post New Opportunity"
+        title = "Post New Opportunity",
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -182,7 +203,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         readOnly = true,
                         label = { Text("Work Category") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         leadingIcon = { Icon(metadata.icon, null) }
                     )
@@ -307,9 +328,14 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         shape = RoundedCornerShape(12.dp),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                     ) { 
-                        Icon(Icons.Default.CloudUpload, null)
+                        Icon(if (jobViewModel.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("POST OPPORTUNITY", fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) 
+                        Text(
+                            if (jobViewModel.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
+                            fontSize = 16.sp, 
+                            fontWeight = FontWeight.Bold, 
+                            letterSpacing = 1.sp
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(20.dp))
@@ -319,11 +345,17 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 }
 
 @Composable
-fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
+fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
 
     RozGaadiScreen(
-        title = "Available Avsar",
+        title = "Available Jobs",
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
         actions = {
             IconButton(onClick = { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }) {
                 Icon(Icons.Default.Refresh, "Refresh")
@@ -356,76 +388,141 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 32.dp, top = 8.dp)
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    contentPadding = PaddingValues(bottom = 32.dp, top = 16.dp, start = 16.dp, end = 16.dp)
                 ) {
                     items(jobViewModel.nearbyJobs) { job ->
-                        Card(
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val isPressed by interactionSource.collectIsPressedAsState()
+                        val scale by animateFloatAsState(targetValue = if (isPressed) 0.97f else 1f, label = "cardScale")
+
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    jobViewModel.selectedJob = job
-                                    onNavigate("JobDetails")
-                                }, 
-                            shape = RoundedCornerShape(20.dp), 
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                .scale(scale)
+                                .shadow(
+                                    elevation = if (isPressed) 2.dp else 8.dp,
+                                    shape = RoundedCornerShape(24.dp),
+                                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                                )
+                                .clip(RoundedCornerShape(24.dp))
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = ripple(),
+                                    onClick = {
+                                        jobViewModel.selectedJob = job
+                                        onNavigate("JobDetails")
+                                    }
+                                ), 
+                            color = MaterialTheme.colorScheme.surface
                         ) {
                             Column(modifier = Modifier.padding(20.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(52.dp)
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(MaterialTheme.colorScheme.primaryContainer),
-                                        contentAlignment = Alignment.Center
+                                    val metadata = JobUiProvider.getMetadata(job.type)
+                                    Surface(
+                                        modifier = Modifier.size(44.dp),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                                     ) {
-                                        val metadata = JobUiProvider.getMetadata(job.type)
-                                        Icon(
-                                            imageVector = metadata.icon,
-                                            contentDescription = metadata.contentDescription,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                        }
                                     }
                                     Spacer(modifier = Modifier.width(16.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = job.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                        Text(text = "By ${job.providerName}", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = job.title, 
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Black,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Icon(
+                                                Icons.Default.Verified, 
+                                                contentDescription = "Verified", 
+                                                modifier = Modifier.size(14.dp),
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Text(
+                                            text = "By ${job.providerName}", 
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.secondary,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
-                                    Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
-                                        Text(job.type, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(
+                                            text = job.type, 
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Black
+                                        )
                                     }
                                 }
                                 
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
                                     text = job.description, 
-                                    fontSize = 14.sp, 
+                                    style = MaterialTheme.typography.bodyMedium, 
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
-                                    lineHeight = 20.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    lineHeight = 20.sp
                                 )
                                 
+                                Spacer(modifier = Modifier.height(20.dp))
+                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                                 Spacer(modifier = Modifier.height(16.dp))
-                                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                Spacer(modifier = Modifier.height(12.dp))
                                 
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween, 
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Groups, null, modifier = Modifier.size(16.dp), tint = Color.Gray)
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("${job.countOfPeople} People", fontSize = 13.sp, color = Color.Gray)
+                                    Column {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Groups, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.outline)
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                "${job.countOfPeople} Workers", 
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.outline,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Text(
+                                            text = "₹${job.laborCostPerPerson}/day", 
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Black,
+                                            color = Color(0xFF2E7D32)
+                                        )
                                     }
-                                    Text(
-                                        text = "₹${job.laborCostPerPerson}/head", 
-                                        fontWeight = FontWeight.ExtraBold, 
-                                        fontSize = 17.sp,
-                                        color = Color(0xFF2E7D32)
-                                    )
+                                    
+                                    Button(
+                                        onClick = {
+                                            jobViewModel.applyForJob(
+                                                jobId = job.id,
+                                                jobTitle = job.title,
+                                                workerId = authViewModel.currentUserId,
+                                                workerName = authViewModel.currentUserName
+                                            ) { success ->
+                                                if (success) {
+                                                    Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
+                                                } else {
+                                                    Toast.makeText(context, "Failed to send interest.", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                    ) {
+                                        Text("I'm Interested", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                                    }
                                 }
                             }
                         }
@@ -467,12 +564,13 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
 }
 
 @Composable
-fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLogout: () -> Unit, onBack: () -> Unit) {
+fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLogout: () -> Unit, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     ProfileContent(
         userName = authViewModel.currentUserName,
         userEmail = authViewModel.currentUserEmail,
         userCity = jobViewModel.userCity,
         onLogout = onLogout,
+        onChangeLocation = { onNavigate("LocationCapture") },
         onBack = onBack
     )
 }

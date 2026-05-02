@@ -28,7 +28,8 @@ fun WorkerDashboardContent(
     userName: String,
     userCity: String,
     onNavigate: (String) -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
 }
@@ -41,8 +42,11 @@ fun ProviderDashboardContent(
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
+    onEditJob: (Job) -> Unit,
+    onPostNewClick: () -> Unit,
     onNavigate: (String) -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
 }
@@ -53,6 +57,7 @@ fun ProfileContent(
     userEmail: String,
     userCity: String,
     onLogout: () -> Unit,
+    onChangeLocation: () -> Unit,
     onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/

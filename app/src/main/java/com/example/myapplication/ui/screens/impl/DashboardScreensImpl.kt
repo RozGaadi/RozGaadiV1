@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.screens.impl
 
+import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
@@ -43,9 +45,18 @@ fun RoleSelectionContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
      RozGaadiScreen(
         title = "Dashboard",
         actions = {
+            TextButton(
+                onClick = { 
+                    Toast.makeText(context, "Future feature implementation: Language Selection", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.padding(end = 4.dp)
+            ) {
+                Text("EN/हि", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
             IconButton(
                 onClick = onProfileClick,
                 modifier = Modifier.padding(end = 12.dp)
@@ -53,14 +64,14 @@ fun RoleSelectionContent(
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(38.dp),
-                    shadowElevation = 6.dp,
-                    border = androidx.compose.foundation.BorderStroke(2.dp, Color.White.copy(alpha = 0.5f))
+                    modifier = Modifier.size(40.dp),
+                    shadowElevation = 8.dp,
+                    border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = userName.take(1).uppercase(),
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             color = Color.White
                         )
@@ -73,41 +84,52 @@ fun RoleSelectionContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
+                .padding(horizontal = 24.dp)
         ) {
-            Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            Column {
                 Text(
                     text = "Welcome Back,",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary, // Blue only
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = userName,
-                    fontSize = 36.sp,
+                    style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.offset(x = (-1).dp)
+                    color = MaterialTheme.colorScheme.primary // Blue only
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
             
-            Text(
-                text = "What is your goal today?",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Your Goal Today",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = { 
+                        Toast.makeText(context, "Future feature implementation: Voice Search", Toast.LENGTH_SHORT).show()
+                    },
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                ) {
+                    Icon(Icons.Default.Mic, contentDescription = "Voice Search", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                }
+            }
             
             Spacer(modifier = Modifier.height(24.dp))
 
             RoleCard(
                 title = "I want to Earn", 
-                description = "Find work opportunities (Avsar) and start your project today.", 
+                description = "Find opportunities (Avsar) and start your project today.", 
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
-                color = MaterialTheme.colorScheme.primary, 
+                color = MaterialTheme.colorScheme.secondary,
                 onClick = { onNavigate("WorkerHome") }
             )
             
@@ -115,18 +137,18 @@ fun RoleSelectionContent(
             
             RoleCard(
                 title = "I want to Hire", 
-                description = "Post your requirements and find skilled talent (Hunar) nearby.", 
+                description = "Post requirements and find skilled talent (Hunar) nearby.", 
                 icon = Icons.Default.Groups, 
-                color = MaterialTheme.colorScheme.tertiary,
+                color = MaterialTheme.colorScheme.primary,
                 onClick = { onNavigate("ProviderHome") }
             )
 
             Spacer(modifier = Modifier.weight(1f))
             
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(20.dp),
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             ) {
                 Row(
@@ -141,10 +163,10 @@ fun RoleSelectionContent(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Empowering Hunar, Connecting Awasar",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        text = "Empowering Hunar, Connecting Avsar",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary, // Blue only
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -163,26 +185,27 @@ fun LocationCaptureContent(
     var manualCity by remember { mutableStateOf("") }
 
     RozGaadiScreen(
-        title = "Location Setup"
+        title = "Setup Location"
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(40.dp))
+            
             Surface(
-                modifier = Modifier.size(100.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                modifier = Modifier.size(120.dp),
+                shape = RoundedCornerShape(32.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Default.LocationOn, 
                         contentDescription = null, 
-                        modifier = Modifier.size(56.dp), 
+                        modifier = Modifier.size(64.dp), 
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -191,80 +214,93 @@ fun LocationCaptureContent(
             Spacer(modifier = Modifier.height(32.dp))
             
             Text(
-                "Find Work Nearby", 
+                text = "Find Work Nearby", 
                 style = MaterialTheme.typography.headlineMedium, 
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "We need your city to connect you with the right opportunities (Avsar).", 
+                text = "We need your city to connect you with the right opportunities (Avsar).", 
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 24.sp
             )
             
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
             if (userCity.isNotEmpty()) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f))
                 ) {
-                    Text(
-                        text = "Current City: $userCity", 
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        color = MaterialTheme.colorScheme.primary, 
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.secondary)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Current: $userCity", 
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(32.dp))
             }
             
             if (isFetching) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(strokeWidth = 3.dp)
             } else {
                 Button(
                     onClick = onAutoDetect, 
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
                 ) { 
-                    Icon(Icons.Default.MyLocation, contentDescription = null)
+                    Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("AUTO-DETECT MY CITY", fontWeight = FontWeight.Bold) 
+                    Text("AUTO-DETECT MY CITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black) 
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
             
             Row(verticalAlignment = Alignment.CenterVertically) {
-                HorizontalDivider(modifier = Modifier.weight(1f), thickness = 0.5.dp)
-                Text("  OR ENTER MANUALLY  ", color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                HorizontalDivider(modifier = Modifier.weight(1f), thickness = 0.5.dp)
+                HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Text("  OR ENTER MANUALLY  ", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
             
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
             
             OutlinedTextField(
                 value = manualCity, 
                 onValueChange = { manualCity = it }, 
-                label = { Text("Enter City Name (e.g. Noida)") }, 
+                label = { Text("Enter City Name") }, 
+                placeholder = { Text("e.g. Noida, Delhi") },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 singleLine = true,
-                leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null) }
+                leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                )
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = { onSetManualCity(manualCity) }, 
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.fillMaxWidth().height(60.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 enabled = manualCity.isNotBlank()
             ) { 
-                Text("SET LOCATION & CONTINUE", fontWeight = FontWeight.Bold)
+                Text("SET LOCATION & CONTINUE", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
             }
         }
     }
@@ -275,21 +311,33 @@ fun WorkerDashboardContent(
     userName: String,
     userCity: String,
     onNavigate: (String) -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     RozGaadiScreen(
-        title = "Worker Hub",
+        title = "Talent Hub",
         navigationIcon = {
-            IconButton(onClick = onProfileClick) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
+        actions = {
+            IconButton(
+                onClick = onProfileClick,
+                modifier = Modifier.padding(end = 12.dp)
+            ) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(36.dp),
+                    shadowElevation = 4.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = userName.take(1).uppercase(),
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -302,30 +350,31 @@ fun WorkerDashboardContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
+                .padding(horizontal = 24.dp)
         ) {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            Column {
                 Text(
                     text = "Ready to Work,",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary, // Blue only
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = "$userName!",
-                    fontSize = 28.sp,
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary // Blue only
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
             Text(
                 text = "Hunar Toolkit",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
             
@@ -339,18 +388,27 @@ fun WorkerDashboardContent(
 
             Spacer(modifier = Modifier.weight(1f))
             
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
                 shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 2.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ) {
                 Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        }
+                    }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         "Showing jobs in $userCity based on your location.",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -367,22 +425,36 @@ fun ProviderDashboardContent(
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
+    onEditJob: (Job) -> Unit,
+    onPostNewClick: () -> Unit,
     onNavigate: (String) -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     RozGaadiScreen(
-        title = "Provider Hub",
+        title = "Recruit Hub",
         navigationIcon = {
-            IconButton(onClick = onProfileClick) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
+        actions = {
+            IconButton(
+                onClick = onProfileClick,
+                modifier = Modifier.padding(end = 12.dp)
+            ) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(36.dp),
+                    shadowElevation = 4.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = userName.take(1).uppercase(),
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -395,21 +467,22 @@ fun ProviderDashboardContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) {
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Column(modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(
                     text = "Welcome Back,",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary, // Blue only
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = userName,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.primary // Blue only
                 )
             }
 
@@ -420,7 +493,11 @@ fun ProviderDashboardContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Your Postings", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Your Postings", 
+                    style = MaterialTheme.typography.titleLarge, 
+                    fontWeight = FontWeight.ExtraBold
+                )
                 if (myJobs.isNotEmpty()) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -429,7 +506,7 @@ fun ProviderDashboardContent(
                         Text(
                             text = "${myJobs.size} Active", 
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -439,91 +516,147 @@ fun ProviderDashboardContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             if (isLoading) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { 
+                    CircularProgressIndicator(strokeWidth = 3.dp) 
+                }
             } else if (myJobs.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(1f), 
                     contentAlignment = Alignment.Center
                 ) { 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.PostAdd, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
+                        Surface(
+                            modifier = Modifier.size(80.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.PostAdd, null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.outline)
+                            }
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("You haven't posted any jobs yet.", color = Color.Gray)
+                        Text("You haven't posted any jobs yet.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline)
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp), contentPadding = PaddingValues(bottom = 80.dp)) {
                     items(myJobs) { job ->
-                        Card(
+                        Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            shape = RoundedCornerShape(24.dp),
+                            shadowElevation = 4.dp,
+                            color = MaterialTheme.colorScheme.surface
                         ) {
                             Column(modifier = Modifier.padding(20.dp).animateContentSize()) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     val metadata = JobUiProvider.getMetadata(job.type)
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(MaterialTheme.colorScheme.primaryContainer),
-                                        contentAlignment = Alignment.Center
+                                    Surface(
+                                        modifier = Modifier.size(48.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                                     ) {
-                                        Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(metadata.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                        }
                                     }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Text(
-                                        text = job.title,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    IconButton(onClick = { onDeleteJob(job.id) }) {
-                                        Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = job.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(text = "In ${job.city}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                                    }
+                                    IconButton(
+                                        onClick = { onEditJob(job) },
+                                        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+                                    ) {
+                                        Icon(Icons.Default.Edit, "Edit")
+                                    }
+                                    IconButton(
+                                        onClick = { onDeleteJob(job.id) },
+                                        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.7f))
+                                    ) {
+                                        Icon(Icons.Default.DeleteOutline, "Delete")
                                     }
                                 }
                                 
-                                Text(text = "In ${job.city}", fontSize = 13.sp, color = Color.Gray)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(text = job.description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = job.description, 
+                                    style = MaterialTheme.typography.bodyMedium, 
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2
+                                )
                                 
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                    Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-                                        Text("${job.countOfPeople} Workers needed", modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
+                                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(
+                                            "${job.countOfPeople} Workers needed", 
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.secondary
+                                        )
                                     }
-                                    Text("₹${job.laborCostPerPerson}/Person", fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = "₹${job.laborCostPerPerson}/Person", 
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color(0xFF2E7D32)
+                                    )
                                 }
                                 
                                 val applications = jobApplications[job.id] ?: emptyList()
                                 if (applications.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(16.dp))
-                                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = "INTERESTED TALENT (${applications.size})",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Groups, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "INTERESTED TALENT (${applications.size})",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            letterSpacing = 1.sp
+                                        )
+                                    }
                                     applications.forEach { app ->
-                                        Row(
+                                        Surface(
                                             modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                                            shape = RoundedCornerShape(12.dp)
                                         ) {
-                                            Box(
-                                                modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
-                                                contentAlignment = Alignment.Center
+                                            Row(
+                                                modifier = Modifier.padding(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Text(app.workerName.take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                            }
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                            Text(text = app.workerName, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                                            Spacer(modifier = Modifier.weight(1f))
-                                            IconButton(onClick = { /* Contact worker logic */ }) {
-                                                Icon(Icons.Default.Call, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(20.dp))
+                                                Surface(
+                                                    modifier = Modifier.size(36.dp),
+                                                    shape = CircleShape,
+                                                    color = MaterialTheme.colorScheme.tertiaryContainer
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Text(app.workerName.take(1).uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.width(12.dp))
+                                                Text(text = app.workerName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                                                Spacer(modifier = Modifier.weight(1f))
+                                                IconButton(
+                                                    onClick = { /* Contact worker logic */ },
+                                                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2E7D32).copy(alpha = 0.1f), contentColor = Color(0xFF2E7D32))
+                                                ) {
+                                                    Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
+                                                }
                                             }
                                         }
                                     }
@@ -536,12 +669,14 @@ fun ProviderDashboardContent(
 
             Spacer(modifier = Modifier.height(16.dp))
             Button(
-                onClick = { onNavigate("CreateJob") }, 
-                modifier = Modifier.fillMaxWidth().height(56.dp), 
-                shape = RoundedCornerShape(12.dp),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                onClick = onPostNewClick,
+                modifier = Modifier.fillMaxWidth().height(60.dp).padding(bottom = 8.dp), 
+                shape = RoundedCornerShape(16.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
             ) {
-                Icon(Icons.Default.Add, null); Spacer(modifier = Modifier.width(8.dp)); Text("POST NEW OPPORTUNITY", fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.Add, null, modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text("POST NEW OPPORTUNITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
         }
     }
@@ -555,18 +690,25 @@ fun JobDetailsContent(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .height(240.dp)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                        )
+                    )
+                )
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.padding(16.dp).background(Color.White.copy(alpha = 0.5f), CircleShape)
+                modifier = Modifier.padding(16.dp).statusBarsPadding().background(Color.White.copy(alpha = 0.2f), CircleShape)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
             
             Column(
@@ -574,96 +716,147 @@ fun JobDetailsContent(
                     .align(Alignment.BottomStart)
                     .padding(24.dp)
             ) {
-                Badge(containerColor = MaterialTheme.colorScheme.primary) { 
-                    Text(job.type, color = Color.White, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) 
+                Surface(
+                    color = MaterialTheme.colorScheme.secondary,
+                    shape = RoundedCornerShape(8.dp)
+                ) { 
+                    Text(
+                        job.type.uppercase(), 
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White, 
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        letterSpacing = 1.sp
+                    ) 
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = job.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(text = "By ${job.providerName}", fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = job.title, 
+                    style = MaterialTheme.typography.headlineLarge, 
+                    fontWeight = FontWeight.Black, 
+                    color = Color.White
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Verified, null, tint = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "By ${job.providerName}", 
+                        style = MaterialTheme.typography.titleMedium, 
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                }
             }
         }
         
-        LazyColumn(
+        Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = 16.dp)
+                .fillMaxSize()
+                .offset(y = (-24).dp),
+            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+            color = MaterialTheme.colorScheme.background
         ) {
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Text("Work Overview", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            Column {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 24.dp),
+                    contentPadding = PaddingValues(top = 32.dp, bottom = 32.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(text = job.description, fontSize = 16.sp, lineHeight = 24.sp)
-                        if (job.requirements.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("Requirements:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(text = job.requirements, fontSize = 14.sp, color = Color.DarkGray)
-                        }
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Text("Job Details", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                DetailItem(icon = Icons.Default.LocationOn, label = "City", value = job.city)
-                DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
-                DetailItem(icon = Icons.Default.Groups, label = "Manpower Required", value = "${job.countOfPeople} Workers")
-                DetailItem(icon = Icons.Default.Payments, label = "Payment Offering", value = "₹${job.laborCostPerPerson} per head")
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Text("About the Provider", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                Card(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f))
-                ) {
-                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(48.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-                            Text(job.providerName.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(text = job.providerName, fontWeight = FontWeight.Bold)
-                            Text(text = "Verified Provider", fontSize = 12.sp, color = Color.Gray)
-                        }
-                        if (job.providerPhone.isNotBlank()) {
-                            IconButton(onClick = {
-                                val intent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
-                                    data = android.net.Uri.parse("tel:${job.providerPhone}")
+                    item {
+                        Text("Work Overview", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            shadowElevation = 2.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Text(text = job.description, style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp)
+                                if (job.requirements.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(20.dp))
+                                    Text("Special Requirements:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(text = job.requirements, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                context.startActivity(intent)
-                            }) {
-                                Icon(Icons.Default.Call, contentDescription = "Call", tint = Color(0xFF2E7D32))
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        Text("Job Details", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        DetailItem(icon = Icons.Default.LocationOn, label = "Work Location", value = job.city)
+                        DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
+                        DetailItem(icon = Icons.Default.Groups, label = "Team Size Needed", value = "${job.countOfPeople} Workers")
+                        DetailItem(icon = Icons.Default.Payments, label = "Daily Wage Offering", value = "₹${job.laborCostPerPerson} per person")
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        Text("About the Provider", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                        ) {
+                            Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    modifier = Modifier.size(56.dp),
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primary
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(job.providerName.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                                    Text(text = "Verified Provider Since 2024", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                                }
+                                if (job.providerPhone.isNotBlank()) {
+                                    IconButton(
+                                        onClick = {
+                                            val intent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
+                                                data = android.net.Uri.parse("tel:${job.providerPhone}")
+                                            }
+                                            context.startActivity(intent)
+                                        },
+                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                                    ) {
+                                        Icon(Icons.Default.Call, contentDescription = "Call", tint = Color.White)
+                                    }
+                                }
                             }
                         }
                     }
                 }
+                
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 16.dp,
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Button(
+                        onClick = onInterestClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp)
+                            .height(60.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                    ) {
+                        Text("I AM INTERESTED IN THIS WORK", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    }
+                }
             }
-        }
-        
-        Button(
-            onClick = onInterestClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .height(56.dp),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("I AM INTERESTED IN THIS WORK", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -674,13 +867,15 @@ fun ProfileContent(
     userEmail: String,
     userCity: String,
     onLogout: () -> Unit,
+    onChangeLocation: () -> Unit,
     onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     RozGaadiScreen(
-        title = "Profile",
+        title = "My Profile",
         navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
             }
         }
     ) { innerPadding ->
@@ -688,82 +883,145 @@ fun ProfileContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
+                .padding(horizontal = 24.dp)
         ) {
             // Profile Header
-            Row(
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 8.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Surface(
-                    modifier = Modifier.size(80.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                Row(
+                    modifier = Modifier.padding(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
+                    Surface(
+                        modifier = Modifier.size(80.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        shadowElevation = 4.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = userName.take(1).uppercase(),
+                                style = MaterialTheme.typography.displaySmall,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(24.dp))
+                    Column {
                         Text(
-                            text = userName.take(1).uppercase(),
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            text = userName,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = userEmail,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
-                Spacer(modifier = Modifier.width(20.dp))
-                Column {
-                    Text(
-                        text = userName,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = userEmail,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(modifier = Modifier.height(32.dp))
-
+            
             Text(
                 text = "Account Information",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp
             )
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             
-            ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Current City", value = userCity)
+            ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Current Work City", value = userCity)
             
+            Spacer(modifier = Modifier.height(40.dp))
+            Text(
+                text = "Preferences",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onChangeLocation() },
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 2.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Change Work City",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.outline
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.weight(1f))
             
             Button(
-                onClick = onLogout,
+                onClick = {
+                    val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+                    prefsManager.clearCredentials()
+                    onLogout()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(8.dp),
+                    .height(60.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.error),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("SIGN OUT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("SIGN OUT", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Version 1.0.0",
-                modifier = Modifier.fillMaxWidth(),
+                text = "RozGaadi App • Version 1.0.0",
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.outline,
+                fontWeight = FontWeight.Medium
             )
         }
     }
@@ -796,7 +1054,7 @@ private fun DetailItem(icon: ImageVector, label: String, value: String) {
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(text = label, fontSize = 12.sp, color = Color.Gray)
-            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

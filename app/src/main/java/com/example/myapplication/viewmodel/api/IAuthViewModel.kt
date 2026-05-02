@@ -16,6 +16,7 @@ interface IAuthViewModel {
     val isEmailVerified: Boolean
 
     fun login(onSuccess: () -> Unit)
+    fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit)
     fun signup(onSuccess: () -> Unit)
     fun resetPassword(onComplete: (String?) -> Unit)
     fun logout()

@@ -12,13 +12,13 @@ class FirebaseJobRepository : JobRepository {
     private val applicationsRef = db.reference.child("applications")
 
     override fun postJob(job: Job, onComplete: (Boolean) -> Unit) {
-        val jobId = jobsRef.push().key ?: return
+        val jobId = if (job.id.isNotEmpty()) job.id else jobsRef.push().key ?: return
         
-        // Update the job object with the generated ID and lowercase city
+        // Update the job object with the ID and lowercase city
         job.id = jobId
         job.city = job.city.lowercase()
         
-        Log.d("FirebaseJobRepository", "Posting job to path /jobs/$jobId: $job")
+        Log.d("FirebaseJobRepository", "Posting/Updating job to path /jobs/$jobId")
         jobsRef.child(jobId).setValue(job).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Log.d("FirebaseJobRepository", "Post job successful")

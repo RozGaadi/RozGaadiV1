@@ -44,47 +44,22 @@ enum class Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavigation() {
-    var currentScreen by remember { mutableStateOf(Screen.Splash) }
     val context = LocalContext.current
-    
-    // Manual DI for simplicity in this refactor
     val authViewModel: AuthViewModel = viewModel { AuthViewModel(FirebaseAuthRepository()) }
     val jobViewModel: JobViewModel = viewModel { JobViewModel(FirebaseJobRepository()) }
+    
+    // Check for saved credentials immediately on launch
+    val prefsManager = remember { com.example.myapplication.ui.utils.PreferencesManager(context) }
+    val hasSavedCredentials = prefsManager.isRememberMeEnabled() && 
+                             !prefsManager.getSavedUsername().isNullOrBlank() && 
+                             !prefsManager.getSavedPassword().isNullOrBlank()
+
+    var currentScreen by remember { 
+        mutableStateOf(if (hasSavedCredentials) Screen.Splash else Screen.Splash) 
+    }
 
     Scaffold(
-        topBar = {
-            AnimatedVisibility(
-                visible = currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.Splash && currentScreen != Screen.ForgotPassword,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                TopAppBar(
-                    title = { Text(if (currentScreen == Screen.RoleSelection) "RozGaadi" else currentScreen.name, fontWeight = FontWeight.ExtraBold) },
-                    navigationIcon = {
-                        if (currentScreen != Screen.RoleSelection && currentScreen != Screen.LocationCapture) {
-                            IconButton(onClick = { 
-                                when(currentScreen) {
-                                    Screen.WorkerHome, Screen.ProviderHome -> currentScreen = Screen.RoleSelection
-                                    Screen.Calculator, Screen.GoogleSearch, Screen.SnakeAndLadder, Screen.RecordAudio, Screen.NearbyJobs -> currentScreen = Screen.WorkerHome
-                                    Screen.JobDetails -> currentScreen = Screen.NearbyJobs
-                                    Screen.CreateJob -> currentScreen = Screen.ProviderHome
-                                    Screen.Profile -> {
-                                        // Go back to wherever we came from
-                                        currentScreen = Screen.RoleSelection
-                                    }
-                                    else -> currentScreen = Screen.RoleSelection
-                                }
-                            }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                            }
-                        }
-                    },
-                    actions = {
-                        // Logout is now handled in the Profile Screen for a cleaner UI
-                    }
-                )
-            }
-        }
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             AnimatedContent(
@@ -95,7 +70,12 @@ fun AppNavigation() {
                 label = "ScreenTransition"
             ) { targetScreen ->
                 when (targetScreen) {
-                    Screen.Splash -> SplashScreen(onFinished = { currentScreen = Screen.Login })
+                    Screen.Splash -> SplashScreen(
+                        authViewModel = authViewModel,
+                        onFinished = { isLoggedIn -> 
+                            currentScreen = if (isLoggedIn) Screen.RoleSelection else Screen.Login 
+                        }
+                    )
                     Screen.Login -> LoginScreen(
                         viewModel = authViewModel,
                         onLoginSuccess = { 
@@ -131,26 +111,32 @@ fun AppNavigation() {
                     Screen.WorkerHome -> WorkerDashboard(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) },
+                        onBack = { currentScreen = Screen.RoleSelection }
                     )
                     Screen.ProviderHome -> ProviderDashboard(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                        onNavigate = { screenName -> 
+                            currentScreen = Screen.valueOf(screenName) 
+                        },
+                        onBack = { currentScreen = Screen.RoleSelection }
                     )
-                    Screen.Calculator -> CalculatorScreen()
-                    Screen.GoogleSearch -> GoogleSearchScreen()
-                    Screen.SnakeAndLadder -> SnakeAndLadderScreen()
-                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel)
+                    Screen.Calculator -> CalculatorScreen(onBack = { currentScreen = Screen.WorkerHome })
+                    Screen.GoogleSearch -> GoogleSearchScreen(onBack = { currentScreen = Screen.WorkerHome })
+                    Screen.SnakeAndLadder -> SnakeAndLadderScreen(onBack = { currentScreen = Screen.WorkerHome })
+                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel, onBack = { currentScreen = Screen.WorkerHome })
                     Screen.CreateJob -> CreateJobScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onJobPosted = { currentScreen = Screen.ProviderHome }
+                        onJobPosted = { currentScreen = Screen.ProviderHome },
+                        onBack = { currentScreen = Screen.ProviderHome }
                     )
                     Screen.NearbyJobs -> NearbyJobsScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) },
+                        onBack = { currentScreen = Screen.WorkerHome }
                     )
                     Screen.JobDetails -> JobDetailsScreen(
                         authViewModel = authViewModel,
@@ -164,6 +150,7 @@ fun AppNavigation() {
                             authViewModel.logout()
                             currentScreen = Screen.Login
                         },
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) },
                         onBack = { 
                             // Logic to return to previous dashboard
                             currentScreen = Screen.RoleSelection 

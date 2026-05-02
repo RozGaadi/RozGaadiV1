@@ -6,12 +6,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
  * Standard layout for screens in RozGaadi.
- * Follows the Single Responsibility Principle: handles only the consistent outer layout.
+ * Designed with a modern, private-sector startup aesthetic.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,17 +26,25 @@ fun RozGaadiScreen(
     Scaffold(
         topBar = {
             if (showTopBar && title != null) {
-                CenterAlignedTopAppBar(
-                    title = { Text(title, fontWeight = FontWeight.ExtraBold) },
+                TopAppBar(
+                    title = { 
+                        Text(
+                            text = title, 
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ) 
+                    },
                     navigationIcon = navigationIcon ?: {},
                     actions = actions,
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
                     )
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -43,9 +52,8 @@ fun RozGaadiScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-                            MaterialTheme.colorScheme.surface
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+                            MaterialTheme.colorScheme.background
                         )
                     )
                 )
