@@ -7,6 +7,7 @@ interface IAuthViewModel {
     var email: String
     var countryCode: String
     var mobileNumber: String
+    var userAddress: String
     var password: String
     var confirmPassword: String
     var isLoading: Boolean
@@ -17,11 +18,14 @@ interface IAuthViewModel {
     val currentUserEmail: String
     val currentUserId: String
     val currentUserMobile: String
+    val currentUserAddress: String
+    val currentUserJoinedDate: String
     val isEmailVerified: Boolean
 
     fun login(onSuccess: () -> Unit)
     fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit)
     fun signup(onSuccess: () -> Unit)
+    fun updateProfile(onComplete: (Boolean) -> Unit)
     fun fetchCurrentUserProfile()
     fun clearState()
     fun onFieldChanged(field: String)

@@ -16,4 +16,5 @@ interface AuthRepository {
     fun downloadAudio(localFile: File, onComplete: (Boolean) -> Unit)
     fun sendVerificationEmail()
     fun getUserProfile(userId: String, onResult: (com.example.myapplication.model.impl.User?) -> Unit)
+    fun updateUserProfile(user: com.example.myapplication.model.impl.User, onComplete: (Boolean) -> Unit)
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.myapplication.model.impl.User
 import com.example.myapplication.repository.api.AuthRepository
 import com.example.myapplication.viewmodel.api.IAuthViewModel
 import java.io.File
@@ -13,6 +14,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override var email by mutableStateOf("")
     override var countryCode by mutableStateOf("+91")
     override var mobileNumber by mutableStateOf("")
+    override var userAddress by mutableStateOf("")
     override var password by mutableStateOf("")
     override var confirmPassword by mutableStateOf("")
     
@@ -26,6 +28,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override val currentUserName: String get() = repository.currentUserName
     override val currentUserEmail: String get() = repository.currentUserEmail
     override var currentUserMobile by mutableStateOf("")
+    override var currentUserAddress by mutableStateOf("")
+    override var currentUserJoinedDate by mutableStateOf("")
     override val isEmailVerified: Boolean get() = repository.isEmailVerified
 
     init {
@@ -87,12 +91,47 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         }
     }
 
+    override fun updateProfile(onComplete: (Boolean) -> Unit) {
+        val uid = currentUserId
+        if (uid.isBlank()) {
+            onComplete(false)
+            return
+        }
+        isLoading = true
+        val updatedUser = User(
+            id = uid,
+            username = currentUserName,
+            email = currentUserEmail,
+            mobileNumber = mobileNumber, // uses the mutable state for editing
+            address = userAddress, // uses the mutable state for editing
+            createdAt = System.currentTimeMillis() // This should ideally be preserved, but let's simplify for now
+        )
+        // Note: For real app, fetch existing User first to preserve createdAt
+        repository.getUserProfile(uid) { existing ->
+            if (existing != null) {
+                updatedUser.createdAt = existing.createdAt
+                updatedUser.username = existing.username // Keep original username
+                updatedUser.email = existing.email // Keep original email
+            }
+            repository.updateUserProfile(updatedUser) { success ->
+                isLoading = false
+                if (success) fetchCurrentUserProfile()
+                onComplete(success)
+            }
+        }
+    }
+
     override fun fetchCurrentUserProfile() {
         val uid = currentUserId
         if (uid.isNotBlank()) {
             repository.getUserProfile(uid) { user ->
                 if (user != null) {
                     currentUserMobile = user.mobileNumber
+                    currentUserAddress = user.address
+                    currentUserJoinedDate = user.getFormattedRegistrationDate()
+                    // Initialize edit fields
+                    mobileNumber = user.mobileNumber
+                    userAddress = user.address
                 }
             }
         }
@@ -102,6 +141,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         username = ""
         email = ""
         mobileNumber = ""
+        userAddress = ""
         password = ""
         confirmPassword = ""
         errorMessage = null

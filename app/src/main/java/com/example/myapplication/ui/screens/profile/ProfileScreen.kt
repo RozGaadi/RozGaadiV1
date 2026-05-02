@@ -12,9 +12,7 @@ fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLo
     }
 
     ProfileContent(
-        userName = authViewModel.currentUserName,
-        userEmail = authViewModel.currentUserEmail,
-        userMobile = authViewModel.currentUserMobile,
+        viewModel = authViewModel,
         userCity = jobViewModel.userCity,
         onLogout = onLogout,
         onChangeLocation = { onNavigate("LocationCapture") },

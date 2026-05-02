@@ -1,6 +1,6 @@
 package com.example.myapplication.ui.screens.profile
 
-import androidx.compose.foundation.clickable
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -8,11 +8,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,12 +24,11 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.PreferencesManager
+import com.example.myapplication.viewmodel.api.IAuthViewModel
 
 @Composable
 fun ProfileContent(
-    userName: String,
-    userEmail: String,
-    userMobile: String,
+    viewModel: IAuthViewModel,
     userCity: String,
     onLogout: () -> Unit,
     onChangeLocation: () -> Unit,
@@ -38,12 +36,33 @@ fun ProfileContent(
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    var isEditing by remember { mutableStateOf(false) }
 
     RozGaadiScreen(
         title = "Profile Details",
         navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
+            }
+        },
+        actions = {
+            if (isEditing) {
+                TextButton(onClick = {
+                    viewModel.updateProfile { success ->
+                        if (success) {
+                            isEditing = false
+                            Toast.makeText(context, "Profile Updated", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, "Update Failed", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }) {
+                    Text("SAVE", fontWeight = FontWeight.Bold)
+                }
+            } else {
+                IconButton(onClick = { isEditing = true }) {
+                    Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = MaterialTheme.colorScheme.primary)
+                }
             }
         }
     ) { innerPadding ->
@@ -81,7 +100,7 @@ fun ProfileContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = userName.getOrElse(0) { 'U' }.toString().uppercase(),
+                                    text = viewModel.currentUserName.getOrElse(0) { 'U' }.toString().uppercase(),
                                     style = MaterialTheme.typography.displaySmall,
                                     fontWeight = FontWeight.Black,
                                     color = Color.White
@@ -91,16 +110,17 @@ fun ProfileContent(
                         Spacer(modifier = Modifier.width(24.dp))
                         Column {
                             Text(
-                                text = userName,
+                                text = viewModel.currentUserName,
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = userEmail,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Member since ${viewModel.currentUserJoinedDate.ifBlank { "2024" }}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -108,46 +128,40 @@ fun ProfileContent(
 
                 Spacer(modifier = Modifier.height(32.dp))
                 
-                Text(
-                    text = "Account Information",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
+                SectionHeader("Account Information")
+                
+                ProfileInfoItem(
+                    icon = Icons.Default.Email,
+                    label = "Email Address",
+                    value = viewModel.currentUserEmail,
+                    isEditable = false
                 )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                ProfileInfoRow(
-                    icon = Icons.Default.LocationOn, 
-                    label = "Current Work City", 
-                    value = userCity.ifBlank { "Not Set" }
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
 
-                ProfileInfoRow(
-                    icon = Icons.Default.Phone, 
-                    label = "Contact Number", 
-                    value = userMobile.ifBlank { "Not Set" }
+                ProfileInfoItem(
+                    icon = Icons.Default.Phone,
+                    label = "Mobile Number",
+                    value = viewModel.mobileNumber,
+                    isEditing = isEditing,
+                    onValueChange = { viewModel.mobileNumber = it }
                 )
-                
+
+                ProfileInfoItem(
+                    icon = Icons.Default.Home,
+                    label = "Full Address",
+                    value = viewModel.userAddress,
+                    isEditing = isEditing,
+                    onValueChange = { viewModel.userAddress = it },
+                    placeholder = "Add your address"
+                )
+
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Text(
-                    text = "Preferences",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
+                SectionHeader("Location Settings")
 
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onChangeLocation() },
+                        .padding(vertical = 8.dp),
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 2.dp,
@@ -158,27 +172,22 @@ fun ProfileContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            modifier = Modifier.size(40.dp),
-                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.size(44.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             }
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            text = "Change Work City",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.outline
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "Work City", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = userCity.ifBlank { "Not Set" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                        IconButton(onClick = onChangeLocation) {
+                            Icon(Icons.Default.EditLocation, contentDescription = "Change City", tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
                 
@@ -234,7 +243,27 @@ fun ProfileContent(
 }
 
 @Composable
-private fun ProfileInfoRow(icon: ImageVector, label: String, value: String) {
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Black,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(bottom = 12.dp)
+    )
+}
+
+@Composable
+private fun ProfileInfoItem(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    isEditing: Boolean = false,
+    isEditable: Boolean = true,
+    onValueChange: (String) -> Unit = {},
+    placeholder: String = ""
+) {
     Row(
         modifier = Modifier.padding(vertical = 12.dp).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -249,18 +278,35 @@ private fun ProfileInfoRow(icon: ImageVector, label: String, value: String) {
             }
         }
         Spacer(modifier = Modifier.width(16.dp))
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label, 
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = value, 
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            if (isEditing && isEditable) {
+                TextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    ),
+                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    placeholder = { Text(placeholder) },
+                    singleLine = true
+                )
+            } else {
+                Text(
+                    text = value.ifBlank { "Not provided" }, 
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (value.isBlank()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }

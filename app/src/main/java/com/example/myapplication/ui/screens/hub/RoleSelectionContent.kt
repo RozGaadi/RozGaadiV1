@@ -79,7 +79,7 @@ fun RoleSelectionContent(
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
                     Text(
@@ -96,7 +96,7 @@ fun RoleSelectionContent(
                             .padding(top = 8.dp),
                         shape = RoundedCornerShape(28.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 2.dp,
+                        shadowElevation = 4.dp,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
@@ -111,7 +111,7 @@ fun RoleSelectionContent(
                             )
                             Text(
                                 text = userName,
-                                style = MaterialTheme.typography.headlineLarge,
+                                style = MaterialTheme.typography.displaySmall,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -147,7 +147,7 @@ fun RoleSelectionContent(
                 item {
                     Column(
                         modifier = Modifier.padding(bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
                         Text(
                             text = "QUICK ACTIONS",
