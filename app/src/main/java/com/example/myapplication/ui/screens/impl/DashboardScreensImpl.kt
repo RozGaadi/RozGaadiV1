@@ -1,7 +1,6 @@
 package com.example.myapplication.ui.screens.impl
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,12 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.R
 import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.RoleCard
@@ -50,13 +47,13 @@ fun RoleSelectionContent(
         ) {
             Column {
                 Text(
-                    text = "${stringResource(id = R.string.hi)}, $userName!",
+                    text = "Hi, $userName!",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = stringResource(id = R.string.welcome),
+                    text = "Welcome back to RozGaadi",
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -87,7 +84,7 @@ fun RoleSelectionContent(
         )
 
         RoleCard(
-            title = stringResource(id = R.string.search_work), 
+            title = "I am searching for Work", 
             description = "Find opportunities (Avsar) near your location and start earning.", 
             icon = Icons.Default.Search, 
             color = Color(0xFF42A5F5), 
@@ -97,7 +94,7 @@ fun RoleSelectionContent(
         Spacer(modifier = Modifier.height(20.dp))
         
         RoleCard(
-            title = stringResource(id = R.string.provide_work), 
+            title = "I want to provide Work", 
             description = "Post work and find skilled workers (Hunar) for your projects.", 
             icon = Icons.Default.BusinessCenter, 
             color = Color(0xFF66BB6A), 
@@ -126,18 +123,11 @@ fun WorkerDashboardContent(
     val greeting = remember {
         val calendar = Calendar.getInstance()
         when (calendar.get(Calendar.HOUR_OF_DAY)) {
-            in 0..11 -> "good_morning"
-            in 12..16 -> "good_afternoon"
-            in 17..20 -> "good_evening"
-            else -> "good_night"
+            in 0..11 -> "Good Morning"
+            in 12..16 -> "Good Afternoon"
+            in 17..20 -> "Good Evening"
+            else -> "Good Night"
         }
-    }
-    
-    val greetingText = when(greeting) {
-        "good_morning" -> stringResource(R.string.good_morning)
-        "good_afternoon" -> stringResource(R.string.good_afternoon)
-        "good_evening" -> stringResource(R.string.good_evening)
-        else -> stringResource(R.string.good_night)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
@@ -147,8 +137,8 @@ fun WorkerDashboardContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(text = "${stringResource(R.string.hi)}, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(text = "$greetingText!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
+                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
             }
             IconButton(onClick = onProfileClick) {
                 Icon(
@@ -161,9 +151,9 @@ fun WorkerDashboardContent(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text(text = stringResource(R.string.worker_toolkit), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 16.dp))
+        Text(text = "Worker's Toolkit", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 16.dp))
         
-        ServiceCard(title = stringResource(R.string.find_nearby_jobs), description = "See work opportunities in $userCity.", icon = Icons.Default.Work, color = Color(0xFFE57373), onClick = { onNavigate("NearbyJobs") })
+        ServiceCard(title = "Find Nearby Jobs", description = "See work opportunities in $userCity.", icon = Icons.Default.Work, color = Color(0xFFE57373), onClick = { onNavigate("NearbyJobs") })
 
         Spacer(modifier = Modifier.weight(1f))
     }
@@ -180,6 +170,16 @@ fun ProviderDashboardContent(
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit
 ) {
+    val greeting = remember {
+        val calendar = Calendar.getInstance()
+        when (calendar.get(Calendar.HOUR_OF_DAY)) {
+            in 0..11 -> "Good Morning"
+            in 12..16 -> "Good Afternoon"
+            in 17..20 -> "Good Evening"
+            else -> "Good Night"
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -187,8 +187,8 @@ fun ProviderDashboardContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(text = "${stringResource(R.string.hi)}, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(text = "Manage your posted work", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary)
+                Text(text = "Welcome, $userName", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(text = "$greeting!", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
             }
             IconButton(onClick = onProfileClick) {
                 Icon(
@@ -201,7 +201,7 @@ fun ProviderDashboardContent(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text(stringResource(R.string.my_posted_opportunities), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("My Posted Opportunities", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
 
         if (isLoading) {
@@ -263,7 +263,7 @@ fun ProviderDashboardContent(
 
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { onNavigate("CreateJob") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-            Icon(Icons.Default.Add, contentDescription = null); Spacer(modifier = Modifier.width(8.dp)); Text(stringResource(R.string.post_opportunity))
+            Icon(Icons.Default.Add, contentDescription = null); Spacer(modifier = Modifier.width(8.dp)); Text("Post a New Job Opportunity")
         }
     }
 }
@@ -384,7 +384,7 @@ fun JobDetailsContent(
                 .height(56.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(stringResource(R.string.interested), fontWeight = FontWeight.Bold)
+            Text("I AM INTERESTED IN THIS WORK", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -395,7 +395,6 @@ fun ProfileContent(
     userEmail: String,
     userCity: String,
     onLogout: () -> Unit,
-    onChangeLanguage: () -> Unit,
     onBack: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -455,25 +454,6 @@ fun ProfileContent(
                 }
             }
             
-            Spacer(modifier = Modifier.height(32.dp))
-            Text("Settings", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Card(
-                modifier = Modifier.fillMaxWidth().clickable { onChangeLanguage() },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(stringResource(R.string.change_language) + " / भाषा बदलें", fontWeight = FontWeight.Medium)
-                }
-            }
-            
             Spacer(modifier = Modifier.weight(1f))
             
             Button(
@@ -485,7 +465,7 @@ fun ProfileContent(
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.logout).uppercase(), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                Text("SIGN OUT", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
             }
             Spacer(modifier = Modifier.height(24.dp))
         }

@@ -1,6 +1,5 @@
 package com.example.myapplication
 
-import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -21,7 +20,6 @@ import com.example.myapplication.repository.impl.FirebaseAuthRepository
 import com.example.myapplication.repository.impl.FirebaseJobRepository
 import com.example.myapplication.ui.screens.*
 import com.example.myapplication.ui.theme.CalculatorTheme
-import com.example.myapplication.utils.LocaleHelper
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 import java.io.File
@@ -36,22 +34,17 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.wrap(newBase))
-    }
 }
 
 enum class Screen {
-    Splash, LanguageSelection, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile
+    Splash, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavigation() {
+    var currentScreen by remember { mutableStateOf(Screen.Splash) }
     val context = LocalContext.current
-    val savedLanguage = remember { LocaleHelper.getLocale(context) }
-    var currentScreen by remember { mutableStateOf(if (savedLanguage.isEmpty()) Screen.LanguageSelection else Screen.Splash) }
     
     // Manual DI for simplicity in this refactor
     val authViewModel: AuthViewModel = viewModel { AuthViewModel(FirebaseAuthRepository()) }
@@ -59,7 +52,7 @@ fun AppNavigation() {
 
     Scaffold(
         topBar = {
-            if (currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.Splash && currentScreen != Screen.ForgotPassword && currentScreen != Screen.LanguageSelection) {
+            if (currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.Splash && currentScreen != Screen.ForgotPassword) {
                 TopAppBar(
                     title = { Text(if (currentScreen == Screen.RoleSelection) "RozGaadi" else currentScreen.name, fontWeight = FontWeight.Bold) },
                     navigationIcon = {
@@ -90,11 +83,6 @@ fun AppNavigation() {
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
-                Screen.LanguageSelection -> LanguageSelectionScreen(onLanguageSelected = { langCode ->
-                    LocaleHelper.setLocale(context, langCode)
-                    // Recreate activity to apply language change
-                    (context as? ComponentActivity)?.recreate()
-                })
                 Screen.Splash -> SplashScreen(onFinished = { currentScreen = Screen.Login })
                 Screen.Login -> LoginScreen(
                     viewModel = authViewModel,
@@ -163,9 +151,6 @@ fun AppNavigation() {
                     onLogout = {
                         authViewModel.logout()
                         currentScreen = Screen.Login
-                    },
-                    onChangeLanguage = {
-                        currentScreen = Screen.LanguageSelection
                     },
                     onBack = { 
                         // Logic to return to previous dashboard
