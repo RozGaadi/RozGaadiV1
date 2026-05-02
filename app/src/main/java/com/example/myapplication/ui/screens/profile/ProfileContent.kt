@@ -177,43 +177,6 @@ fun ProfileContent(
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
-
-                SectionHeader("Location Settings")
-
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 2.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(44.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(text = "Work City", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(text = userCity.ifBlank { "Not Set" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
-                        IconButton(onClick = onChangeLocation) {
-                            Icon(Icons.Default.EditLocation, contentDescription = "Change City", tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
             }
 
             // Fixed Bottom Area (Footer + Sign Out)
@@ -224,7 +187,7 @@ fun ProfileContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 RozGaadiFooter(
-                    infoText = "Keep your profile and city updated to receive relevant jobs.",
+                    infoText = "Keep your profile and details updated.",
                     showBranding = false,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
