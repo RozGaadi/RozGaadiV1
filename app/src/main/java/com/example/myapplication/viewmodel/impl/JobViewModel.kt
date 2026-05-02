@@ -1,5 +1,6 @@
 package com.example.myapplication.viewmodel.impl
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +40,15 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     // IJobManagement Implementation
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
     override var jobApplications by mutableStateOf<Map<String, List<JobApplication>>>(emptyMap())
+    
+    // Performance optimization: Derived states
+    val pendingApplicationsCount = derivedStateOf {
+        jobApplications.values.flatten().count { it.status == "Pending" }
+    }
+    
+    val approvedApplicationsCount = derivedStateOf {
+        jobApplications.values.flatten().count { it.status == "Accepted" }
+    }
 
     // Unified State
     override var userCity by mutableStateOf("")
@@ -206,6 +216,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         val application = JobApplication(
             jobId = job.id,
             jobTitle = job.title,
+            providerId = job.providerId,
             workerId = workerId,
             workerName = finalWorkerName,
             workerPhone = workerPhone,
@@ -222,25 +233,10 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     }
 
     override fun fetchApplicationsForMyJobs(providerId: String) {
-        repository.getMyJobs(providerId) { jobs ->
-            val providerJobs = jobs.filter { it.providerId == providerId }
-            val appsMap = mutableMapOf<String, List<JobApplication>>()
-            var fetchedCount = 0
-            
-            if (providerJobs.isEmpty()) {
-                jobApplications = emptyMap()
-                return@getMyJobs
-            }
-
-            providerJobs.forEach { job ->
-                repository.getApplicationsForJob(job.id) { applications ->
-                    appsMap[job.id] = applications
-                    fetchedCount++
-                    if (fetchedCount == providerJobs.size) {
-                        jobApplications = appsMap.toMap()
-                    }
-                }
-            }
+        if (providerId.isBlank()) return
+        repository.getApplicationsForProvider(providerId) { allApplications ->
+            // Group applications by jobId for the Map structure
+            jobApplications = allApplications.groupBy { it.jobId }
         }
     }
 

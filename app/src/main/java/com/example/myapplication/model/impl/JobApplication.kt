@@ -9,6 +9,7 @@ data class JobApplication(
     var id: String = "",
     var jobId: String = "",
     var jobTitle: String = "",
+    var providerId: String = "",
     var workerId: String = "",
     var workerName: String = "",
     var workerPhone: String = "",
@@ -17,5 +18,5 @@ data class JobApplication(
     var appliedAt: Long = System.currentTimeMillis()
 ) {
     // Required for Firebase
-    constructor() : this("", "", "", "", "", "", "", "Pending", System.currentTimeMillis())
+    constructor() : this("", "", "", "", "", "", "", "", "Pending", System.currentTimeMillis())
 }

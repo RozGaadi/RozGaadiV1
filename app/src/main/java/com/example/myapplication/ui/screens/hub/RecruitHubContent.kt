@@ -44,24 +44,22 @@ fun RecruitHubContent(
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
     
-    val pendingApps = jobApplications.values.flatten().filter { it.status == "Pending" }
-    val approvedApps = jobApplications.values.flatten().filter { it.status == "Accepted" }
+    val pendingApps = remember(jobApplications) { 
+        jobApplications.values.flatten().filter { it.status == "Pending" } 
+    }
+    val approvedApps = remember(jobApplications) { 
+        jobApplications.values.flatten().filter { it.status == "Accepted" } 
+    }
 
     RozGaadiScreen(
-        title = if (selectedTab == "Summary") "My Avsar Hub" else selectedTab,
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub" else selectedTab },
         navigationIcon = {
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
         },
         actions = {
-            IconButton(onClick = onProfileClick, modifier = Modifier.padding(end = 12.dp)) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(userName.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                    }
-                }
-            }
+            ProfileIconButton(userName, onProfileClick)
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
@@ -77,27 +75,70 @@ fun RecruitHubContent(
                     onViewApproved = { selectedTab = "Approved Hires" }
                 )
             } else {
-                LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    when (selectedTab) {
-                        "Active Postings" -> {
-                            item { SectionTitle("MANAGE ACTIVE AVSAR") }
-                            if (myJobs.isEmpty()) item { EmptyState("No active postings found") }
-                            items(myJobs) { job -> JobTile(job, onEditJob, onDeleteJob) }
-                        }
-                        "Received Interests" -> {
-                            item { SectionTitle("RECEIVED INTERESTS") }
-                            if (pendingApps.isEmpty()) item { EmptyState("No new interests received") }
-                            items(pendingApps) { app -> ApplicationTile(app, onUpdateApplicationStatus, app.jobId) }
-                        }
-                        "Approved Hires" -> {
-                            item { SectionTitle("APPROVED HIRES") }
-                            if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet") }
-                            items(approvedApps) { app -> ApplicationTile(app, onUpdateApplicationStatus, app.jobId) }
-                        }
-                    }
-                }
+                RecruitDetailsList(
+                    selectedTab = selectedTab,
+                    myJobs = myJobs,
+                    pendingApps = pendingApps,
+                    approvedApps = approvedApps,
+                    onEditJob = onEditJob,
+                    onDeleteJob = onDeleteJob,
+                    onUpdateApplicationStatus = onUpdateApplicationStatus
+                )
             }
             RozGaadiFooter(showBranding = false, modifier = Modifier.padding(bottom = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileIconButton(userName: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = userName.take(1).uppercase(), 
+                    style = MaterialTheme.typography.titleSmall, 
+                    fontWeight = FontWeight.Bold, 
+                    color = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecruitDetailsList(
+    selectedTab: String,
+    myJobs: List<Job>,
+    pendingApps: List<JobApplication>,
+    approvedApps: List<JobApplication>,
+    onEditJob: (Job) -> Unit,
+    onDeleteJob: (String) -> Unit,
+    onUpdateApplicationStatus: (String, String, String) -> Unit
+) {
+    LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        when (selectedTab) {
+            "Active Postings" -> {
+                item { SectionTitle("MANAGE ACTIVE AVSAR") }
+                if (myJobs.isEmpty()) item { EmptyState("No active postings found") }
+                items(myJobs, key = { it.id }) { job -> 
+                    JobTile(job, onEditJob, onDeleteJob) 
+                }
+            }
+            "Received Interests" -> {
+                item { SectionTitle("RECEIVED INTERESTS") }
+                if (pendingApps.isEmpty()) item { EmptyState("No new interests received") }
+                items(pendingApps, key = { it.id }) { app -> 
+                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId) 
+                }
+            }
+            "Approved Hires" -> {
+                item { SectionTitle("APPROVED HIRES") }
+                if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet") }
+                items(approvedApps, key = { it.id }) { app -> 
+                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId) 
+                }
+            }
         }
     }
 }
