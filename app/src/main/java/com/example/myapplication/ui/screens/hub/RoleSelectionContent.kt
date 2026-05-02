@@ -37,7 +37,7 @@ fun RoleSelectionContent(
     }
 
     RozGaadiScreen(
-        title = "Dashboard",
+        title = "My RozGaadi",
         actions = {
             TextButton(
                 onClick = onLanguageSelectionClick,

@@ -22,7 +22,7 @@ import com.example.myapplication.ui.screens.location.*
 import com.example.myapplication.ui.screens.profile.*
 import com.example.myapplication.ui.screens.misc.*
 import com.example.myapplication.ui.screens.tools.*
-import com.example.myapplication.ui.theme.CalculatorTheme
+import com.example.myapplication.ui.theme.RozGaadiTheme
 import com.example.myapplication.ui.utils.NavigationState
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CalculatorTheme {
+            RozGaadiTheme {
                 AppNavigation()
             }
         }

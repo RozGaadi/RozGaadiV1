@@ -43,7 +43,7 @@ fun NearbyJobsContent(
     val context = LocalContext.current
 
     RozGaadiScreen(
-        title = "Available Jobs",
+        title = "Discover Avsar",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

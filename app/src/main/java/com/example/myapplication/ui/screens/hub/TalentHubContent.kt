@@ -29,7 +29,7 @@ fun TalentHubContent(
     val onNearbyJobsClick = remember(onNavigate) { { onNavigate("NearbyJobs") } }
 
     RozGaadiScreen(
-        title = "Talent Hub",
+        title = "My Hunar Hub",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

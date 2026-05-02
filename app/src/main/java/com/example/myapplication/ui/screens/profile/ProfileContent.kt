@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
+import com.example.myapplication.ui.utils.PreferencesManager
 
 @Composable
 fun ProfileContent(
@@ -38,7 +39,7 @@ fun ProfileContent(
     val scrollState = rememberScrollState()
 
     RozGaadiScreen(
-        title = "My Profile",
+        title = "Profile Details",
         navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
@@ -64,8 +65,8 @@ fun ProfileContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 8.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer)
+                    shadowElevation = 6.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
                 ) {
                     Row(
                         modifier = Modifier.padding(24.dp),
@@ -79,7 +80,7 @@ fun ProfileContent(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = userName.take(1).uppercase(),
+                                    text = userName.getOrElse(0) { 'U' }.toString().uppercase(),
                                     style = MaterialTheme.typography.displaySmall,
                                     fontWeight = FontWeight.Black,
                                     color = Color.White
@@ -190,7 +191,7 @@ fun ProfileContent(
                 
                 Button(
                     onClick = {
-                        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+                        val prefsManager = PreferencesManager(context)
                         prefsManager.clearCredentials()
                         onLogout()
                     },
@@ -198,7 +199,10 @@ fun ProfileContent(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f), 
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -226,11 +230,28 @@ private fun ProfileInfoRow(icon: ImageVector, label: String, value: String) {
         modifier = Modifier.padding(vertical = 12.dp).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Surface(
+            modifier = Modifier.size(44.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            }
+        }
         Spacer(modifier = Modifier.width(16.dp))
         Column {
-            Text(text = label, fontSize = 12.sp, color = Color.Gray)
-            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(
+                text = label, 
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value, 
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

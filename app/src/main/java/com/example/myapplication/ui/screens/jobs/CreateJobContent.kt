@@ -36,7 +36,7 @@ fun CreateJobContent(
     val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
     RozGaadiScreen(
-        title = "Post New Opportunity",
+        title = "Create New Avsar",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -146,13 +146,20 @@ fun CreateJobContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                        TextButton(
-                            onClick = onAutoDetectAddress,
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                        if (jobPosting.isDetectingAddress) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text("Detecting...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        } else {
+                            TextButton(
+                                onClick = onAutoDetectAddress,
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }

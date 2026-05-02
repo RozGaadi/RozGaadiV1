@@ -40,6 +40,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                 permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             } else {
+                jobViewModel.isDetectingAddress = true
                 fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
                     .addOnSuccessListener { location ->
                         if (location != null) {
@@ -51,8 +52,17 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                                 jobViewModel.jobAddress = address
                             } catch (e: Exception) {
                                 Toast.makeText(context, "Detection failed", Toast.LENGTH_SHORT).show()
+                            } finally {
+                                jobViewModel.isDetectingAddress = false
                             }
+                        } else {
+                            jobViewModel.isDetectingAddress = false
+                            Toast.makeText(context, "Could not get location", Toast.LENGTH_SHORT).show()
                         }
+                    }
+                    .addOnFailureListener {
+                        jobViewModel.isDetectingAddress = false
+                        Toast.makeText(context, "Location request failed", Toast.LENGTH_SHORT).show()
                     }
             }
             Unit

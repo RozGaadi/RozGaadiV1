@@ -40,7 +40,7 @@ fun RecruitHubContent(
     val onProfileClickAction = remember(onProfileClick) { onProfileClick }
 
     RozGaadiScreen(
-        title = "Recruit Hub",
+        title = "My Avsar Hub",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
