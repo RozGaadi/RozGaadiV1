@@ -10,7 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +28,68 @@ import com.airbnb.lottie.compose.*
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import kotlinx.coroutines.delay
 import java.io.File
+
+@Composable
+fun LanguageSelectionScreen(onLanguageSelected: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Choose Your Language",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = "अपनी भाषा चुनें",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.secondary
+        )
+        
+        Spacer(modifier = Modifier.height(48.dp))
+        
+        LanguageCard(title = "English", subTitle = "Apply for work in English", code = "en", onClick = onLanguageSelected)
+        Spacer(modifier = Modifier.height(16.dp))
+        LanguageCard(title = "हिंदी", subTitle = "काम के लिए हिंदी में आवेदन करें", code = "hi", onClick = onLanguageSelected)
+    }
+}
+
+@Composable
+fun LanguageCard(title: String, subTitle: String, code: String, onClick: (String) -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(code) },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = title.take(1), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(text = title, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                Text(text = subTitle, fontSize = 14.sp, color = Color.DarkGray)
+            }
+        }
+    }
+}
 
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {

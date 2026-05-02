@@ -39,6 +39,7 @@ fun ProfileContent(
     userEmail: String,
     userCity: String,
     onLogout: () -> Unit,
+    onChangeLanguage: () -> Unit,
     onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
