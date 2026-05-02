@@ -198,6 +198,10 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(value = jobViewModel.jobAddress, onValueChange = { jobViewModel.jobAddress = it }, label = { Text("Full Address / Landmark") }, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(value = jobViewModel.jobRequirements, onValueChange = { jobViewModel.jobRequirements = it }, label = { Text("Special Requirements (e.g. Tools needed)") }, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(value = jobViewModel.providerPhone, onValueChange = { jobViewModel.providerPhone = it }, label = { Text("Contact Number for Workers") }, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(16.dp))
                 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

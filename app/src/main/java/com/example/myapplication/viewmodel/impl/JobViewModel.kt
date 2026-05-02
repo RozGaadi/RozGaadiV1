@@ -14,6 +14,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var jobTitle by mutableStateOf("")
     override var jobDescription by mutableStateOf("")
     override var jobAddress by mutableStateOf("")
+    override var jobRequirements by mutableStateOf("")
+    override var providerPhone by mutableStateOf("")
     override var userCity by mutableStateOf("")
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
@@ -35,6 +37,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             description = jobDescription
             city = userCity
             address = jobAddress
+            requirements = jobRequirements
+            this.providerPhone = this@JobViewModel.providerPhone
             this.providerId = providerId
             this.providerName = providerName
             countOfPeople = this@JobViewModel.countOfPeople.toIntOrNull() ?: 1
@@ -47,6 +51,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
                 jobTitle = ""
                 jobDescription = ""
                 jobAddress = ""
+                jobRequirements = ""
+                providerPhone = ""
                 countOfPeople = "1"
                 laborCostPerPerson = "0"
                 fetchMyJobs(providerId)

@@ -6,6 +6,8 @@ interface IJobViewModel {
     var jobTitle: String
     var jobDescription: String
     var jobAddress: String
+    var jobRequirements: String
+    var providerPhone: String
     var userCity: String
     var jobType: String
     var countOfPeople: String

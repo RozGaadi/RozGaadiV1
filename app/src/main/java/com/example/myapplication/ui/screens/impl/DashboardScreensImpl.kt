@@ -157,50 +157,117 @@ fun JobDetailsContent(
     job: Job,
     onBack: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f))
+    val context = androidx.compose.ui.platform.LocalContext.current
+    
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer)
         ) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(job.type, color = Color.White) }
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.padding(16.dp).background(Color.White.copy(alpha = 0.5f), CircleShape)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+            
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(24.dp)
+            ) {
+                Badge(containerColor = MaterialTheme.colorScheme.primary) { 
+                    Text(job.type, color = Color.White, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) 
+                }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = job.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text(text = "Posted by: ${job.providerName}", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
+                Text(text = job.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(text = "By ${job.providerName}", fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
             }
         }
         
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        Text("Description", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        Text(text = job.description, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        HorizontalDivider()
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        DetailItem(icon = Icons.Default.LocationOn, label = "City", value = job.city)
-        DetailItem(icon = Icons.Default.Home, label = "Full Address", value = job.address.ifEmpty { "Contact provider for address" })
-        DetailItem(icon = Icons.Default.Groups, label = "Workers Needed", value = job.countOfPeople.toString())
-        DetailItem(icon = Icons.Default.Payments, label = "Labor Cost", value = "₹${job.laborCostPerPerson} per person")
-        
-        Spacer(modifier = Modifier.weight(1f))
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 16.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                Text("Work Overview", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = job.description, fontSize = 16.sp, lineHeight = 24.sp)
+                        if (job.requirements.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Requirements:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(text = job.requirements, fontSize = 14.sp, color = Color.DarkGray)
+                        }
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                Text("Job Details", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                DetailItem(icon = Icons.Default.LocationOn, label = "City", value = job.city)
+                DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
+                DetailItem(icon = Icons.Default.Groups, label = "Manpower Required", value = "${job.countOfPeople} Workers")
+                DetailItem(icon = Icons.Default.Payments, label = "Payment Offering", value = "₹${job.laborCostPerPerson} per head")
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                Text("About the Provider", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f))
+                ) {
+                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(48.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                            Text(job.providerName.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = job.providerName, fontWeight = FontWeight.Bold)
+                            Text(text = "Verified Provider", fontSize = 12.sp, color = Color.Gray)
+                        }
+                        if (job.providerPhone.isNotBlank()) {
+                            IconButton(onClick = {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
+                                    data = android.net.Uri.parse("tel:${job.providerPhone}")
+                                }
+                                context.startActivity(intent)
+                            }) {
+                                Icon(Icons.Default.Call, contentDescription = "Call", tint = Color(0xFF2E7D32))
+                            }
+                        }
+                    }
+                }
+            }
+        }
         
         Button(
-            onClick = { /* Contact logic could go here */ },
-            modifier = Modifier.fillMaxWidth(),
+            onClick = { /* Interest Logic */ },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .height(56.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text("Interested in this Work")
+            Text("I AM INTERESTED IN THIS WORK", fontWeight = FontWeight.Bold)
         }
     }
 }

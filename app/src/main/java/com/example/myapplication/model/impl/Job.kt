@@ -13,11 +13,14 @@ open class Job(
     override var address: String = "",
     override var providerId: String = "",
     override var providerName: String = "",
+    override var providerPhone: String = "",
     override var countOfPeople: Int = 1,
-    override var laborCostPerPerson: Double = 0.0
+    override var laborCostPerPerson: Double = 0.0,
+    override var requirements: String = "",
+    override var postedAt: Long = System.currentTimeMillis()
 ) : IJob {
     // Required for Firebase
-    constructor() : this("", "General", "", "", "", "", "", "", 1, 0.0)
+    constructor() : this("", "General", "", "", "", "", "", "", "", 1, 0.0, "", System.currentTimeMillis())
 }
 
 class FarmingJob : Job {

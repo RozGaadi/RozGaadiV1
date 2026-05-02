@@ -9,6 +9,9 @@ interface IJob {
     var address: String
     var providerId: String
     var providerName: String
+    var providerPhone: String
     var countOfPeople: Int
     var laborCostPerPerson: Double
+    var requirements: String
+    var postedAt: Long
 }
