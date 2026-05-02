@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,8 @@ fun TalentHubContent(
     onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
+    val onNearbyJobsClick = remember(onNavigate) { { onNavigate("NearbyJobs") } }
+
     RozGaadiScreen(
         title = "Talent Hub",
         navigationIcon = {
@@ -92,7 +95,7 @@ fun TalentHubContent(
                 description = "Explore available work opportunities in $userCity.",
                 icon = Icons.Default.Work,
                 color = MaterialTheme.colorScheme.primary,
-                onClick = { onNavigate("NearbyJobs") }
+                onClick = onNearbyJobsClick
             )
 
             Spacer(modifier = Modifier.weight(1f))

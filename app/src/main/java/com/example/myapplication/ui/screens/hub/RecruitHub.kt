@@ -2,6 +2,7 @@ package com.example.myapplication.ui.screens.hub
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 
@@ -11,22 +12,34 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         jobViewModel.fetchMyJobs(authViewModel.currentUserId)
         jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
     }
+
+    val currentUserId = authViewModel.currentUserId
+    val onDeleteJob = remember(jobViewModel, currentUserId) {
+        { jobId: String -> jobViewModel.deleteJob(jobId, currentUserId) }
+    }
+    val onEditJob = remember(jobViewModel, onNavigate) {
+        { job: com.example.myapplication.model.impl.Job ->
+            jobViewModel.prepareEdit(job)
+            onNavigate("CreateJob")
+        }
+    }
+    val onPostNewClick = remember(jobViewModel, onNavigate) {
+        {
+            jobViewModel.clearForm()
+            onNavigate("CreateJob")
+        }
+    }
+    val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
     
     RecruitHubContent(
         userName = authViewModel.currentUserName,
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
-        onDeleteJob = { jobId -> jobViewModel.deleteJob(jobId, authViewModel.currentUserId) },
-        onEditJob = { job ->
-            jobViewModel.prepareEdit(job)
-            onNavigate("CreateJob")
-        },
-        onPostNewClick = {
-            jobViewModel.clearForm()
-            onNavigate("CreateJob")
-        },
-        onProfileClick = { onNavigate("Profile") },
+        onDeleteJob = onDeleteJob,
+        onEditJob = onEditJob,
+        onPostNewClick = onPostNewClick,
+        onProfileClick = onProfileClick,
         onBack = onBack
     )
 }
