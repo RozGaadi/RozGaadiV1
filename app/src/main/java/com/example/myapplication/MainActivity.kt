@@ -118,9 +118,12 @@ fun AppNavigation() {
                     viewModel = authViewModel,
                     onBackToLogin = { currentScreen = Screen.Login }
                 )
-                Screen.RoleSelection -> RoleSelectionScreen(onNavigate = { screenName ->
-                    currentScreen = Screen.valueOf(screenName)
-                })
+                Screen.RoleSelection -> RoleSelectionScreen(
+                    authViewModel = authViewModel,
+                    onNavigate = { screenName ->
+                        currentScreen = Screen.valueOf(screenName)
+                    }
+                )
                 Screen.LocationCapture -> LocationCaptureScreen(
                     jobViewModel = jobViewModel,
                     onLocationCaptured = { currentScreen = Screen.RoleSelection }
