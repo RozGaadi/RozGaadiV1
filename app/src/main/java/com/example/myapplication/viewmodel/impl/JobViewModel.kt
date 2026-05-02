@@ -13,6 +13,7 @@ import com.example.myapplication.viewmodel.api.IJobViewModel
 class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobViewModel {
     override var jobTitle by mutableStateOf("")
     override var jobDescription by mutableStateOf("")
+    override var jobAddress by mutableStateOf("")
     override var userCity by mutableStateOf("")
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
@@ -23,6 +24,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
     override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
+    override var selectedJob by mutableStateOf<Job?>(null)
 
     override fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
         if (jobTitle.isBlank() || jobDescription.isBlank()) return
@@ -32,6 +34,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             title = jobTitle
             description = jobDescription
             city = userCity
+            address = jobAddress
             this.providerId = providerId
             this.providerName = providerName
             countOfPeople = this@JobViewModel.countOfPeople.toIntOrNull() ?: 1
@@ -43,6 +46,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             if (success) {
                 jobTitle = ""
                 jobDescription = ""
+                jobAddress = ""
                 countOfPeople = "1"
                 laborCostPerPerson = "0"
                 fetchMyJobs(providerId)

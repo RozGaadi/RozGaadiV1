@@ -5,6 +5,7 @@ import com.example.myapplication.model.impl.Job
 interface IJobViewModel {
     var jobTitle: String
     var jobDescription: String
+    var jobAddress: String
     var userCity: String
     var jobType: String
     var countOfPeople: String
@@ -15,6 +16,7 @@ interface IJobViewModel {
     
     var myJobs: List<Job>
     var nearbyJobs: List<Job>
+    var selectedJob: Job?
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
     fun fetchMyJobs(providerId: String)

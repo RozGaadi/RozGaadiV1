@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen {
-    Splash, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs
+    Splash, Login, Signup, RoleSelection, LocationCapture, WorkerHome, ProviderHome, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,6 +61,7 @@ fun AppNavigation() {
                                 when(currentScreen) {
                                     Screen.WorkerHome, Screen.ProviderHome -> currentScreen = Screen.RoleSelection
                                     Screen.Calculator, Screen.GoogleSearch, Screen.SnakeAndLadder, Screen.RecordAudio, Screen.NearbyJobs -> currentScreen = Screen.WorkerHome
+                                    Screen.JobDetails -> currentScreen = Screen.NearbyJobs
                                     Screen.CreateJob -> currentScreen = Screen.ProviderHome
                                     else -> currentScreen = Screen.RoleSelection
                                 }
@@ -136,7 +137,12 @@ fun AppNavigation() {
                 )
                 Screen.NearbyJobs -> NearbyJobsScreen(
                     authViewModel = authViewModel,
-                    jobViewModel = jobViewModel
+                    jobViewModel = jobViewModel,
+                    onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                )
+                Screen.JobDetails -> JobDetailsScreen(
+                    jobViewModel = jobViewModel,
+                    onBack = { currentScreen = Screen.NearbyJobs }
                 )
             }
         }

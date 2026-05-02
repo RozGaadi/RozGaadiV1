@@ -6,6 +6,7 @@ interface IJob {
     var title: String
     var description: String
     var city: String
+    var address: String
     var providerId: String
     var providerName: String
     var countOfPeople: Int

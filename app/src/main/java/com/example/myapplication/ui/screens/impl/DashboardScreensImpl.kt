@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -146,6 +148,76 @@ fun ProviderDashboardContent(
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { onNavigate("CreateJob") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
             Icon(Icons.Default.Add, contentDescription = null); Spacer(modifier = Modifier.width(8.dp)); Text("Post a New Job Opportunity")
+        }
+    }
+}
+
+@Composable
+fun JobDetailsContent(
+    job: Job,
+    onBack: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f))
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(job.type, color = Color.White) }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = job.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                Text(text = "Posted by: ${job.providerName}", fontSize = 16.sp, color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        Text("Description", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Text(text = job.description, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        HorizontalDivider()
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        DetailItem(icon = Icons.Default.LocationOn, label = "City", value = job.city)
+        DetailItem(icon = Icons.Default.Home, label = "Full Address", value = job.address.ifEmpty { "Contact provider for address" })
+        DetailItem(icon = Icons.Default.Groups, label = "Workers Needed", value = job.countOfPeople.toString())
+        DetailItem(icon = Icons.Default.Payments, label = "Labor Cost", value = "₹${job.laborCostPerPerson} per person")
+        
+        Spacer(modifier = Modifier.weight(1f))
+        
+        Button(
+            onClick = { /* Contact logic could go here */ },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("Interested in this Work")
+        }
+    }
+}
+
+@Composable
+private fun DetailItem(icon: ImageVector, label: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp)) {
+        Box(
+            modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(text = label, fontSize = 12.sp, color = Color.Gray)
+            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

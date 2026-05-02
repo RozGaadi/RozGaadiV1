@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,6 +28,7 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.example.myapplication.ui.screens.impl.RoleSelectionContent
 import com.example.myapplication.ui.screens.impl.WorkerDashboardContent
 import com.example.myapplication.ui.screens.impl.ProviderDashboardContent
+import com.example.myapplication.ui.screens.impl.JobDetailsContent
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import java.util.*
@@ -194,6 +196,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(value = jobViewModel.jobDescription, onValueChange = { jobViewModel.jobDescription = it }, label = { Text("Job Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
                 Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(value = jobViewModel.jobAddress, onValueChange = { jobViewModel.jobAddress = it }, label = { Text("Full Address / Landmark") }, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(16.dp))
                 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -226,7 +230,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 }
 
 @Composable
-fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel) {
+fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit) {
     LaunchedEffect(Unit) { jobViewModel.fetchNearbyJobs(jobViewModel.userCity, authViewModel.currentUserId) }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -238,7 +242,14 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel) {
         else {
             LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(jobViewModel.nearbyJobs) { job ->
-                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            jobViewModel.selectedJob = job
+                            onNavigate("JobDetails")
+                        }, 
+                        shape = RoundedCornerShape(12.dp), 
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = job.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
@@ -246,7 +257,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel) {
                             }
                             Text(text = "By: ${job.providerName}", fontSize = 14.sp, color = androidx.compose.ui.graphics.Color.Gray)
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(text = job.description, fontSize = 16.sp)
+                            Text(text = job.description, fontSize = 16.sp, maxLines = 2)
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                 Text("Workers: ${job.countOfPeople}", fontWeight = FontWeight.SemiBold)
@@ -256,6 +267,17 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun JobDetailsScreen(jobViewModel: JobViewModel, onBack: () -> Unit) {
+    jobViewModel.selectedJob?.let { job ->
+        JobDetailsContent(job = job, onBack = onBack)
+    } ?: run {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Job details not found.")
         }
     }
 }
