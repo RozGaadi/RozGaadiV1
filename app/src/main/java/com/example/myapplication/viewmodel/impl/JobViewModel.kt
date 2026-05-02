@@ -1,6 +1,5 @@
 package com.example.myapplication.viewmodel.impl
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,31 +11,37 @@ import com.example.myapplication.repository.api.JobRepository
 import com.example.myapplication.viewmodel.api.IJobViewModel
 
 class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobViewModel {
+    
+    // IJobPosting Implementation
     override var jobTitle by mutableStateOf("")
     override var jobDescription by mutableStateOf("")
     override var jobAddress by mutableStateOf("")
     override var jobRequirements by mutableStateOf("")
     override var providerPhone by mutableStateOf("")
-    override var userCity by mutableStateOf("")
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
     override var laborCostPerPerson by mutableStateOf("0")
-    
     override var isPosting by mutableStateOf(false)
-    override var isLoadingJobs by mutableStateOf(false)
-    
-    override var myJobs by mutableStateOf<List<Job>>(emptyList())
-    override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
-    override var jobApplications by mutableStateOf<Map<String, List<JobApplication>>>(emptyMap())
-    override var selectedJob by mutableStateOf<Job?>(null)
     override var editingJobId by mutableStateOf<String?>(null)
+
+    // IJobDiscovery Implementation
+    override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
+    override var isLoadingJobs by mutableStateOf(false)
+    override var selectedJob by mutableStateOf<Job?>(null)
+
+    // IJobManagement Implementation
+    override var myJobs by mutableStateOf<List<Job>>(emptyList())
+    override var jobApplications by mutableStateOf<Map<String, List<JobApplication>>>(emptyMap())
+
+    // Unified State
+    override var userCity by mutableStateOf("")
 
     override fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
         if (jobTitle.isBlank() || jobDescription.isBlank()) return
         isPosting = true
         
         val job = JobFactory.createJob(jobType).apply {
-            id = editingJobId ?: "" // Use existing ID if editing
+            id = editingJobId ?: "" 
             title = jobTitle
             description = jobDescription
             city = userCity
@@ -57,11 +62,6 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             }
             onComplete(success)
         }
-    }
-
-    override fun updateJob(onComplete: (Boolean) -> Unit) {
-        // Since Firebase setValue replaces at the path, postJob with existing ID will work as update
-        // if we modify the repository
     }
 
     override fun prepareEdit(job: Job) {
@@ -88,27 +88,20 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     }
 
     override fun fetchMyJobs(providerId: String) {
-        if (isLoadingJobs) return // Prevent concurrent fetches
-        Log.d("JobViewModel", "Fetching my jobs for: $providerId")
+        if (isLoadingJobs) return 
         isLoadingJobs = true
-        myJobs = emptyList() // Clear previous state
         repository.getMyJobs(providerId) { jobs ->
             myJobs = jobs.filter { it.providerId == providerId }
             isLoadingJobs = false
-            Log.d("JobViewModel", "Loaded ${myJobs.size} personal jobs")
         }
     }
 
     override fun fetchNearbyJobs(city: String, currentUserId: String) {
-        if (isLoadingJobs) return // Prevent concurrent fetches
-        Log.d("JobViewModel", "Fetching nearby jobs for: $city")
+        if (isLoadingJobs) return 
         isLoadingJobs = true
-        nearbyJobs = emptyList() // Clear previous state
         repository.getJobsByCity(city) { jobs ->
-            // Filter to show ONLY jobs from OTHER providers in the same city
             nearbyJobs = jobs.filter { it.providerId != currentUserId }
             isLoadingJobs = false
-            Log.d("JobViewModel", "Loaded ${nearbyJobs.size} nearby jobs (excluding self)")
         }
     }
 
@@ -139,7 +132,6 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     }
 
     override fun fetchApplicationsForMyJobs(providerId: String) {
-        // First get the jobs
         repository.getMyJobs(providerId) { jobs ->
             val providerJobs = jobs.filter { it.providerId == providerId }
             val appsMap = mutableMapOf<String, List<JobApplication>>()

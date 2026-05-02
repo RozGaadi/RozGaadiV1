@@ -49,7 +49,6 @@ fun LoginScreen(
                 Button(
                     onClick = {
                         prefsManager.saveCredentials(viewModel.username, viewModel.password)
-                        showSaveDialog = false
                         onLoginSuccess()
                     }
                 ) {
@@ -60,7 +59,6 @@ fun LoginScreen(
                 TextButton(
                     onClick = {
                         prefsManager.clearCredentials()
-                        showSaveDialog = false
                         onLoginSuccess()
                     }
                 ) {
@@ -389,7 +387,6 @@ fun ForgotPasswordScreen(
     onBackToLogin: () -> Unit
 ) {
     val context = LocalContext.current
-
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

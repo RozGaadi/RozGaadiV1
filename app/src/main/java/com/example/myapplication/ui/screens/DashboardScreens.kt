@@ -61,7 +61,7 @@ fun RoleSelectionScreen(authViewModel: AuthViewModel, onNavigate: (String) -> Un
 }
 
 @Composable
-fun LocationCaptureScreen(onLocationCaptured: () -> Unit, jobViewModel: JobViewModel) {
+fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var isFetching by remember { mutableStateOf(false) }
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
@@ -116,7 +116,8 @@ fun LocationCaptureScreen(onLocationCaptured: () -> Unit, jobViewModel: JobViewM
         onSetManualCity = { city ->
             jobViewModel.userCity = city.trim()
             onLocationCaptured()
-        }
+        },
+        onBack = onBack
     )
 }
 

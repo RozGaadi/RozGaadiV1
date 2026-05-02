@@ -18,7 +18,8 @@ fun LocationCaptureContent(
     userCity: String,
     isFetching: Boolean,
     onAutoDetect: () -> Unit,
-    onSetManualCity: (String) -> Unit
+    onSetManualCity: (String) -> Unit,
+    onBack: () -> Unit
 ) {
     // Stateless definition to be implemented in impl/
 }

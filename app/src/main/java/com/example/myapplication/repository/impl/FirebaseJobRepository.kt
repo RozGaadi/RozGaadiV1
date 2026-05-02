@@ -12,7 +12,7 @@ class FirebaseJobRepository : JobRepository {
     private val applicationsRef = db.reference.child("applications")
 
     override fun postJob(job: Job, onComplete: (Boolean) -> Unit) {
-        val jobId = if (job.id.isNotEmpty()) job.id else jobsRef.push().key ?: return
+        val jobId = job.id.ifEmpty { jobsRef.push().key ?: return }
         
         // Update the job object with the ID and lowercase city
         job.id = jobId

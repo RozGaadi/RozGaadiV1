@@ -17,25 +17,19 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Brush as GraphicsBrush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.R
 import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.RoleCard
 import com.example.myapplication.ui.components.ServiceCard
-import java.util.*
-
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 
@@ -180,12 +174,18 @@ fun LocationCaptureContent(
     userCity: String,
     isFetching: Boolean,
     onAutoDetect: () -> Unit,
-    onSetManualCity: (String) -> Unit
+    onSetManualCity: (String) -> Unit,
+    onBack: () -> Unit
 ) {
     var manualCity by remember { mutableStateOf("") }
 
     RozGaadiScreen(
-        title = "Setup Location"
+        title = "Setup Location",
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -314,7 +314,6 @@ fun WorkerDashboardContent(
     onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
     RozGaadiScreen(
         title = "Talent Hub",
         navigationIcon = {
@@ -420,14 +419,12 @@ fun WorkerDashboardContent(
 @Composable
 fun ProviderDashboardContent(
     userName: String,
-    userCity: String,
     isLoading: Boolean,
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
     onDeleteJob: (String) -> Unit,
     onEditJob: (Job) -> Unit,
     onPostNewClick: () -> Unit,
-    onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -696,7 +693,7 @@ fun JobDetailsContent(
                 .fillMaxWidth()
                 .height(240.dp)
                 .background(
-                    brush = Brush.verticalGradient(
+                    brush = GraphicsBrush.verticalGradient(
                         colors = listOf(
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
