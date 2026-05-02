@@ -111,11 +111,11 @@ fun SignupScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     MandatoryLabel("Mobile Number", hasError = viewModel.validationErrors.contains("mobileNumber"))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CountryCodePicker(
                             selectedCode = viewModel.countryCode, 
                             onCodeSelected = { viewModel.countryCode = it }, 
-                            modifier = Modifier.width(110.dp)
+                            modifier = Modifier.width(110.dp).padding(top = 8.dp)
                         )
                         OutlinedTextField(
                             value = viewModel.mobileNumber, 

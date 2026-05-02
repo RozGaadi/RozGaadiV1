@@ -106,34 +106,6 @@ fun CreateJobContent(
                         }
                     }
                 }
-
-                item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CountryCodePicker(
-                                selectedCode = jobPosting.secondaryCountryCode, 
-                                onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
-                                modifier = Modifier.width(110.dp)
-                            )
-                            OutlinedTextField(
-                                value = jobPosting.secondaryPhone, 
-                                onValueChange = { 
-                                    val digitsOnly = it.filter { char -> char.isDigit() }
-                                    if (digitsOnly.length <= 12) {
-                                        jobPosting.secondaryPhone = digitsOnly
-                                    }
-                                }, 
-                                placeholder = { Text("Secondary number") },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                singleLine = true
-                            )
-                        }
-                    }
-                }
                 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -237,11 +209,11 @@ fun CreateJobContent(
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         MandatoryLabel("Your Contact Number", hasError = jobPosting.validationErrors.contains("providerPhone"))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CountryCodePicker(
                                 selectedCode = jobPosting.countryCode, 
-                                onCodeSelected = { jobPosting.countryCode = it },
-                                modifier = Modifier.width(110.dp)
+                                onCodeSelected = { jobPosting.countryCode = it }, 
+                                modifier = Modifier.width(110.dp).padding(top = 8.dp)
                             )
                             OutlinedTextField(
                                 value = jobPosting.providerPhone, 
@@ -267,11 +239,11 @@ fun CreateJobContent(
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CountryCodePicker(
                                 selectedCode = jobPosting.secondaryCountryCode, 
                                 onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
-                                modifier = Modifier.width(110.dp)
+                                modifier = Modifier.width(110.dp).padding(top = 8.dp)
                             )
                             OutlinedTextField(
                                 value = jobPosting.secondaryPhone, 
@@ -323,34 +295,6 @@ fun CreateJobContent(
                                 leadingIcon = { Icon(Icons.Default.Payments, null) },
                                 isError = jobPosting.validationErrors.contains("laborCostPerPerson"),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                singleLine = true
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CountryCodePicker(
-                                selectedCode = jobPosting.secondaryCountryCode, 
-                                onCodeSelected = { jobPosting.secondaryCountryCode = it }, 
-                                modifier = Modifier.width(110.dp)
-                            )
-                            OutlinedTextField(
-                                value = jobPosting.secondaryPhone, 
-                                onValueChange = { 
-                                    val digitsOnly = it.filter { char -> char.isDigit() }
-                                    if (digitsOnly.length <= 12) {
-                                        jobPosting.secondaryPhone = digitsOnly
-                                    }
-                                }, 
-                                placeholder = { Text("Secondary number") },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 singleLine = true
                             )
                         }

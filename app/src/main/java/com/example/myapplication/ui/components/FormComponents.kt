@@ -53,7 +53,6 @@ fun CountryCodePicker(
             value = selectedCode,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Code") },
             modifier = Modifier.fillMaxWidth(),
             enabled = false, 
             colors = OutlinedTextFieldDefaults.colors(
