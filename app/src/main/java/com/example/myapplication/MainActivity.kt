@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,9 +53,13 @@ fun AppNavigation() {
 
     Scaffold(
         topBar = {
-            if (currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.Splash && currentScreen != Screen.ForgotPassword) {
+            AnimatedVisibility(
+                visible = currentScreen != Screen.Login && currentScreen != Screen.Signup && currentScreen != Screen.Splash && currentScreen != Screen.ForgotPassword,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
                 TopAppBar(
-                    title = { Text(if (currentScreen == Screen.RoleSelection) "RozGaadi" else currentScreen.name, fontWeight = FontWeight.Bold) },
+                    title = { Text(if (currentScreen == Screen.RoleSelection) "RozGaadi" else currentScreen.name, fontWeight = FontWeight.ExtraBold) },
                     navigationIcon = {
                         if (currentScreen != Screen.RoleSelection && currentScreen != Screen.LocationCapture) {
                             IconButton(onClick = { 
@@ -82,81 +87,89 @@ fun AppNavigation() {
         }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
-            when (currentScreen) {
-                Screen.Splash -> SplashScreen(onFinished = { currentScreen = Screen.Login })
-                Screen.Login -> LoginScreen(
-                    viewModel = authViewModel,
-                    onLoginSuccess = { 
-                        // Always force location capture on login as requested
-                        jobViewModel.userCity = "" 
-                        currentScreen = Screen.LocationCapture
-                    },
-                    onNavigateToSignup = { currentScreen = Screen.Signup },
-                    onNavigateToForgot = { currentScreen = Screen.ForgotPassword }
-                )
-                Screen.Signup -> SignupScreen(
-                    viewModel = authViewModel,
-                    onSignupSuccess = { 
-                        Toast.makeText(context, "Account created! Verify your email.", Toast.LENGTH_LONG).show()
-                        currentScreen = Screen.Login 
-                    },
-                    onNavigateToLogin = { currentScreen = Screen.Login }
-                )
-                Screen.ForgotPassword -> ForgotPasswordScreen(
-                    viewModel = authViewModel,
-                    onBackToLogin = { currentScreen = Screen.Login }
-                )
-                Screen.RoleSelection -> RoleSelectionScreen(
-                    authViewModel = authViewModel,
-                    onNavigate = { screenName ->
-                        currentScreen = Screen.valueOf(screenName)
-                    }
-                )
-                Screen.LocationCapture -> LocationCaptureScreen(
-                    jobViewModel = jobViewModel,
-                    onLocationCaptured = { currentScreen = Screen.RoleSelection }
-                )
-                Screen.WorkerHome -> WorkerDashboard(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
-                )
-                Screen.ProviderHome -> ProviderDashboard(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
-                )
-                Screen.Calculator -> CalculatorScreen()
-                Screen.GoogleSearch -> GoogleSearchScreen()
-                Screen.SnakeAndLadder -> SnakeAndLadderScreen()
-                Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel)
-                Screen.CreateJob -> CreateJobScreen(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onJobPosted = { currentScreen = Screen.ProviderHome }
-                )
-                Screen.NearbyJobs -> NearbyJobsScreen(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
-                )
-                Screen.JobDetails -> JobDetailsScreen(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onBack = { currentScreen = Screen.NearbyJobs }
-                )
-                Screen.Profile -> ProfileScreen(
-                    authViewModel = authViewModel,
-                    jobViewModel = jobViewModel,
-                    onLogout = {
-                        authViewModel.logout()
-                        currentScreen = Screen.Login
-                    },
-                    onBack = { 
-                        // Logic to return to previous dashboard
-                        currentScreen = Screen.RoleSelection 
-                    }
-                )
+            AnimatedContent(
+                targetState = currentScreen,
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                },
+                label = "ScreenTransition"
+            ) { targetScreen ->
+                when (targetScreen) {
+                    Screen.Splash -> SplashScreen(onFinished = { currentScreen = Screen.Login })
+                    Screen.Login -> LoginScreen(
+                        viewModel = authViewModel,
+                        onLoginSuccess = { 
+                            // Always force location capture on login as requested
+                            jobViewModel.userCity = "" 
+                            currentScreen = Screen.LocationCapture
+                        },
+                        onNavigateToSignup = { currentScreen = Screen.Signup },
+                        onNavigateToForgot = { currentScreen = Screen.ForgotPassword }
+                    )
+                    Screen.Signup -> SignupScreen(
+                        viewModel = authViewModel,
+                        onSignupSuccess = { 
+                            Toast.makeText(context, "Account created! Verify your email.", Toast.LENGTH_LONG).show()
+                            currentScreen = Screen.Login 
+                        },
+                        onNavigateToLogin = { currentScreen = Screen.Login }
+                    )
+                    Screen.ForgotPassword -> ForgotPasswordScreen(
+                        viewModel = authViewModel,
+                        onBackToLogin = { currentScreen = Screen.Login }
+                    )
+                    Screen.RoleSelection -> RoleSelectionScreen(
+                        authViewModel = authViewModel,
+                        onNavigate = { screenName ->
+                            currentScreen = Screen.valueOf(screenName)
+                        }
+                    )
+                    Screen.LocationCapture -> LocationCaptureScreen(
+                        jobViewModel = jobViewModel,
+                        onLocationCaptured = { currentScreen = Screen.RoleSelection }
+                    )
+                    Screen.WorkerHome -> WorkerDashboard(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                    )
+                    Screen.ProviderHome -> ProviderDashboard(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                    )
+                    Screen.Calculator -> CalculatorScreen()
+                    Screen.GoogleSearch -> GoogleSearchScreen()
+                    Screen.SnakeAndLadder -> SnakeAndLadderScreen()
+                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel)
+                    Screen.CreateJob -> CreateJobScreen(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onJobPosted = { currentScreen = Screen.ProviderHome }
+                    )
+                    Screen.NearbyJobs -> NearbyJobsScreen(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onNavigate = { screenName -> currentScreen = Screen.valueOf(screenName) }
+                    )
+                    Screen.JobDetails -> JobDetailsScreen(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onBack = { currentScreen = Screen.NearbyJobs }
+                    )
+                    Screen.Profile -> ProfileScreen(
+                        authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
+                        onLogout = {
+                            authViewModel.logout()
+                            currentScreen = Screen.Login
+                        },
+                        onBack = { 
+                            // Logic to return to previous dashboard
+                            currentScreen = Screen.RoleSelection 
+                        }
+                    )
+                }
             }
         }
     }
