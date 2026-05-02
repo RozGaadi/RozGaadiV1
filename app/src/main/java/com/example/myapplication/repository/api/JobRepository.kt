@@ -13,4 +13,5 @@ interface JobRepository {
     fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit)
     fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit)
     fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit)
+    fun getProviderProfile(providerId: String, onResult: (com.example.myapplication.model.impl.User?) -> Unit)
 }

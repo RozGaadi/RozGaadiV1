@@ -1,7 +1,6 @@
 package com.example.myapplication.ui.screens.jobs
 
 import android.widget.Toast
-import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,6 +35,7 @@ fun NearbyJobsContent(
     userCity: String,
     currentUserId: String,
     workerName: String,
+    workerPhone: String,
     onNavigate: (String) -> Unit,
     onRefresh: () -> Unit,
     onBack: () -> Unit
@@ -268,10 +268,10 @@ fun NearbyJobsContent(
                                                 Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
                                             } else {
                                                 jobDiscovery.applyForJob(
-                                                    jobId = job.id,
-                                                    jobTitle = job.title,
+                                                    job = job,
                                                     workerId = currentUserId,
-                                                    workerName = workerName
+                                                    workerName = workerName,
+                                                    workerPhone = workerPhone
                                                 ) { success ->
                                                     if (success) {
                                                         Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()

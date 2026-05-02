@@ -11,17 +11,22 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 @Composable
 fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onBack: () -> Unit) {
     val job = jobViewModel.selectedJob
+    val provider = jobViewModel.selectedJobProvider
     val currentUserId = authViewModel.currentUserId
     val currentUserName = authViewModel.currentUserName
+
+    LaunchedEffect(job?.providerId) {
+        job?.providerId?.let { jobViewModel.fetchProviderProfile(it) }
+    }
     
-    val onInterestClick = remember(job, currentUserId, currentUserName) {
+    val onInterestClick = remember(job, currentUserId, currentUserName, authViewModel.currentUserMobile) {
         {
             if (job != null) {
                 jobViewModel.applyForJob(
-                    jobId = job.id,
-                    jobTitle = job.title,
+                    job = job,
                     workerId = currentUserId,
-                    workerName = currentUserName
+                    workerName = currentUserName,
+                    workerPhone = authViewModel.currentUserMobile
                 ) { /* Handle result if needed */ }
             }
         }
@@ -30,6 +35,7 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
     if (job != null) {
         JobDetailsContent(
             job = job, 
+            providerProfile = provider,
             onBack = onBack,
             onInterestClick = onInterestClick
         )

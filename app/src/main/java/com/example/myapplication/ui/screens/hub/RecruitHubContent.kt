@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.screens.hub
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -182,6 +185,7 @@ private fun JobTile(job: Job, onEdit: (Job) -> Unit, onDelete: (String) -> Unit)
 @Composable
 private fun ApplicationTile(app: JobApplication, onUpdateStatus: (String, String, String) -> Unit, jobId: String) {
     val status = ApplicationStatus.fromString(app.status)
+    val context = LocalContext.current
     Surface(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp, border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.2f))) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(modifier = Modifier.size(40.dp), shape = CircleShape, color = status.color.copy(alpha = 0.1f)) {
@@ -191,6 +195,9 @@ private fun ApplicationTile(app: JobApplication, onUpdateStatus: (String, String
             Column(modifier = Modifier.weight(1f)) {
                 Text(app.workerName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                 Text(app.jobTitle, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                if (app.workerPhone.isNotBlank()) {
+                    Text(text = "Worker Phone: ${app.workerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                }
             }
             if (status == ApplicationStatus.Pending) {
                 Row {
@@ -198,7 +205,15 @@ private fun ApplicationTile(app: JobApplication, onUpdateStatus: (String, String
                     IconButton(onClick = { onUpdateStatus(jobId, app.id, "Accepted") }) { Icon(Icons.Default.Check, null, tint = Color(0xFF2E7D32)) }
                 }
             } else {
-                IconButton(onClick = { /* Contact */ }) { Icon(Icons.Default.Call, null, tint = Color(0xFF2E7D32)) }
+                IconButton(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_DIAL).apply { data = Uri.parse("tel:${app.workerPhone}") }
+                        context.startActivity(intent)
+                    },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2E7D32).copy(alpha = 0.1f), contentColor = Color(0xFF2E7D32))
+                ) {
+                    Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
+                }
             }
         }
     }

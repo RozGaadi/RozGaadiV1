@@ -218,7 +218,13 @@ fun LoginScreen(
             
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Don't have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = onNavigateToSignup, enabled = !viewModel.isLoading) {
+                TextButton(
+                    onClick = {
+                        viewModel.clearState()
+                        onNavigateToSignup()
+                    }, 
+                    enabled = !viewModel.isLoading
+                ) {
                     Text("Sign Up", fontWeight = FontWeight.ExtraBold)
                 }
             }

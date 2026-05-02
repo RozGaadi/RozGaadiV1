@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.screens.hub
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,6 +154,7 @@ private fun EmptyState(msg: String) {
 @Composable
 private fun ApplicationStatusTile(app: JobApplication) {
     val status = ApplicationStatus.fromString(app.status)
+    val context = LocalContext.current
     Surface(
         modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -162,16 +166,31 @@ private fun ApplicationStatusTile(app: JobApplication) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.ExtraBold)
+                if (status == ApplicationStatus.Accepted) {
+                    Text(text = "Provider Phone: ${app.providerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                }
             }
-            Icon(
-                imageVector = when(status) {
-                    ApplicationStatus.Pending -> Icons.Default.Timer
-                    ApplicationStatus.Accepted -> Icons.Default.CheckCircle
-                    ApplicationStatus.Rejected -> Icons.Default.Cancel
-                },
-                contentDescription = null,
-                tint = status.color
-            )
+            if (status == ApplicationStatus.Accepted) {
+                IconButton(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_DIAL).apply { data = Uri.parse("tel:${app.providerPhone}") }
+                        context.startActivity(intent)
+                    },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2E7D32).copy(alpha = 0.1f), contentColor = Color(0xFF2E7D32))
+                ) {
+                    Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
+                }
+            } else {
+                Icon(
+                    imageVector = when(status) {
+                        ApplicationStatus.Pending -> Icons.Default.Timer
+                        ApplicationStatus.Rejected -> Icons.Default.Cancel
+                        else -> Icons.Default.Info
+                    },
+                    contentDescription = null,
+                    tint = status.color
+                )
+            }
         }
     }
 }

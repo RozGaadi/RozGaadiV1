@@ -11,6 +11,7 @@ import java.io.File
 class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuthViewModel {
     override var username by mutableStateOf("")
     override var email by mutableStateOf("")
+    override var mobileNumber by mutableStateOf("")
     override var password by mutableStateOf("")
     override var confirmPassword by mutableStateOf("")
     
@@ -21,6 +22,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override val currentUserName: String get() = repository.currentUserName
     override val currentUserEmail: String get() = repository.currentUserEmail
     override val currentUserId: String get() = repository.currentUserId
+    override var currentUserMobile by mutableStateOf("")
     override val isEmailVerified: Boolean get() = repository.isEmailVerified
 
     override fun login(onSuccess: () -> Unit) {
@@ -44,6 +46,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         val errors = mutableSetOf<String>()
         if (username.isBlank()) errors.add("username")
         if (email.isBlank()) errors.add("email")
+        if (mobileNumber.isBlank()) errors.add("mobileNumber")
         if (password.isBlank()) errors.add("password")
         if (confirmPassword.isBlank()) errors.add("confirmPassword")
         validationErrors = errors
@@ -61,10 +64,26 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         }
         isLoading = true
         errorMessage = null
-        repository.signup(username, email, password) { success, error ->
+        repository.signup(username, email, password, mobileNumber) { success, error ->
             isLoading = false
             if (success) onSuccess() else errorMessage = error
         }
+    }
+
+    override fun fetchCurrentUserProfile() {
+        val uid = currentUserId
+        if (uid.isNotBlank()) {
+            repository.getUserProfile(uid) { user ->
+                if (user != null) {
+                    currentUserMobile = user.mobileNumber
+                }
+            }
+        }
+    }
+
+    override fun clearState() {
+        errorMessage = null
+        validationErrors = emptySet()
     }
 
     override fun onFieldChanged(field: String) {

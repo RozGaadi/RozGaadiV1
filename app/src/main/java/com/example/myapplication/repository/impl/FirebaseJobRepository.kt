@@ -137,4 +137,12 @@ class FirebaseJobRepository : JobRepository {
             onComplete(task.isSuccessful)
         }
     }
+
+    override fun getProviderProfile(providerId: String, onResult: (com.example.myapplication.model.impl.User?) -> Unit) {
+        db.reference.child("users").child(providerId).get().addOnSuccessListener { snapshot ->
+            onResult(snapshot.getValue(com.example.myapplication.model.impl.User::class.java))
+        }.addOnFailureListener {
+            onResult(null)
+        }
+    }
 }

@@ -5,6 +5,7 @@ import java.io.File
 interface IAuthViewModel {
     var username: String
     var email: String
+    var mobileNumber: String
     var password: String
     var confirmPassword: String
     var isLoading: Boolean
@@ -14,11 +15,14 @@ interface IAuthViewModel {
     val currentUserName: String
     val currentUserEmail: String
     val currentUserId: String
+    val currentUserMobile: String
     val isEmailVerified: Boolean
 
     fun login(onSuccess: () -> Unit)
     fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit)
     fun signup(onSuccess: () -> Unit)
+    fun fetchCurrentUserProfile()
+    fun clearState()
     fun onFieldChanged(field: String)
     fun resetPassword(onComplete: (String?) -> Unit)
     fun logout()

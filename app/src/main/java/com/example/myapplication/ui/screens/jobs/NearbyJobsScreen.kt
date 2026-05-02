@@ -22,6 +22,7 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
         userCity = userCity,
         currentUserId = currentUserId,
         workerName = authViewModel.currentUserName,
+        workerPhone = authViewModel.currentUserMobile,
         onNavigate = onNavigate,
         onRefresh = onRefresh,
         onBack = onBack

@@ -8,11 +8,12 @@ interface AuthRepository {
     val currentUserId: String
     val isEmailVerified: Boolean
     
-    fun signup(username: String, email: String, password: String, onResult: (Boolean, String?) -> Unit)
+    fun signup(username: String, email: String, password: String, mobile: String, onResult: (Boolean, String?) -> Unit)
     fun login(username: String, password: String, onResult: (Boolean, String?) -> Unit)
     fun resetPassword(username: String, onResult: (Boolean, String?) -> Unit)
     fun logout()
     fun uploadAudio(file: File, onComplete: (Boolean) -> Unit)
     fun downloadAudio(localFile: File, onComplete: (Boolean) -> Unit)
     fun sendVerificationEmail()
+    fun getUserProfile(userId: String, onResult: (com.example.myapplication.model.impl.User?) -> Unit)
 }

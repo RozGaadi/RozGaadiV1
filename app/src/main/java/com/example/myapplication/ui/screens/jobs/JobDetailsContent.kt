@@ -22,12 +22,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.User
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun JobDetailsContent(
     job: Job,
+    providerProfile: User? = null,
     onBack: () -> Unit,
     onInterestClick: () -> Unit
 ) {
@@ -80,7 +84,7 @@ fun JobDetailsContent(
                     color = Color.White
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Verified, null, tint = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Verified, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "By ${job.providerName}", 
@@ -162,7 +166,11 @@ fun JobDetailsContent(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                                    Text(text = "Verified Provider Since 2024", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                                    val registrationYear = if (providerProfile != null) {
+                                        val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
+                                        sdf.format(Date(providerProfile.createdAt))
+                                    } else "2024"
+                                    Text(text = "Verified Provider since $registrationYear", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 }
                                 if (job.providerPhone.isNotBlank()) {
                                     IconButton(

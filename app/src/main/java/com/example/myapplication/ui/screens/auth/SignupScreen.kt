@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.CountryCodePicker
 import com.example.myapplication.ui.components.MandatoryLabel
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 
@@ -59,7 +60,7 @@ fun SignupScreen(
             Text(
                 text = "Empowering Hunar, Connecting Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.primary, 
                 fontWeight = FontWeight.Medium
             )
             
@@ -107,6 +108,31 @@ fun SignupScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                     )
                     
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    MandatoryLabel("Mobile Number", hasError = viewModel.validationErrors.contains("mobileNumber"))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        var countryCode by remember { mutableStateOf("+91") }
+                        CountryCodePicker(
+                            selectedCode = countryCode, 
+                            onCodeSelected = { countryCode = it }, 
+                            modifier = Modifier.width(110.dp)
+                        )
+                        OutlinedTextField(
+                            value = viewModel.mobileNumber, 
+                            onValueChange = { 
+                                viewModel.mobileNumber = it
+                                viewModel.onFieldChanged("mobileNumber")
+                            }, 
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            isError = viewModel.validationErrors.contains("mobileNumber"),
+                            leadingIcon = { Icon(Icons.Default.Phone, null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(12.dp))
                     
                     MandatoryLabel("Password", hasError = viewModel.validationErrors.contains("password"))
@@ -180,7 +206,13 @@ fun SignupScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Already have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = onNavigateToLogin, enabled = !viewModel.isLoading) {
+                TextButton(
+                    onClick = {
+                        viewModel.clearState()
+                        onNavigateToLogin()
+                    }, 
+                    enabled = !viewModel.isLoading
+                ) {
                     Text("Sign In", fontWeight = FontWeight.ExtraBold)
                 }
             }

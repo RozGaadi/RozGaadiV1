@@ -31,6 +31,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
     override var isLoadingJobs by mutableStateOf(false)
     override var selectedJob by mutableStateOf<Job?>(null)
+    override var selectedJobProvider by mutableStateOf<com.example.myapplication.model.impl.User?>(null)
     override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
 
     // IJobManagement Implementation
@@ -130,6 +131,12 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
+    override fun fetchProviderProfile(providerId: String) {
+        repository.getProviderProfile(providerId) { user ->
+            selectedJobProvider = user
+        }
+    }
+
     override fun fetchMyApplications(workerId: String) {
         repository.getMyApplications(workerId) { apps ->
             myApplications = apps
@@ -145,10 +152,10 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     }
 
     override fun applyForJob(
-        jobId: String,
-        jobTitle: String,
+        job: Job,
         workerId: String,
         workerName: String,
+        workerPhone: String,
         onComplete: (Boolean) -> Unit
     ) {
         if (workerId.isBlank()) {
@@ -157,10 +164,12 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
         val finalWorkerName = if (workerName.isBlank()) "Anonymous Talent" else workerName
         val application = JobApplication(
-            jobId = jobId,
-            jobTitle = jobTitle,
+            jobId = job.id,
+            jobTitle = job.title,
             workerId = workerId,
             workerName = finalWorkerName,
+            workerPhone = workerPhone,
+            providerPhone = job.providerPhone,
             status = "Pending",
             appliedAt = System.currentTimeMillis()
         )

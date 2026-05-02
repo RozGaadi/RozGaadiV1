@@ -1,6 +1,7 @@
 package com.example.myapplication.repository.impl
 
 import android.net.Uri
+import com.example.myapplication.model.impl.User
 import com.example.myapplication.repository.api.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
@@ -18,19 +19,33 @@ class FirebaseAuthRepository : AuthRepository {
     override val currentUserId: String get() = auth.currentUser?.uid ?: ""
     override val isEmailVerified: Boolean get() = auth.currentUser?.isEmailVerified ?: false
 
-    override fun signup(username: String, email: String, password: String, onResult: (Boolean, String?) -> Unit) {
+    override fun signup(username: String, email: String, password: String, mobile: String, onResult: (Boolean, String?) -> Unit) {
         db.reference.child("usernames").child(username).get().addOnCompleteListener { task ->
             if (task.isSuccessful && task.result.exists()) {
                 onResult(false, "Username already taken")
             } else {
                 auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { authTask ->
                     if (authTask.isSuccessful) {
-                        val user = auth.currentUser
+                        val firebaseUser = auth.currentUser
+                        val userId = firebaseUser?.uid ?: ""
+                        
+                        // Save to usernames index
                         db.reference.child("usernames").child(username).setValue(email)
+                        
+                        // Create full user profile
+                        val newUser = User(
+                            id = userId,
+                            username = username,
+                            email = email,
+                            mobileNumber = mobile,
+                            createdAt = System.currentTimeMillis()
+                        )
+                        db.reference.child("users").child(userId).setValue(newUser)
+                        
                         val profileUpdates = userProfileChangeRequest { displayName = username }
-                        user?.updateProfile(profileUpdates)?.addOnCompleteListener {
-                            user.reload().addOnCompleteListener {
-                                user.sendEmailVerification()
+                        firebaseUser?.updateProfile(profileUpdates)?.addOnCompleteListener {
+                            firebaseUser.reload().addOnCompleteListener {
+                                firebaseUser.sendEmailVerification()
                                 onResult(true, null)
                             }
                         }
@@ -89,5 +104,13 @@ class FirebaseAuthRepository : AuthRepository {
 
     override fun sendVerificationEmail() {
         auth.currentUser?.sendEmailVerification()
+    }
+
+    override fun getUserProfile(userId: String, onResult: (User?) -> Unit) {
+        db.reference.child("users").child(userId).get().addOnSuccessListener {
+            onResult(it.getValue(User::class.java))
+        }.addOnFailureListener {
+            onResult(null)
+        }
     }
 }
