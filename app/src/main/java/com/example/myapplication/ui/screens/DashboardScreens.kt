@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.example.myapplication.ui.screens.impl.RoleSelectionContent
+import com.example.myapplication.ui.screens.impl.LocationCaptureContent
 import com.example.myapplication.ui.screens.impl.WorkerDashboardContent
 import com.example.myapplication.ui.screens.impl.ProviderDashboardContent
 import com.example.myapplication.ui.screens.impl.JobDetailsContent
@@ -57,7 +58,6 @@ fun RoleSelectionScreen(authViewModel: AuthViewModel, onNavigate: (String) -> Un
 fun LocationCaptureScreen(onLocationCaptured: () -> Unit, jobViewModel: JobViewModel) {
     val context = LocalContext.current
     var isFetching by remember { mutableStateOf(false) }
-    var manualCity by remember { mutableStateOf("") }
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
     
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -69,129 +69,49 @@ fun LocationCaptureScreen(onLocationCaptured: () -> Unit, jobViewModel: JobViewM
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(24.dp), 
-        horizontalAlignment = Alignment.CenterHorizontally, 
-        verticalArrangement = Arrangement.Center
-    ) {
-        Surface(
-            modifier = Modifier.size(120.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Default.LocationOn, 
-                    contentDescription = null, 
-                    modifier = Modifier.size(64.dp), 
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(32.dp))
-        
-        Text("Location Access", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            "We need your city to show nearby work opportunities.", 
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        
-        Spacer(modifier = Modifier.height(32.dp))
-        
-        Text(
-            text = "Detected City: ${jobViewModel.userCity.ifEmpty { "None" }}", 
-            color = MaterialTheme.colorScheme.primary, 
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp
-        )
-        
-        Spacer(modifier = Modifier.height(40.dp))
-        
-        if (isFetching) {
-            CircularProgressIndicator()
-        } else {
-            Button(
-                onClick = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    } else {
-                        isFetching = true
-                        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-                            .addOnSuccessListener { location ->
-                                if (location != null) {
-                                    val geocoder = Geocoder(context, Locale.getDefault())
-                                    try {
-                                        @Suppress("DEPRECATION")
-                                        val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
-                                        val detectedCity = addresses?.firstOrNull()?.locality 
-                                            ?: addresses?.firstOrNull()?.subAdminArea 
-                                            ?: addresses?.firstOrNull()?.adminArea
-                                            ?: "Current City"
-                                        jobViewModel.userCity = detectedCity
-                                        Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
-                                        onLocationCaptured()
-                                    } catch (e: Exception) {
-                                        Log.e("Location", "Geocoder failed", e)
-                                        Toast.makeText(context, "Automatic detection failed. Please enter manually.", Toast.LENGTH_SHORT).show()
-                                    }
-                                } else {
-                                    Toast.makeText(context, "Location unavailable. Ensure GPS is ON.", Toast.LENGTH_LONG).show()
-                                }
-                                isFetching = false
+    LocationCaptureContent(
+        userCity = jobViewModel.userCity,
+        isFetching = isFetching,
+        onAutoDetect = {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            } else {
+                isFetching = true
+                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .addOnSuccessListener { location ->
+                        if (location != null) {
+                            val geocoder = Geocoder(context, Locale.getDefault())
+                            try {
+                                @Suppress("DEPRECATION")
+                                val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
+                                val detectedCity = addresses?.firstOrNull()?.locality 
+                                    ?: addresses?.firstOrNull()?.subAdminArea 
+                                    ?: addresses?.firstOrNull()?.adminArea
+                                    ?: "Current City"
+                                jobViewModel.userCity = detectedCity
+                                Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
+                                onLocationCaptured()
+                            } catch (e: Exception) {
+                                Log.e("Location", "Geocoder failed", e)
+                                Toast.makeText(context, "Automatic detection failed. Please enter manually.", Toast.LENGTH_SHORT).show()
                             }
-                            .addOnFailureListener { e ->
-                                Log.e("Location", "Failed to get location", e)
-                                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                                isFetching = false
-                            }
+                        } else {
+                            Toast.makeText(context, "Location unavailable. Ensure GPS is ON.", Toast.LENGTH_LONG).show()
+                        }
+                        isFetching = false
                     }
-                }, 
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) { 
-                Icon(Icons.Default.MyLocation, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Auto-Detect My City", fontWeight = FontWeight.Bold) 
+                    .addOnFailureListener { e ->
+                        Log.e("Location", "Failed to get location", e)
+                        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                        isFetching = false
+                    }
             }
+        },
+        onSetManualCity = { city ->
+            jobViewModel.userCity = city.trim()
+            onLocationCaptured()
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            HorizontalDivider(modifier = Modifier.weight(1f))
-            Text("  OR  ", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            HorizontalDivider(modifier = Modifier.weight(1f))
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        OutlinedTextField(
-            value = manualCity, 
-            onValueChange = { manualCity = it }, 
-            label = { Text("Enter City Manually (e.g. Noida)") }, 
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null) }
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = {
-                if (manualCity.isNotBlank()) {
-                    jobViewModel.userCity = manualCity.trim()
-                    onLocationCaptured()
-                } else {
-                    Toast.makeText(context, "Please enter a city name", Toast.LENGTH_SHORT).show()
-                }
-            }, 
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            shape = RoundedCornerShape(12.dp)
-        ) { Text("Set Location & Continue", fontWeight = FontWeight.Bold) }
-    }
+    )
 }
 
 @Composable

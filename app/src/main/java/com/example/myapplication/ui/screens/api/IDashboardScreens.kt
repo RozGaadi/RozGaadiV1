@@ -14,6 +14,16 @@ fun RoleSelectionContent(
 }
 
 @Composable
+fun LocationCaptureContent(
+    userCity: String,
+    isFetching: Boolean,
+    onAutoDetect: () -> Unit,
+    onSetManualCity: (String) -> Unit
+) {
+    // Stateless definition to be implemented in impl/
+}
+
+@Composable
 fun WorkerDashboardContent(
     userName: String,
     userCity: String,
