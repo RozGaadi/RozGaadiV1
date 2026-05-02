@@ -12,8 +12,9 @@ The UI layer is responsible for the visual representation of the app and user in
 ## Navigation Flow
 1. **Authentication**: Login/Signup.
 2. **Location**: Mandatory city capture on every login.
-3. **Dashboard**: Role-based selection (Worker/Provider).
-4. **Job Search**: Workers view nearby jobs and click to see full details (including address and contact).
+3. **Dashboard**: Role-based selection (Worker/Provider) with a personalized welcome header.
+4. **Profile**: Dedicated screen for viewing account info (Email, City) and logging out.
+5. **Job Search**: Workers view nearby jobs and click to see full details (including address and contact).
 5. **Interest**: Workers click "Interested" to notify the provider.
 6. **Provider Management**: Providers see interested workers directly on their job cards.
 

@@ -21,6 +21,7 @@ The `app` module is the primary module of the RozGaadi application. It follows a
 ## Key Features
 
 - **User Authentication**: Firebase-backed login and registration.
+- **Profile Management**: Dedicated Profile screen for user details and account actions.
 - **Job Management**: Extensible job system (Farming, Electrician, Construction, etc.) with detailed address and requirements.
 - **Interest System**: Workers can express interest in jobs, and providers see a live list of applicants on their dashboard.
 - **Real-time Updates**: Live data synchronization using Firebase.
