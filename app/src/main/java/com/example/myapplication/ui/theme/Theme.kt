@@ -41,7 +41,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun CalculatorTheme(
+fun RozGaadiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Disable dynamic color to maintain professional branding
     dynamicColor: Boolean = false,

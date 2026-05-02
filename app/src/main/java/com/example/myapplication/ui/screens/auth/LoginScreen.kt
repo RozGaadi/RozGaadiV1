@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.utils.PreferencesManager
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 
 @Composable
@@ -32,7 +33,7 @@ fun LoginScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val prefsManager = remember { com.example.myapplication.ui.utils.PreferencesManager(context) }
+    val prefsManager = remember { PreferencesManager(context) }
 
     if (showSaveDialog) {
         AlertDialog(
@@ -179,7 +180,6 @@ fun LoginScreen(
                 Button(
                     onClick = { 
                         viewModel.login {
-                            val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
                             if (prefsManager.isRememberMeEnabled()) {
                                 // Already saved or user previously opted in, just update if needed or continue
                                 prefsManager.saveCredentials(viewModel.username, viewModel.password)
@@ -217,7 +217,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
             
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Don't have an account?", color = Color.Gray)
+                Text("Don't have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = onNavigateToSignup, enabled = !viewModel.isLoading) {
                     Text("Sign Up", fontWeight = FontWeight.ExtraBold)
                 }

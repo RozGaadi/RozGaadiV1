@@ -22,6 +22,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var countOfPeople by mutableStateOf("1")
     override var laborCostPerPerson by mutableStateOf("0")
     override var isPosting by mutableStateOf(false)
+    override var isDetectingAddress by mutableStateOf(false)
     override var editingJobId by mutableStateOf<String?>(null)
 
     // IJobDiscovery Implementation

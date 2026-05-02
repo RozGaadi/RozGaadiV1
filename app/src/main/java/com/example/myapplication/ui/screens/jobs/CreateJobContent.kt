@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 import com.example.myapplication.viewmodel.api.IJobPosting
@@ -35,7 +36,7 @@ fun CreateJobContent(
     val jobTypes = com.example.myapplication.model.impl.JobFactory.availableTypes
 
     RozGaadiScreen(
-        title = "Post New Opportunity",
+        title = "Create New Avsar",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -145,13 +146,20 @@ fun CreateJobContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                        TextButton(
-                            onClick = onAutoDetectAddress,
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                        if (jobPosting.isDetectingAddress) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text("Detecting...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        } else {
+                            TextButton(
+                                onClick = onAutoDetectAddress,
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -230,6 +238,13 @@ fun CreateJobContent(
                     }
                 }
                 Spacer(modifier = Modifier.height(20.dp))
+            }
+            
+            item {
+                RozGaadiFooter(
+                    infoText = "Post accurate details to get better responses from talent.",
+                    showBranding = true
+                )
             }
         }
     }

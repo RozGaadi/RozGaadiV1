@@ -1,7 +1,9 @@
 package com.example.myapplication.model.impl
 
 import com.google.firebase.database.IgnoreExtraProperties
+import androidx.compose.runtime.Stable
 
+@Stable
 @IgnoreExtraProperties
 data class JobApplication(
     var id: String = "",

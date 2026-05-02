@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 import com.example.myapplication.viewmodel.api.IJobDiscovery
@@ -42,7 +43,7 @@ fun NearbyJobsContent(
     val context = LocalContext.current
 
     RozGaadiScreen(
-        title = "Available Jobs",
+        title = "Discover Avsar",
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -56,11 +57,57 @@ fun NearbyJobsContent(
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
             Text(
-                text = "Showing work in $userCity",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(bottom = 16.dp)
+                text = "MY LOCATION",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                letterSpacing = 1.sp
             )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 2.dp,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Place,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Current City: $userCity",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            Text(
+                text = "AVAILABLE AVSAR",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.padding(start = 8.dp),
+                letterSpacing = 1.sp
+            )
+            
+            Spacer(modifier = Modifier.height(8.dp))
             
             if (jobDiscovery.isLoadingJobs) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -233,6 +280,14 @@ fun NearbyJobsContent(
                     }
                 }
             }
+            
+            Spacer(modifier = Modifier.weight(1f))
+            
+            RozGaadiFooter(
+                infoText = "Tap on 'Interested' to let the provider know you are available.",
+                showBranding = true,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
         }
     }
 }

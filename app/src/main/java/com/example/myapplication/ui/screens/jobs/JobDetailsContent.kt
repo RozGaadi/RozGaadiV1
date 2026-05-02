@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.ui.components.RozGaadiFooter
+import com.example.myapplication.ui.components.RozGaadiScreen
 
 @Composable
 fun JobDetailsContent(
@@ -177,6 +179,13 @@ fun JobDetailsContent(
                                 }
                             }
                         }
+                    }
+                    
+                    item {
+                        RozGaadiFooter(
+                            infoText = "Review the overview and provider details before showing interest.",
+                            showBranding = true
+                        )
                     }
                 }
                 

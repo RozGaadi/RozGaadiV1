@@ -12,6 +12,7 @@ interface IJobPosting {
     var countOfPeople: String
     var laborCostPerPerson: String
     var isPosting: Boolean
+    var isDetectingAddress: Boolean
     var editingJobId: String?
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
