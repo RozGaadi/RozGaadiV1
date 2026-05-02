@@ -35,8 +35,12 @@ import com.google.android.gms.location.Priority
 import java.util.*
 
 @Composable
-fun RoleSelectionScreen(onNavigate: (String) -> Unit) {
-    RoleSelectionContent(onNavigate = onNavigate)
+fun RoleSelectionScreen(authViewModel: AuthViewModel, onNavigate: (String) -> Unit) {
+    RoleSelectionContent(
+        userName = authViewModel.currentUserName,
+        onNavigate = onNavigate,
+        onProfileClick = { onNavigate("Profile") }
+    )
 }
 
 @Composable

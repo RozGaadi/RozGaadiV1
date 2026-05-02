@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
@@ -28,31 +29,86 @@ import com.example.myapplication.ui.components.ServiceCard
 import java.util.*
 
 @Composable
-fun RoleSelectionContent(onNavigate: (String) -> Unit) {
+fun RoleSelectionContent(
+    userName: String,
+    onNavigate: (String) -> Unit,
+    onProfileClick: () -> Unit
+) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(24.dp)
     ) {
-        Text("Choose Your Role", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(
+                    text = "Hi, $userName!",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Welcome back to RozGaadi",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            IconButton(onClick = onProfileClick) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = "Profile",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(48.dp))
         
+        Text(
+            text = "What would you like to do today?",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
         RoleCard(
             title = "I am searching for Work", 
-            description = "Find opportunities (Avsar) near your location.", 
+            description = "Find opportunities (Avsar) near your location and start earning.", 
             icon = Icons.Default.Search, 
             color = Color(0xFF42A5F5), 
             onClick = { onNavigate("WorkerHome") }
         )
         
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         
         RoleCard(
             title = "I want to provide Work", 
-            description = "Post work and find skilled workers (Hunar).", 
+            description = "Post work and find skilled workers (Hunar) for your projects.", 
             icon = Icons.Default.BusinessCenter, 
             color = Color(0xFF66BB6A), 
             onClick = { onNavigate("ProviderHome") }
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+        
+        Text(
+            text = "Empowering Hunar, Connecting Avsar",
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            fontSize = 12.sp,
+            color = Color.Gray
         )
     }
 }
@@ -345,42 +401,58 @@ fun ProfileContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .height(220.dp)
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
+                    )
+                ),
             contentAlignment = Alignment.Center
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
+                modifier = Modifier.align(Alignment.TopStart).padding(16.dp).background(Color.White.copy(alpha = 0.3f), CircleShape)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
             
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(100.dp),
+                    shape = CircleShape,
+                    color = Color.White,
+                    shadowElevation = 8.dp
                 ) {
-                    Text(
-                        text = userName.take(1).uppercase(),
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = userName.take(1).uppercase(),
+                            fontSize = 40.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = userName, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(text = userName, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
             }
         }
 
         Column(modifier = Modifier.padding(24.dp)) {
-            Text("Personal Information", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+            Text("Personal Information", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(16.dp))
             
-            ProfileInfoRow(icon = Icons.Default.Email, label = "Email", value = userEmail)
-            ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Current City", value = userCity)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    ProfileInfoRow(icon = Icons.Default.Email, label = "Email Address", value = userEmail)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                    ProfileInfoRow(icon = Icons.Default.LocationOn, label = "Active City", value = userCity)
+                }
+            }
             
             Spacer(modifier = Modifier.weight(1f))
             
@@ -388,11 +460,12 @@ fun ProfileContent(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("LOGOUT", fontWeight = FontWeight.Bold)
+                Text("SIGN OUT", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
