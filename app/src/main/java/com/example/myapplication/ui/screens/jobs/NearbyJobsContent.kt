@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 import com.example.myapplication.viewmodel.api.IJobDiscovery
@@ -233,6 +234,12 @@ fun NearbyJobsContent(
                     }
                 }
             }
+            
+            Spacer(modifier = Modifier.weight(1f))
+            
+            RozGaadiFooter(
+                infoText = "Tap on 'Interested' to let the provider know you are available."
+            )
         }
     }
 }

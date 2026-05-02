@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 
 @Composable
@@ -155,6 +156,12 @@ fun ProfileContent(
             }
 
             Spacer(modifier = Modifier.weight(1f))
+            
+            RozGaadiFooter(
+                infoText = "Keep your profile and city updated to receive relevant jobs."
+            )
+            
+            Spacer(modifier = Modifier.height(16.dp))
             
             Button(
                 onClick = {

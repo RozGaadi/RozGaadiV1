@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 import com.example.myapplication.viewmodel.api.IJobPosting
@@ -230,6 +231,12 @@ fun CreateJobContent(
                     }
                 }
                 Spacer(modifier = Modifier.height(20.dp))
+            }
+            
+            item {
+                RozGaadiFooter(
+                    infoText = "Post accurate details to get better responses from talent."
+                )
             }
         }
     }

@@ -2,7 +2,9 @@ package com.example.myapplication.model.impl
 
 import com.example.myapplication.model.api.IJob
 import com.google.firebase.database.IgnoreExtraProperties
+import androidx.compose.runtime.Stable
 
+@Stable
 @IgnoreExtraProperties
 open class Job(
     override var id: String = "",

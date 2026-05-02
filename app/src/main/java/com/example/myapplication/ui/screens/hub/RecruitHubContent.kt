@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
+import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
 import com.example.myapplication.ui.utils.JobUiProvider
 
@@ -285,7 +286,8 @@ fun RecruitHubContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.weight(1f))
+
             Button(
                 onClick = onPostNewClickAction,
                 modifier = Modifier.fillMaxWidth().height(60.dp).padding(bottom = 8.dp), 
@@ -296,6 +298,10 @@ fun RecruitHubContent(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text("POST NEW OPPORTUNITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
+            
+            RozGaadiFooter(
+                infoText = if (myJobs.isNotEmpty()) "You have ${myJobs.size} active opportunities posted." else "Post your first job to find talent nearby."
+            )
         }
     }
 }
