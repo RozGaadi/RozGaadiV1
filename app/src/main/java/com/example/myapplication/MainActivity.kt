@@ -51,6 +51,20 @@ fun AppNavigation() {
     val jobViewModel: JobViewModel = viewModel { JobViewModel(FirebaseJobRepository()) }
     
     val navigationState = remember { NavigationState(Screen.Splash) }
+    
+    val onNavigateToLogin = remember { { navigationState.navigateTo(Screen.Login) } }
+    val onNavigateBack = remember { { navigationState.navigateBack() } }
+    
+    val onGenericNavigate = remember(navigationState) {
+        { screenName: String ->
+            val target = when(screenName) {
+                "WorkerHome" -> Screen.TalentHub
+                "ProviderHome" -> Screen.RecruitHub
+                else -> try { Screen.valueOf(screenName) } catch (e: Exception) { Screen.Login }
+            }
+            navigationState.navigateTo(target)
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
@@ -86,24 +100,17 @@ fun AppNavigation() {
                         viewModel = authViewModel,
                         onSignupSuccess = { 
                             Toast.makeText(context, "Account created! Verify your email.", Toast.LENGTH_LONG).show()
-                            navigationState.navigateTo(Screen.Login)
+                            onNavigateToLogin()
                         },
-                        onNavigateToLogin = { navigationState.navigateBack() }
+                        onNavigateToLogin = onNavigateToLogin
                     )
                     Screen.ForgotPassword -> ForgotPasswordScreen(
                         viewModel = authViewModel,
-                        onBackToLogin = { navigationState.navigateBack() }
+                        onBackToLogin = onNavigateBack
                     )
                     Screen.RoleSelection -> RoleSelectionScreen(
                         authViewModel = authViewModel,
-                        onNavigate = { screenName ->
-                            val target = when(screenName) {
-                                "WorkerHome" -> Screen.TalentHub
-                                "ProviderHome" -> Screen.RecruitHub
-                                else -> Screen.valueOf(screenName)
-                            }
-                            navigationState.navigateTo(target)
-                        }
+                        onNavigate = onGenericNavigate
                     )
                     Screen.LocationCapture -> LocationCaptureScreen(
                         jobViewModel = jobViewModel,
@@ -126,35 +133,35 @@ fun AppNavigation() {
                     Screen.TalentHub -> TalentHub(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
-                        onBack = { navigationState.navigateBack() }
+                        onNavigate = onGenericNavigate,
+                        onBack = onNavigateBack
                     )
                     Screen.RecruitHub -> RecruitHub(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
-                        onBack = { navigationState.navigateBack() }
+                        onNavigate = onGenericNavigate,
+                        onBack = onNavigateBack
                     )
-                    Screen.Calculator -> CalculatorScreen(onBack = { navigationState.navigateBack() })
-                    Screen.GoogleSearch -> GoogleSearchScreen(onBack = { navigationState.navigateBack() })
-                    Screen.SnakeAndLadder -> SnakeAndLadderScreen(onBack = { navigationState.navigateBack() })
-                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel, onBack = { navigationState.navigateBack() })
+                    Screen.Calculator -> CalculatorScreen(onBack = onNavigateBack)
+                    Screen.GoogleSearch -> GoogleSearchScreen(onBack = onNavigateBack)
+                    Screen.SnakeAndLadder -> SnakeAndLadderScreen(onBack = onNavigateBack)
+                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel, onBack = onNavigateBack)
                     Screen.CreateJob -> CreateJobScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onJobPosted = { navigationState.navigateBack() },
-                        onBack = { navigationState.navigateBack() }
+                        onJobPosted = onNavigateBack,
+                        onBack = onNavigateBack
                     )
                     Screen.NearbyJobs -> NearbyJobsScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
-                        onBack = { navigationState.navigateBack() }
+                        onNavigate = onGenericNavigate,
+                        onBack = onNavigateBack
                     )
                     Screen.JobDetails -> JobDetailsScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
-                        onBack = { navigationState.navigateBack() }
+                        onBack = onNavigateBack
                     )
                     Screen.Profile -> ProfileScreen(
                         authViewModel = authViewModel,
@@ -163,8 +170,8 @@ fun AppNavigation() {
                             authViewModel.logout()
                             navigationState.navigateTo(Screen.Login, clearStack = true)
                         },
-                        onNavigate = { screenName -> navigationState.navigateTo(Screen.valueOf(screenName)) },
-                        onBack = { navigationState.navigateBack() }
+                        onNavigate = onGenericNavigate,
+                        onBack = onNavigateBack
                     )
                 }
             }

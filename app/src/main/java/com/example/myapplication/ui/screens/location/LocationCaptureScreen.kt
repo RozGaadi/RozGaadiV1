@@ -30,10 +30,8 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
         }
     }
 
-    LocationCaptureContent(
-        userCity = jobViewModel.userCity,
-        isFetching = isFetching,
-        onAutoDetect = {
+    val onAutoDetectAction = remember(jobViewModel, context, fusedLocationClient, permissionLauncher) {
+        {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                 permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             } else {
@@ -67,11 +65,22 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
                         isFetching = false
                     }
             }
-        },
-        onSetManualCity = { city ->
+            Unit
+        }
+    }
+
+    val onSetManualCityAction = remember(jobViewModel, onLocationCaptured) {
+        { city: String ->
             jobViewModel.userCity = city.trim()
             onLocationCaptured()
-        },
+        }
+    }
+
+    LocationCaptureContent(
+        userCity = jobViewModel.userCity,
+        isFetching = isFetching,
+        onAutoDetect = onAutoDetectAction,
+        onSetManualCity = onSetManualCityAction,
         onBack = onBack
     )
 }

@@ -26,6 +26,7 @@ fun CreateJobContent(
     jobPosting: IJobPosting,
     userCity: String,
     onPostJob: () -> Unit,
+    onAutoDetectAddress: () -> Unit,
     onBack: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -118,14 +119,24 @@ fun CreateJobContent(
             }
 
             item {
-                OutlinedTextField(
-                    value = jobPosting.jobAddress, 
-                    onValueChange = { jobPosting.jobAddress = it }, 
-                    label = { Text("Work Location / Address") }, 
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Place, null) }
-                )
+                Column {
+                    OutlinedTextField(
+                        value = jobPosting.jobAddress, 
+                        onValueChange = { jobPosting.jobAddress = it }, 
+                        label = { Text("Work Location / Address") }, 
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Place, null) }
+                    )
+                    TextButton(
+                        onClick = onAutoDetectAddress,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Use current location", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
             }
 
             item {
