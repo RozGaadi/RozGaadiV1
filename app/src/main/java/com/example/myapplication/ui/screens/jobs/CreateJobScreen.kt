@@ -69,7 +69,11 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
 
     val onPostJobAction = {
         jobViewModel.postJob(authViewModel.currentUserId, authViewModel.currentUserName) { success ->
-            if (success) onJobPosted()
+            if (success) {
+                onJobPosted()
+            } else if (jobViewModel.validationErrors.isNotEmpty()) {
+                Toast.makeText(context, "Failed to create: Please provide all required details", Toast.LENGTH_LONG).show()
+            }
         }
     }
 

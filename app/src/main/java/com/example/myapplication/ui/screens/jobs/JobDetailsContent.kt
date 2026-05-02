@@ -22,17 +22,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.User
 import com.example.myapplication.ui.components.RozGaadiFooter
 import com.example.myapplication.ui.components.RozGaadiScreen
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun JobDetailsContent(
     job: Job,
+    providerProfile: User? = null,
     onBack: () -> Unit,
     onInterestClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(
             modifier = Modifier
@@ -80,7 +82,7 @@ fun JobDetailsContent(
                     color = Color.White
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Verified, null, tint = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Verified, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "By ${job.providerName}", 
@@ -137,6 +139,9 @@ fun JobDetailsContent(
                         DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
                         DetailItem(icon = Icons.Default.Groups, label = "Team Size Needed", value = "${job.countOfPeople} Workers")
                         DetailItem(icon = Icons.Default.Payments, label = "Daily Wage Offering", value = "₹${job.laborCostPerPerson} per person")
+                        if (job.secondaryPhone.isNotBlank()) {
+                            DetailItem(icon = Icons.Default.PhoneIphone, label = "Alternative Contact", value = job.secondaryPhone)
+                        }
                         
                         Spacer(modifier = Modifier.height(32.dp))
                         
@@ -162,20 +167,11 @@ fun JobDetailsContent(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                                    Text(text = "Verified Provider Since 2024", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                                }
-                                if (job.providerPhone.isNotBlank()) {
-                                    IconButton(
-                                        onClick = {
-                                            val intent = Intent(Intent.ACTION_DIAL).apply {
-                                                data = Uri.parse("tel:${job.providerPhone}")
-                                            }
-                                            context.startActivity(intent)
-                                        },
-                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                                    ) {
-                                        Icon(Icons.Default.Call, contentDescription = "Call", tint = Color.White)
-                                    }
+                                    val registrationDate = if (providerProfile != null) {
+                                        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                                        sdf.format(Date(providerProfile.createdAt))
+                                    } else "January 2024"
+                                    Text(text = "Verified Provider since $registrationDate", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                         }

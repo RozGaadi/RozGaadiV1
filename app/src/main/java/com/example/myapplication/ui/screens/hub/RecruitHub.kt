@@ -23,13 +23,19 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
             onNavigate("CreateJob")
         }
     }
-    val onPostNewClick = remember(jobViewModel, onNavigate) {
+    val onPostNewClick = remember(jobViewModel, onNavigate, authViewModel.currentUserMobile) {
         {
             jobViewModel.clearForm()
+            jobViewModel.initializeProviderDetails(authViewModel.currentUserMobile)
             onNavigate("CreateJob")
         }
     }
     val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
+    val onUpdateStatus = remember(jobViewModel, currentUserId) {
+        { jobId: String, applicationId: String, newStatus: String ->
+            jobViewModel.updateApplicationStatus(jobId, applicationId, newStatus, currentUserId)
+        }
+    }
     
     RecruitHubContent(
         userName = authViewModel.currentUserName,
@@ -38,6 +44,7 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         jobApplications = jobViewModel.jobApplications,
         onDeleteJob = onDeleteJob,
         onEditJob = onEditJob,
+        onUpdateApplicationStatus = onUpdateStatus,
         onPostNewClick = onPostNewClick,
         onProfileClick = onProfileClick,
         onBack = onBack

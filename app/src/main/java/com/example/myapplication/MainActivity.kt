@@ -50,6 +50,12 @@ fun AppNavigation() {
     val authViewModel: AuthViewModel = viewModel { AuthViewModel(FirebaseAuthRepository()) }
     val jobViewModel: JobViewModel = viewModel { JobViewModel(FirebaseJobRepository()) }
     
+    LaunchedEffect(authViewModel.currentUserId) {
+        if (authViewModel.currentUserId.isNotBlank()) {
+            authViewModel.fetchCurrentUserProfile()
+        }
+    }
+
     val navigationState = remember { NavigationState(Screen.Splash) }
     
     val onNavigateToLogin = remember { { navigationState.navigateTo(Screen.Login) } }

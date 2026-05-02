@@ -18,6 +18,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.components.CountryCodePicker
+import com.example.myapplication.ui.components.MandatoryLabel
 import com.example.myapplication.viewmodel.impl.AuthViewModel
 
 @Composable
@@ -58,7 +60,7 @@ fun SignupScreen(
             Text(
                 text = "Empowering Hunar, Connecting Avsar",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.primary, // Blue only
+                color = MaterialTheme.colorScheme.primary, 
                 fontWeight = FontWeight.Medium
             )
             
@@ -72,38 +74,77 @@ fun SignupScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondaryContainer)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
+                    MandatoryLabel("Username", hasError = viewModel.validationErrors.contains("username"))
                     OutlinedTextField(
                         value = viewModel.username, 
-                        onValueChange = { viewModel.username = it }, 
-                        label = { Text("Username") }, 
+                        onValueChange = { 
+                            viewModel.username = it
+                            viewModel.onFieldChanged("username")
+                        }, 
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("username"),
                         leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
                         singleLine = true
                     )
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
+                    MandatoryLabel("Email Address", hasError = viewModel.validationErrors.contains("email"))
                     OutlinedTextField(
                         value = viewModel.email, 
-                        onValueChange = { viewModel.email = it }, 
-                        label = { Text("Email Address") }, 
-                        placeholder = { Text("example@gmail.com") },
+                        onValueChange = { 
+                            viewModel.email = it
+                            viewModel.onFieldChanged("email")
+                        }, 
+                        placeholder = { Text("Enter gmail Id") },
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("email"),
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                     )
                     
                     Spacer(modifier = Modifier.height(12.dp))
+
+                    MandatoryLabel("Mobile Number", hasError = viewModel.validationErrors.contains("mobileNumber"))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CountryCodePicker(
+                            selectedCode = viewModel.countryCode, 
+                            onCodeSelected = { viewModel.countryCode = it }, 
+                            modifier = Modifier.width(110.dp).padding(top = 8.dp)
+                        )
+                        OutlinedTextField(
+                            value = viewModel.mobileNumber, 
+                            onValueChange = { 
+                                val digitsOnly = it.filter { char -> char.isDigit() }
+                                if (digitsOnly.length <= 12) {
+                                    viewModel.mobileNumber = digitsOnly
+                                    viewModel.onFieldChanged("mobileNumber")
+                                }
+                            }, 
+                            placeholder = { Text("Enter Mobile number") },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            isError = viewModel.validationErrors.contains("mobileNumber"),
+                            leadingIcon = { Icon(Icons.Default.Phone, null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
                     
+                    MandatoryLabel("Password", hasError = viewModel.validationErrors.contains("password"))
                     OutlinedTextField(
                         value = viewModel.password, 
-                        onValueChange = { viewModel.password = it }, 
-                        label = { Text("Password") }, 
+                        onValueChange = { 
+                            viewModel.password = it
+                            viewModel.onFieldChanged("password")
+                        }, 
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -114,16 +155,20 @@ fun SignupScreen(
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("password"),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )
                     
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    MandatoryLabel("Confirm Password", hasError = viewModel.validationErrors.contains("confirmPassword"))
                     OutlinedTextField(
                         value = viewModel.confirmPassword, 
-                        onValueChange = { viewModel.confirmPassword = it }, 
-                        label = { Text("Confirm Password") }, 
+                        onValueChange = { 
+                            viewModel.confirmPassword = it
+                            viewModel.onFieldChanged("confirmPassword")
+                        }, 
                         visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
@@ -134,6 +179,7 @@ fun SignupScreen(
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
+                        isError = viewModel.validationErrors.contains("confirmPassword"),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )
@@ -163,7 +209,13 @@ fun SignupScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Already have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = onNavigateToLogin, enabled = !viewModel.isLoading) {
+                TextButton(
+                    onClick = {
+                        viewModel.clearState()
+                        onNavigateToLogin()
+                    }, 
+                    enabled = !viewModel.isLoading
+                ) {
                     Text("Sign In", fontWeight = FontWeight.ExtraBold)
                 }
             }

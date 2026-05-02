@@ -10,4 +10,5 @@ interface IJobManagement {
     fun fetchMyJobs(providerId: String)
     fun deleteJob(jobId: String, providerId: String)
     fun fetchApplicationsForMyJobs(providerId: String)
+    fun updateApplicationStatus(jobId: String, applicationId: String, newStatus: String, providerId: String)
 }

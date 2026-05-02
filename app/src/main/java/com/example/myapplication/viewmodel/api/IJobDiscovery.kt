@@ -6,7 +6,11 @@ interface IJobDiscovery {
     var nearbyJobs: List<Job>
     var isLoadingJobs: Boolean
     var selectedJob: Job?
+    var selectedJobProvider: com.example.myapplication.model.impl.User?
+    var myApplications: List<com.example.myapplication.model.impl.JobApplication>
     
     fun fetchNearbyJobs(city: String, currentUserId: String)
-    fun applyForJob(jobId: String, jobTitle: String, workerId: String, workerName: String, onComplete: (Boolean) -> Unit)
+    fun fetchProviderProfile(providerId: String)
+    fun fetchMyApplications(workerId: String)
+    fun applyForJob(job: com.example.myapplication.model.impl.Job, workerId: String, workerName: String, workerPhone: String, onComplete: (Boolean) -> Unit)
 }
