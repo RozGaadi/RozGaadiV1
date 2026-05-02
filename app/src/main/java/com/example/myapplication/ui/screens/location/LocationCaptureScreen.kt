@@ -39,6 +39,8 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
                             ?: addresses?.firstOrNull()?.adminArea
                             ?: "Current City"
                         jobViewModel.userCity = detectedCity
+                        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+                        prefsManager.saveUserCity(detectedCity)
                         Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
                         onLocationCaptured()
                     } catch (e: Exception) {
@@ -101,7 +103,10 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
     }
 
     val onSetManualCityAction = { city: String ->
-        jobViewModel.userCity = city.trim()
+        val trimmedCity = city.trim()
+        jobViewModel.userCity = trimmedCity
+        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+        prefsManager.saveUserCity(trimmedCity)
         onLocationCaptured()
     }
 

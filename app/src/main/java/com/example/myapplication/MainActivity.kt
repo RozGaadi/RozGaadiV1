@@ -50,6 +50,14 @@ fun AppNavigation() {
     val authViewModel: AuthViewModel = viewModel { AuthViewModel(FirebaseAuthRepository()) }
     val jobViewModel: JobViewModel = viewModel { JobViewModel(FirebaseJobRepository()) }
     
+    LaunchedEffect(Unit) {
+        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+        val savedCity = prefsManager.getUserCity()
+        if (!savedCity.isNullOrBlank()) {
+            jobViewModel.userCity = savedCity
+        }
+    }
+    
     LaunchedEffect(authViewModel.currentUserId) {
         if (authViewModel.currentUserId.isNotBlank()) {
             authViewModel.fetchCurrentUserProfile()

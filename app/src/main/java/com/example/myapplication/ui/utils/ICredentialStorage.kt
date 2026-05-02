@@ -10,4 +10,6 @@ interface ICredentialStorage {
     fun getSavedUsername(): String?
     fun getSavedPassword(): String?
     fun isRememberMeEnabled(): Boolean
+    fun saveUserCity(city: String)
+    fun getUserCity(): String?
 }
