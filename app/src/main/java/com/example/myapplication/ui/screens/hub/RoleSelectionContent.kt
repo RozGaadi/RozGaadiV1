@@ -22,9 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.airbnb.lottie.compose.*
-import com.example.myapplication.ui.components.RoleCard
-import com.example.myapplication.ui.components.RozGaadiFooter
-import com.example.myapplication.ui.components.RozGaadiScreen
+import com.example.myapplication.ui.components.*
 
 @Composable
 fun RoleSelectionContent(
@@ -41,19 +39,6 @@ fun RoleSelectionContent(
     val onVoiceSearchClick = remember(context) { 
         { Toast.makeText(context, "Future feature implementation: Voice Search", Toast.LENGTH_SHORT).show() } 
     }
-
-    val greeting = remember {
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        when (hour) {
-            in 5..11 -> "Good Morning"
-            in 12..16 -> "Good Afternoon"
-            in 17..20 -> "Good Evening"
-            else -> "Good Night"
-        }
-    }
-    
-    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets10.lottiefiles.com/packages/lf20_96bovdur.json"))
-    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
 
     RozGaadiScreen(
         title = "My RozGaadi",
@@ -80,6 +65,19 @@ fun RoleSelectionContent(
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     
+                    val greeting = remember {
+                        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                        when (hour) {
+                            in 5..11 -> "Good Morning"
+                            in 12..16 -> "Good Afternoon"
+                            in 17..20 -> "Good Evening"
+                            else -> "Good Night"
+                        }
+                    }
+                    
+                    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets10.lottiefiles.com/packages/lf20_96bovdur.json"))
+                    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
+
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -137,8 +135,7 @@ fun RoleSelectionContent(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
-                                            .size(64.dp)
-                                            .clickable { onProfileClick() },
+                                            .size(64.dp),
                                         shadowElevation = 6.dp,
                                         border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
                                     ) {
@@ -201,7 +198,13 @@ fun RoleSelectionContent(
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
                         SectionHeader("COLLABORATIVE HUB")
-                        CommunityImpactCard()
+                        HubInsightCard(
+                            title = "RozGaadi Community",
+                            subtitle = "1,240+ workers found jobs this week. Join the movement!",
+                            icon = Icons.Default.Public,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.tertiary
+                        )
                         
                         Spacer(modifier = Modifier.height(4.dp))
                         
@@ -229,48 +232,6 @@ fun RoleSelectionContent(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 showBranding = true
             )
-        }
-    }
-}
-
-@Composable
-private fun CommunityImpactCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 6.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f))
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.05f), Color.Transparent)))) {
-            Row(
-                modifier = Modifier.padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Public, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
-                    }
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = "RozGaadi Community",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "1,240+ workers found jobs this week. Join the movement!",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }
