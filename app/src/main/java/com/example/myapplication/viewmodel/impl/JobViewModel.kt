@@ -1,6 +1,5 @@
 package com.example.myapplication.viewmodel.impl
 
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -38,19 +37,15 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var selectedUserProfile by mutableStateOf<com.example.myapplication.model.impl.User?>(null)
     override var viewingUserId by mutableStateOf("")
     override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
+    override var myApplicationsCount by mutableStateOf(0)
 
     // IJobManagement Implementation
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
     override var jobApplications by mutableStateOf<Map<String, List<JobApplication>>>(emptyMap())
     
-    // Performance optimization: Derived states
-    val pendingApplicationsCount = derivedStateOf {
-        jobApplications.values.flatten().count { it.status == "Pending" }
-    }
-    
-    val approvedApplicationsCount = derivedStateOf {
-        jobApplications.values.flatten().count { it.status == "Accepted" }
-    }
+    // Optimization: Store counts explicitly to avoid repeated flatten() operations
+    override var pendingApplicationsCount by mutableStateOf(0)
+    override var approvedApplicationsCount by mutableStateOf(0)
 
     // Unified State
     override var userCity by mutableStateOf("")
@@ -202,6 +197,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override fun fetchMyApplications(workerId: String) {
         repository.getMyApplications(workerId) { apps ->
             myApplications = apps
+            myApplicationsCount = apps.count { it.status == "Pending" }
         }
     }
 
@@ -249,6 +245,18 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         repository.getApplicationsForProvider(providerId) { allApplications ->
             // Group applications by jobId for the Map structure
             jobApplications = allApplications.groupBy { it.jobId }
+            
+            // Update counts in a single pass to optimize CPU
+            var pending = 0
+            var approved = 0
+            allApplications.forEach { app ->
+                when (app.status) {
+                    "Pending" -> pending++
+                    "Accepted" -> approved++
+                }
+            }
+            pendingApplicationsCount = pending
+            approvedApplicationsCount = approved
         }
     }
 
@@ -256,6 +264,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         repository.updateApplicationStatus(jobId, applicationId, newStatus) { success ->
             if (success) {
                 fetchApplicationsForMyJobs(providerId)
+                fetchMyJobs(providerId)
             }
         }
     }

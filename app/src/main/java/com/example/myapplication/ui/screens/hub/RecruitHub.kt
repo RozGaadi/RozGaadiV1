@@ -49,6 +49,8 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
+        pendingAppsCount = jobViewModel.pendingApplicationsCount,
+        approvedAppsCount = jobViewModel.approvedApplicationsCount,
         onDeleteJob = onDeleteJob,
         onEditJob = onEditJob,
         onUpdateApplicationStatus = onUpdateStatus,

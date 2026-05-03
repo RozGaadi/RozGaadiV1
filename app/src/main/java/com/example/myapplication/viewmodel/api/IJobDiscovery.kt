@@ -10,6 +10,7 @@ interface IJobDiscovery {
     var selectedUserProfile: com.example.myapplication.model.impl.User?
     var viewingUserId: String
     var myApplications: List<com.example.myapplication.model.impl.JobApplication>
+    val myApplicationsCount: Int
     
     fun fetchNearbyJobs(city: String, currentUserId: String)
     fun fetchProviderProfile(providerId: String)
