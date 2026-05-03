@@ -43,7 +43,9 @@ class FirebaseJobRepository : JobRepository {
                             child.getValue(Job::class.java)?.let { jobs.add(it) }
                         }
                         Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs in $searchCity")
-                        onResult(jobs)
+                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                            onResult(jobs)
+                        }
                     }
                 }
 
@@ -71,8 +73,9 @@ class FirebaseJobRepository : JobRepository {
                             child.getValue(Job::class.java)?.let { jobs.add(it) }
                         }
                         Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs for provider $providerId")
-                        // Post back to main thread or just call callback (it's already on worker thread if we used thread {})
-                        onResult(jobs)
+                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                            onResult(jobs)
+                        }
                     }
                 }
 
@@ -114,7 +117,9 @@ class FirebaseJobRepository : JobRepository {
                         snapshot.children.forEach { child ->
                             child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                         }
-                        onResult(apps)
+                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                            onResult(apps)
+                        }
                     }
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -132,7 +137,9 @@ class FirebaseJobRepository : JobRepository {
                         snapshot.children.forEach { child ->
                             child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                         }
-                        onResult(apps)
+                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                            onResult(apps)
+                        }
                     }
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -150,7 +157,9 @@ class FirebaseJobRepository : JobRepository {
                         snapshot.children.forEach { child ->
                             child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                         }
-                        onResult(apps)
+                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                            onResult(apps)
+                        }
                     }
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {

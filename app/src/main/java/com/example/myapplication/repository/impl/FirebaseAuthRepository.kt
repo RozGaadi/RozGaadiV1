@@ -112,8 +112,13 @@ class FirebaseAuthRepository : AuthRepository {
     }
 
     override fun getUserProfile(userId: String, onResult: (User?) -> Unit) {
-        db.reference.child("users").child(userId).get().addOnSuccessListener {
-            onResult(it.getValue(User::class.java))
+        db.reference.child("users").child(userId).get().addOnSuccessListener { snapshot ->
+            kotlin.concurrent.thread {
+                val user = snapshot.getValue(User::class.java)
+                (android.os.Handler(android.os.Looper.getMainLooper())).post {
+                    onResult(user)
+                }
+            }
         }.addOnFailureListener {
             onResult(null)
         }
