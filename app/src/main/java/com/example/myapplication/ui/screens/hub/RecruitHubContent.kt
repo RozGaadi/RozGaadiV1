@@ -38,6 +38,8 @@ fun RecruitHubContent(
     isLoading: Boolean,
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
+    pendingAppsCount: Int = 0,
+    approvedAppsCount: Int = 0,
     onDeleteJob: (String) -> Unit,
     onEditJob: (Job) -> Unit,
     onUpdateApplicationStatus: (String, String, String) -> Unit,
@@ -48,6 +50,7 @@ fun RecruitHubContent(
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
     
+    // Optimization: These are still needed for the list views, but we use pre-calculated counts for the summary
     val pendingApps = remember(jobApplications) { 
         jobApplications.values.flatten().filter { it.status == "Pending" } 
     }
@@ -72,8 +75,9 @@ fun RecruitHubContent(
                     RecruitSummary(
                         userName = userName,
                         activePostsCount = activeJobs.size,
-                        receivedRequestsCount = pendingApps.size,
-                        approvedRequestsCount = approvedApps.size,
+                        receivedRequestsCount = pendingAppsCount,
+                        approvedRequestsCount = approvedAppsCount,
+                        totalPostsCount = myJobs.size,
                         onPostNew = onPostNewClick,
                         onViewActive = { selectedTab = "My Postings" },
                         onViewReceived = { selectedTab = "Received Interests" },
@@ -175,6 +179,7 @@ private fun RecruitSummary(
     activePostsCount: Int,
     receivedRequestsCount: Int,
     approvedRequestsCount: Int,
+    totalPostsCount: Int,
     onPostNew: () -> Unit,
     onViewActive: () -> Unit,
     onViewReceived: () -> Unit,
@@ -220,7 +225,7 @@ private fun RecruitSummary(
         Spacer(modifier = Modifier.height(12.dp))
         
         SummaryTile("Create New Avsar", "Find talent for your next work project", Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, onPostNew)
-        SummaryTile("My Posts (${activePostsCount + approvedRequestsCount})", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
+        SummaryTile("My Posts ($totalPostsCount)", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
         SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), onViewReceived)
         SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), onViewApproved)
     }

@@ -127,6 +127,7 @@ fun AppNavigation() {
                     )
                     Screen.RoleSelection -> RoleSelectionScreen(
                         authViewModel = authViewModel,
+                        jobViewModel = jobViewModel,
                         onNavigate = onGenericNavigate
                     )
                     Screen.LocationCapture -> LocationCaptureScreen(

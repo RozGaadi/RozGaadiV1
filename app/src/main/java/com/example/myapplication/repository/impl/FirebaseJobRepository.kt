@@ -37,20 +37,16 @@ class FirebaseJobRepository : JobRepository {
             .equalTo(searchCity)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    kotlin.concurrent.thread {
-                        val jobs = mutableListOf<Job>()
-                        snapshot.children.forEach { child ->
-                            child.getValue(Job::class.java)?.let { job ->
-                                if (job.status == "Open") {
-                                    jobs.add(job)
-                                }
+                    val jobs = mutableListOf<Job>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(Job::class.java)?.let { job ->
+                            if (job.status == "Open") {
+                                jobs.add(job)
                             }
                         }
-                        Log.d("FirebaseJobRepository", "Found ${jobs.size} open jobs in $searchCity")
-                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
-                            onResult(jobs)
-                        }
                     }
+                    Log.d("FirebaseJobRepository", "Found ${jobs.size} open jobs in $searchCity")
+                    onResult(jobs)
                 }
 
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -71,16 +67,12 @@ class FirebaseJobRepository : JobRepository {
             .equalTo(providerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    kotlin.concurrent.thread {
-                        val jobs = mutableListOf<Job>()
-                        snapshot.children.forEach { child ->
-                            child.getValue(Job::class.java)?.let { jobs.add(it) }
-                        }
-                        Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs for provider $providerId")
-                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
-                            onResult(jobs)
-                        }
+                    val jobs = mutableListOf<Job>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(Job::class.java)?.let { jobs.add(it) }
                     }
+                    Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs for provider $providerId")
+                    onResult(jobs)
                 }
 
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -128,15 +120,11 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("jobId").equalTo(jobId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    kotlin.concurrent.thread {
-                        val apps = mutableListOf<JobApplication>()
-                        snapshot.children.forEach { child ->
-                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
-                        }
-                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
-                            onResult(apps)
-                        }
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                     }
+                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
@@ -148,15 +136,11 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("providerId").equalTo(providerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    kotlin.concurrent.thread {
-                        val apps = mutableListOf<JobApplication>()
-                        snapshot.children.forEach { child ->
-                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
-                        }
-                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
-                            onResult(apps)
-                        }
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                     }
+                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
@@ -168,15 +152,11 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("workerId").equalTo(workerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    kotlin.concurrent.thread {
-                        val apps = mutableListOf<JobApplication>()
-                        snapshot.children.forEach { child ->
-                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
-                        }
-                        (android.os.Handler(android.os.Looper.getMainLooper())).post {
-                            onResult(apps)
-                        }
+                    val apps = mutableListOf<JobApplication>()
+                    snapshot.children.forEach { child ->
+                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
                     }
+                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
@@ -186,24 +166,30 @@ class FirebaseJobRepository : JobRepository {
 
     override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) {
         if (status == "Accepted") {
-            // Transactional update: Job becomes Filled and Application becomes Accepted
-            val updates = hashMapOf<String, Any?>(
-                "/applications/$applicationId/status" to "Accepted",
-                "/jobs/$jobId/status" to "Filled"
-            )
-
-            // Also need the workerId for the Job object
+            Log.d("FirebaseJobRepository", "Approving application $applicationId for job $jobId")
+            // First fetch the application to get the workerId
             applicationsRef.child(applicationId).get().addOnSuccessListener { snapshot ->
                 val app = snapshot.getValue(JobApplication::class.java)
                 if (app != null) {
-                    updates["/jobs/$jobId/assignedWorkerId"] = app.workerId
+                    val updates = hashMapOf<String, Any?>(
+                        "applications/$applicationId/status" to "Accepted",
+                        "jobs/$jobId/status" to "Filled",
+                        "jobs/$jobId/assignedWorkerId" to app.workerId
+                    )
                     db.reference.updateChildren(updates).addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Log.d("FirebaseJobRepository", "Successfully updated job and application status to Filled/Accepted")
+                        } else {
+                            Log.e("FirebaseJobRepository", "Failed to update statuses: ${task.exception?.message}")
+                        }
                         onComplete(task.isSuccessful)
                     }
                 } else {
+                    Log.e("FirebaseJobRepository", "Application not found: $applicationId")
                     onComplete(false)
                 }
-            }.addOnFailureListener {
+            }.addOnFailureListener { e ->
+                Log.e("FirebaseJobRepository", "Failed to fetch application: ${e.message}")
                 onComplete(false)
             }
         } else {

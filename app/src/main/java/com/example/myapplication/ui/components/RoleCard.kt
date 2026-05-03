@@ -28,7 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun RoleCard(title: String, description: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
+fun RoleCard(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    color: Color,
+    badgeCount: Int = 0,
+    onClick: () -> Unit
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(targetValue = if (isPressed) 0.97f else 1f, label = "scale")
@@ -78,6 +85,25 @@ fun RoleCard(title: String, description: String, icon: ImageVector, color: Color
                             tint = color,
                             modifier = Modifier.size(32.dp)
                         )
+                        
+                        if (badgeCount > 0) {
+                            Surface(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 4.dp, y = (-4).dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.error,
+                                border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                            ) {
+                                Text(
+                                    text = if (badgeCount > 9) "9+" else badgeCount.toString(),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
                 
