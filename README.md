@@ -27,7 +27,7 @@ This project follows a standard multi-module Android project structure (currentl
 
 ## Development
 
-- Use the `feature/` branch naming convention for new features.
+- Use the `feature/user/` branch naming convention for new features.
 - Ensure all Compose previews are working before submitting a PR.
 - Follow the clean architecture principles as implemented in the `app` module.
 - Every major change should be accompanied by an update to the relevant README files.
