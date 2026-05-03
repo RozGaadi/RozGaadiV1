@@ -10,8 +10,8 @@ sealed class ApplicationStatus(val label: String, val color: Color) {
     companion object {
         fun fromString(status: String): ApplicationStatus {
             return when (status.lowercase()) {
-                "accepted" -> Accepted
-                "rejected" -> Rejected
+                "accepted" -> ACCEPTED
+                "rejected" -> REJECTED
                 else -> Pending
             }
         }
