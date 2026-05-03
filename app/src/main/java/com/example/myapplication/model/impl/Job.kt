@@ -20,8 +20,10 @@ open class Job(
     override var countOfPeople: Int = 1,
     override var laborCostPerPerson: Double = 0.0,
     override var requirements: String = "",
-    override var postedAt: Long = System.currentTimeMillis()
+    override var postedAt: Long = System.currentTimeMillis(),
+    override var status: String = "Open",
+    override var assignedWorkerId: String? = null
 ) : IJob {
     // Required for Firebase
-    constructor() : this("", "General", "", "", "", "", "", "", "", "", 1, 0.0, "", System.currentTimeMillis())
+    constructor() : this("", "General", "", "", "", "", "", "", "", "", 1, 0.0, "", System.currentTimeMillis(), "Open", null)
 }

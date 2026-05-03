@@ -37,6 +37,7 @@ fun TalentHubContent(
     myApplications: List<JobApplication>,
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
+    onViewProviderProfile: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
@@ -71,7 +72,8 @@ fun TalentHubContent(
                     TalentDetailsList(
                         selectedTab = selectedTab,
                         pendingApps = pendingApps,
-                        approvedApps = approvedApps
+                        approvedApps = approvedApps,
+                        onViewProviderProfile = onViewProviderProfile
                     )
                 }
             }
@@ -84,7 +86,8 @@ fun TalentHubContent(
 private fun TalentDetailsList(
     selectedTab: String,
     pendingApps: List<JobApplication>,
-    approvedApps: List<JobApplication>
+    approvedApps: List<JobApplication>,
+    onViewProviderProfile: (String) -> Unit
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         when (selectedTab) {
@@ -92,14 +95,14 @@ private fun TalentDetailsList(
                 item { SectionTitle("PENDING APPLICATIONS") }
                 if (pendingApps.isEmpty()) item { EmptyState("No pending requests") }
                 items(pendingApps, key = { it.id }) { app -> 
-                    ApplicationStatusTile(app) 
+                    ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
             "Approved Work" -> {
                 item { SectionTitle("CONFIRMED OPPORTUNITIES") }
                 if (approvedApps.isEmpty()) item { EmptyState("No approved work") }
                 items(approvedApps, key = { it.id }) { app -> 
-                    ApplicationStatusTile(app) 
+                    ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
         }
@@ -154,11 +157,16 @@ private fun TalentSummary(
 }
 
 @Composable
-private fun ApplicationStatusTile(app: JobApplication) {
+private fun ApplicationStatusTile(app: JobApplication, onViewProviderProfile: (String) -> Unit) {
     val status = ApplicationStatus.fromString(app.status)
     val context = LocalContext.current
     Surface(
-        modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
+        modifier = Modifier
+            .padding(vertical = 8.dp)
+            .fillMaxWidth()
+            .clickable(enabled = status == ApplicationStatus.Accepted) { 
+                onViewProviderProfile(app.providerId) 
+            },
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 4.dp,

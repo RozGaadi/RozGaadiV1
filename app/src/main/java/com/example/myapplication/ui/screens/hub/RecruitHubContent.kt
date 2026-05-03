@@ -43,6 +43,7 @@ fun RecruitHubContent(
     onUpdateApplicationStatus: (String, String, String) -> Unit,
     onPostNewClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onViewWorkerProfile: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
@@ -84,7 +85,8 @@ fun RecruitHubContent(
                         approvedApps = approvedApps,
                         onEditJob = onEditJob,
                         onDeleteJob = onDeleteJob,
-                        onUpdateApplicationStatus = onUpdateApplicationStatus
+                        onUpdateApplicationStatus = onUpdateApplicationStatus,
+                        onViewWorkerProfile = onViewWorkerProfile
                     )
                 }
             }
@@ -101,7 +103,8 @@ private fun RecruitDetailsList(
     approvedApps: List<JobApplication>,
     onEditJob: (Job) -> Unit,
     onDeleteJob: (String) -> Unit,
-    onUpdateApplicationStatus: (String, String, String) -> Unit
+    onUpdateApplicationStatus: (String, String, String) -> Unit,
+    onViewWorkerProfile: (String) -> Unit
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         when (selectedTab) {
@@ -116,14 +119,14 @@ private fun RecruitDetailsList(
                 item { SectionTitle("RECEIVED INTERESTS") }
                 if (pendingApps.isEmpty()) item { EmptyState("No new interests received") }
                 items(pendingApps, key = { it.id }) { app -> 
-                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId) 
+                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile) 
                 }
             }
             "Approved Hires" -> {
                 item { SectionTitle("APPROVED HIRES") }
                 if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet") }
                 items(approvedApps, key = { it.id }) { app -> 
-                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId) 
+                    ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile) 
                 }
             }
         }
@@ -201,10 +204,19 @@ private fun JobTile(job: Job, onEdit: (Job) -> Unit, onDelete: (String) -> Unit)
 }
 
 @Composable
-private fun ApplicationTile(app: JobApplication, onUpdateStatus: (String, String, String) -> Unit, jobId: String) {
+private fun ApplicationTile(app: JobApplication, onUpdateStatus: (String, String, String) -> Unit, jobId: String, onViewWorkerProfile: (String) -> Unit) {
     val status = ApplicationStatus.fromString(app.status)
     val context = LocalContext.current
-    Surface(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp, border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.2f))) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable { onViewWorkerProfile(app.workerId) }, 
+        shape = RoundedCornerShape(24.dp), 
+        color = MaterialTheme.colorScheme.surface, 
+        shadowElevation = 4.dp, 
+        border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.2f))
+    ) {
         Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = status.color.copy(alpha = 0.1f)) {
                 Box(contentAlignment = Alignment.Center) { Text(app.workerName.take(1).uppercase(), fontWeight = FontWeight.Bold, color = status.color) }

@@ -8,16 +8,13 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 
 @Composable
 fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
-    LaunchedEffect(Unit) { 
-        if (jobViewModel.myJobs.isEmpty()) {
-            jobViewModel.fetchMyJobs(authViewModel.currentUserId)
-        }
-        if (jobViewModel.jobApplications.isEmpty()) {
-            jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
+    val currentUserId = authViewModel.currentUserId
+    LaunchedEffect(currentUserId) { 
+        if (currentUserId.isNotBlank()) {
+            jobViewModel.fetchMyJobs(currentUserId)
+            jobViewModel.fetchApplicationsForMyJobs(currentUserId)
         }
     }
-
-    val currentUserId = authViewModel.currentUserId
     val onDeleteJob = remember(jobViewModel, currentUserId) {
         { jobId: String -> jobViewModel.deleteJob(jobId, currentUserId) }
     }
@@ -35,6 +32,12 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         }
     }
     val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
+    val onViewWorkerProfile = remember(onNavigate, jobViewModel) {
+        { userId: String ->
+            jobViewModel.viewingUserId = userId
+            onNavigate("UserProfilePreview")
+        }
+    }
     val onUpdateStatus = remember(jobViewModel, currentUserId) {
         { jobId: String, applicationId: String, newStatus: String ->
             jobViewModel.updateApplicationStatus(jobId, applicationId, newStatus, currentUserId)
@@ -51,6 +54,7 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         onUpdateApplicationStatus = onUpdateStatus,
         onPostNewClick = onPostNewClick,
         onProfileClick = onProfileClick,
+        onViewWorkerProfile = onViewWorkerProfile,
         onBack = onBack
     )
 }
