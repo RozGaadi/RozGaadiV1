@@ -54,6 +54,9 @@ fun RecruitHubContent(
     val approvedApps = remember(jobApplications) { 
         jobApplications.values.flatten().filter { it.status == "Accepted" } 
     }
+    
+    val activeJobs = remember(myJobs) { myJobs.filter { it.status == "Open" } }
+    val filledJobs = remember(myJobs) { myJobs.filter { it.status == "Filled" } }
 
     RozGaadiScreen(
         title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab },
@@ -68,11 +71,11 @@ fun RecruitHubContent(
                 if (selectedTab == "Summary") {
                     RecruitSummary(
                         userName = userName,
-                        activePostsCount = myJobs.size,
+                        activePostsCount = activeJobs.size,
                         receivedRequestsCount = pendingApps.size,
                         approvedRequestsCount = approvedApps.size,
                         onPostNew = onPostNewClick,
-                        onViewActive = { selectedTab = "Active Postings" },
+                        onViewActive = { selectedTab = "My Postings" },
                         onViewReceived = { selectedTab = "Received Interests" },
                         onViewApproved = { selectedTab = "Approved Hires" },
                         onProfileClick = onProfileClick
@@ -80,7 +83,8 @@ fun RecruitHubContent(
                 } else {
                     RecruitDetailsList(
                         selectedTab = selectedTab,
-                        myJobs = myJobs,
+                        activeJobs = activeJobs,
+                        filledJobs = filledJobs,
                         pendingApps = pendingApps,
                         approvedApps = approvedApps,
                         onEditJob = onEditJob,
@@ -98,7 +102,8 @@ fun RecruitHubContent(
 @Composable
 private fun RecruitDetailsList(
     selectedTab: String,
-    myJobs: List<Job>,
+    activeJobs: List<Job>,
+    filledJobs: List<Job>,
     pendingApps: List<JobApplication>,
     approvedApps: List<JobApplication>,
     onEditJob: (Job) -> Unit,
@@ -108,11 +113,42 @@ private fun RecruitDetailsList(
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         when (selectedTab) {
-            "Active Postings" -> {
-                item { SectionTitle("MANAGE ACTIVE AVSAR") }
-                if (myJobs.isEmpty()) item { EmptyState("No active postings found") }
-                items(myJobs, key = { it.id }) { job -> 
-                    JobTile(job, onEditJob, onDeleteJob) 
+            "My Postings" -> {
+                item {
+                    var filterState by remember { mutableStateOf("Open") }
+                    Column {
+                        SectionTitle("MANAGE YOUR POSTINGS")
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = filterState == "Open",
+                                onClick = { filterState = "Open" },
+                                label = { Text("Open (${activeJobs.size})") },
+                                leadingIcon = if (filterState == "Open") {
+                                    { Icon(Icons.Default.Check, null, Modifier.size(18.dp)) }
+                                } else null
+                            )
+                            FilterChip(
+                                selected = filterState == "Filled",
+                                onClick = { filterState = "Filled" },
+                                label = { Text("Closed (${filledJobs.size})") },
+                                leadingIcon = if (filterState == "Filled") {
+                                    { Icon(Icons.Default.Check, null, Modifier.size(18.dp)) }
+                                } else null
+                            )
+                        }
+                        
+                        val displayedJobs = if (filterState == "Open") activeJobs else filledJobs
+                        if (displayedJobs.isEmpty()) {
+                            EmptyState("No ${filterState.lowercase()} postings found")
+                        } else {
+                            displayedJobs.forEach { job ->
+                                JobTile(job, onEditJob, onDeleteJob)
+                            }
+                        }
+                    }
                 }
             }
             "Received Interests" -> {
@@ -161,6 +197,13 @@ private fun RecruitSummary(
         )
         
         Spacer(modifier = Modifier.height(24.dp))
+        RecruitSnapshotCard(
+            activeCount = activePostsCount,
+            pendingCount = receivedRequestsCount,
+            approvedCount = approvedRequestsCount
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
         HubInsightCard(
             title = if (receivedRequestsCount > 0) "$receivedRequestsCount workers are interested in your posts!" else "No new interests yet.",
             subtitle = "A quick response helps you hire faster.",
@@ -177,9 +220,48 @@ private fun RecruitSummary(
         Spacer(modifier = Modifier.height(12.dp))
         
         SummaryTile("Create New Avsar", "Find talent for your next work project", Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, onPostNew)
-        SummaryTile("My Active Postings ($activePostsCount)", "Manage your existing job listings", Icons.Default.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
+        SummaryTile("My Posts (${activePostsCount + approvedRequestsCount})", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
         SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), onViewReceived)
         SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), onViewApproved)
+    }
+}
+
+@Composable
+private fun RecruitSnapshotCard(activeCount: Int, pendingCount: Int, approvedCount: Int) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 4.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(
+                "Hiring Analytics",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                StatItem(label = "Open Posts", value = activeCount.toString(), color = MaterialTheme.colorScheme.primary)
+                VerticalDivider(modifier = Modifier.height(32.dp).align(Alignment.CenterVertically))
+                StatItem(label = "Interests", value = pendingCount.toString(), color = Color(0xFFF59E0B))
+                VerticalDivider(modifier = Modifier.height(32.dp).align(Alignment.CenterVertically))
+                StatItem(label = "Hired", value = approvedCount.toString(), color = Color(0xFF10B981))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatItem(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
     }
 }
 

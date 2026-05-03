@@ -13,13 +13,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.*
 import java.util.*
 
 @Composable
-fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> Unit, onBack: () -> Unit) {
+fun LocationCaptureScreen(
+    authViewModel: AuthViewModel,
+    jobViewModel: JobViewModel,
+    onNavigate: (String) -> Unit,
+    onLocationCaptured: () -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     var isFetching by remember { mutableStateOf(false) }
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
@@ -122,9 +129,11 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
 
     LocationCaptureContent(
         userCity = jobViewModel.userCity,
+        userName = authViewModel.currentUserName,
         isFetching = isFetching,
         onAutoDetect = onAutoDetectAction,
         onSetManualCity = onSetManualCityAction,
+        onProfileClick = { onNavigate("Profile") },
         onBack = onBack
     )
 }

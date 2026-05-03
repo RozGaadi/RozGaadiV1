@@ -130,7 +130,9 @@ fun AppNavigation() {
                         onNavigate = onGenericNavigate
                     )
                     Screen.LocationCapture -> LocationCaptureScreen(
+                        authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
+                        onNavigate = onGenericNavigate,
                         onLocationCaptured = { 
                             val previous = navigationState.getPrevious()
                             if (previous == Screen.Login || previous == Screen.Splash) {
