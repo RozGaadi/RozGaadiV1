@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen {
-    Splash, Login, Signup, RoleSelection, LocationCapture, TalentHub, RecruitHub, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile
+    Splash, Login, Signup, RoleSelection, LocationCapture, TalentHub, RecruitHub, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile, UserProfilePreview
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,8 +104,11 @@ fun AppNavigation() {
                     Screen.Login -> LoginScreen(
                         viewModel = authViewModel,
                         onLoginSuccess = { 
-                            jobViewModel.userCity = "" 
-                            navigationState.navigateTo(Screen.LocationCapture)
+                            if (jobViewModel.userCity.isBlank()) {
+                                navigationState.navigateTo(Screen.LocationCapture)
+                            } else {
+                                navigationState.navigateTo(Screen.RoleSelection, clearStack = true)
+                            }
                         },
                         onNavigateToSignup = { navigationState.navigateTo(Screen.Signup) },
                         onNavigateToForgot = { navigationState.navigateTo(Screen.ForgotPassword) }
@@ -127,7 +130,9 @@ fun AppNavigation() {
                         onNavigate = onGenericNavigate
                     )
                     Screen.LocationCapture -> LocationCaptureScreen(
+                        authViewModel = authViewModel,
                         jobViewModel = jobViewModel,
+                        onNavigate = onGenericNavigate,
                         onLocationCaptured = { 
                             val previous = navigationState.getPrevious()
                             if (previous == Screen.Login || previous == Screen.Splash) {
@@ -185,6 +190,11 @@ fun AppNavigation() {
                             navigationState.navigateTo(Screen.Login, clearStack = true)
                         },
                         onNavigate = onGenericNavigate,
+                        onBack = onNavigateBack
+                    )
+                    Screen.UserProfilePreview -> UserProfilePreviewScreen(
+                        userId = jobViewModel.viewingUserId,
+                        jobViewModel = jobViewModel,
                         onBack = onNavigateBack
                     )
                 }

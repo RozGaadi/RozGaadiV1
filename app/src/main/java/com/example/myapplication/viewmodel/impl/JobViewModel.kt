@@ -35,6 +35,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var isLoadingJobs by mutableStateOf(false)
     override var selectedJob by mutableStateOf<Job?>(null)
     override var selectedJobProvider by mutableStateOf<com.example.myapplication.model.impl.User?>(null)
+    override var selectedUserProfile by mutableStateOf<com.example.myapplication.model.impl.User?>(null)
+    override var viewingUserId by mutableStateOf("")
     override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
 
     // IJobManagement Implementation
@@ -176,7 +178,11 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         if (isLoadingJobs) return 
         isLoadingJobs = true
         repository.getJobsByCity(city) { jobs ->
-            nearbyJobs = jobs.filter { it.providerId != currentUserId }
+            // Filter: 
+            // 1. Not my own job
+            // 2. I haven't applied for it yet
+            val appliedJobIds = myApplications.map { it.jobId }.toSet()
+            nearbyJobs = jobs.filter { it.providerId != currentUserId && !appliedJobIds.contains(it.id) }
             isLoadingJobs = false
         }
     }
@@ -184,6 +190,12 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override fun fetchProviderProfile(providerId: String) {
         repository.getProviderProfile(providerId) { user ->
             selectedJobProvider = user
+        }
+    }
+
+    override fun fetchUserProfile(userId: String) {
+        repository.getProviderProfile(userId) { user ->
+            selectedUserProfile = user
         }
     }
 

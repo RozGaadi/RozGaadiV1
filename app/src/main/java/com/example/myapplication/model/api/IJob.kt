@@ -15,4 +15,6 @@ interface IJob {
     var laborCostPerPerson: Double
     var requirements: String
     var postedAt: Long
+    var status: String
+    var assignedWorkerId: String?
 }

@@ -13,13 +13,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.example.myapplication.viewmodel.impl.AuthViewModel
 import com.example.myapplication.viewmodel.impl.JobViewModel
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.*
 import java.util.*
 
 @Composable
-fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> Unit, onBack: () -> Unit) {
+fun LocationCaptureScreen(
+    authViewModel: AuthViewModel,
+    jobViewModel: JobViewModel,
+    onNavigate: (String) -> Unit,
+    onLocationCaptured: () -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     var isFetching by remember { mutableStateOf(false) }
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
@@ -30,27 +37,37 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
         fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
             .addOnSuccessListener { location ->
                 if (location != null) {
-                    val geocoder = Geocoder(context, Locale.getDefault())
-                    try {
-                        @Suppress("DEPRECATION")
-                        val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
-                        val detectedCity = addresses?.firstOrNull()?.locality 
-                            ?: addresses?.firstOrNull()?.subAdminArea 
-                            ?: addresses?.firstOrNull()?.adminArea
-                            ?: "Current City"
-                        jobViewModel.userCity = detectedCity
-                        val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
-                        prefsManager.saveUserCity(detectedCity)
-                        Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
-                        onLocationCaptured()
-                    } catch (e: Exception) {
-                        Log.e("Location", "Geocoder failed", e)
-                        Toast.makeText(context, "Automatic detection failed. Please enter manually.", Toast.LENGTH_SHORT).show()
+                    kotlin.concurrent.thread {
+                        val geocoder = Geocoder(context, Locale.getDefault())
+                        try {
+                            @Suppress("DEPRECATION")
+                            val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
+                            val detectedCity = addresses?.firstOrNull()?.locality 
+                                ?: addresses?.firstOrNull()?.subAdminArea 
+                                ?: addresses?.firstOrNull()?.adminArea
+                                ?: "Current City"
+                            
+                            // Post state updates back to main thread
+                            (context as? android.app.Activity)?.runOnUiThread {
+                                jobViewModel.userCity = detectedCity
+                                val prefsManager = com.example.myapplication.ui.utils.PreferencesManager(context)
+                                prefsManager.saveUserCity(detectedCity)
+                                Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
+                                isFetching = false
+                                onLocationCaptured()
+                            }
+                        } catch (e: Exception) {
+                            Log.e("Location", "Geocoder failed", e)
+                            (context as? android.app.Activity)?.runOnUiThread {
+                                isFetching = false
+                                Toast.makeText(context, "Automatic detection failed. Please enter manually.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     }
                 } else {
+                    isFetching = false
                     Toast.makeText(context, "Could not retrieve location. Try again.", Toast.LENGTH_SHORT).show()
                 }
-                isFetching = false
             }
             .addOnFailureListener { e ->
                 isFetching = false
@@ -112,9 +129,11 @@ fun LocationCaptureScreen(jobViewModel: JobViewModel, onLocationCaptured: () -> 
 
     LocationCaptureContent(
         userCity = jobViewModel.userCity,
+        userName = authViewModel.currentUserName,
         isFetching = isFetching,
         onAutoDetect = onAutoDetectAction,
         onSetManualCity = onSetManualCityAction,
+        onProfileClick = { onNavigate("Profile") },
         onBack = onBack
     )
 }

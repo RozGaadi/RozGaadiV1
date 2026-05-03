@@ -22,9 +22,11 @@ import com.example.myapplication.ui.components.RozGaadiScreen
 @Composable
 fun LocationCaptureContent(
     userCity: String,
+    userName: String,
     isFetching: Boolean,
     onAutoDetect: () -> Unit,
     onSetManualCity: (String) -> Unit,
+    onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
     var manualCity by remember(userCity) { mutableStateOf(userCity) }
@@ -34,6 +36,24 @@ fun LocationCaptureContent(
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
+        actions = {
+            IconButton(onClick = onProfileClick) {
+                Surface(
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = userName.take(1).uppercase(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->

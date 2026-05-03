@@ -151,6 +151,9 @@ fun SignupScreen(
                                 Icon(if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
                             }
                         },
+                        supportingText = {
+                            Text("Minimum 6 characters for security")
+                        },
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
@@ -189,7 +192,16 @@ fun SignupScreen(
             Spacer(modifier = Modifier.height(32.dp))
             
             if (viewModel.isLoading) {
-                CircularProgressIndicator()
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "Setting up your profile...", 
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             } else {
                 Button(
                     onClick = { viewModel.signup(onSignupSuccess) },

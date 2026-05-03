@@ -11,12 +11,17 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
     val currentUserId = authViewModel.currentUserId
     LaunchedEffect(currentUserId) {
         if (currentUserId.isNotBlank()) {
-            authViewModel.fetchCurrentUserProfile()
             jobViewModel.fetchMyApplications(currentUserId)
         }
     }
     
     val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
+    val onViewProviderProfile = remember(onNavigate, jobViewModel) {
+        { userId: String ->
+            jobViewModel.viewingUserId = userId
+            onNavigate("UserProfilePreview")
+        }
+    }
     
     TalentHubContent(
         userName = authViewModel.currentUserName,
@@ -24,6 +29,7 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
         myApplications = jobViewModel.myApplications,
         onNavigate = onNavigate,
         onProfileClick = onProfileClick,
+        onViewProviderProfile = onViewProviderProfile,
         onBack = onBack
     )
 }

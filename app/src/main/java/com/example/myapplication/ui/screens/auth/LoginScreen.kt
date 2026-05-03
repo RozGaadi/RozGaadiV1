@@ -46,6 +46,7 @@ fun LoginScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        showSaveDialog = false
                         prefsManager.saveCredentials(viewModel.username, viewModel.password)
                         onLoginSuccess()
                     }
@@ -56,6 +57,7 @@ fun LoginScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
+                        showSaveDialog = false
                         prefsManager.clearCredentials()
                         onLoginSuccess()
                     }
@@ -175,7 +177,20 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(32.dp))
             
             if (viewModel.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(48.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(48.dp),
+                        strokeWidth = 4.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Signing you in safely...", 
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             } else {
                 Button(
                     onClick = { 
