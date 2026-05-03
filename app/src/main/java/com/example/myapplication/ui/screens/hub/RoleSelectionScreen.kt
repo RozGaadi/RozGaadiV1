@@ -21,8 +21,7 @@ fun RoleSelectionScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel
     
     RoleSelectionContent(
         userName = authViewModel.currentUserName,
-        activePostsCount = jobViewModel.myJobs.count { it.status == "Open" },
-        myApplicationsCount = jobViewModel.myApplicationsCount,
+        myApplicationsCount = jobViewModel.myApplications.count { it.status == "Accepted" },
         hiringInterestsCount = jobViewModel.pendingApplicationsCount,
         onNavigate = onNavigate,
         onProfileClick = onProfileClick

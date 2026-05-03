@@ -9,9 +9,12 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 @Composable
 fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val currentUserId = authViewModel.currentUserId
-    LaunchedEffect(currentUserId) {
+    LaunchedEffect(currentUserId, jobViewModel.userCity) {
         if (currentUserId.isNotBlank()) {
             jobViewModel.fetchMyApplications(currentUserId)
+            if (jobViewModel.userCity.isNotBlank()) {
+                jobViewModel.fetchNearbyJobs(jobViewModel.userCity, currentUserId)
+            }
         }
     }
     
@@ -27,6 +30,7 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
         userName = authViewModel.currentUserName,
         userCity = jobViewModel.userCity,
         myApplications = jobViewModel.myApplications,
+        nearbyJobsCount = jobViewModel.nearbyJobs.size,
         onNavigate = onNavigate,
         onProfileClick = onProfileClick,
         onViewProviderProfile = onViewProviderProfile,

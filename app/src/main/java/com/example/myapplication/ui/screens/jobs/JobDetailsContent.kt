@@ -32,6 +32,7 @@ import java.util.*
 fun JobDetailsContent(
     job: Job,
     providerProfile: User? = null,
+    hasApplied: Boolean = false,
     onBack: () -> Unit,
     onInterestClick: () -> Unit
 ) {
@@ -194,9 +195,16 @@ fun JobDetailsContent(
                             .padding(24.dp)
                             .height(60.dp),
                         shape = RoundedCornerShape(16.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                        enabled = !hasApplied,
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp),
+                        colors = if (hasApplied) ButtonDefaults.buttonColors(containerColor = Color.Gray) else ButtonDefaults.buttonColors()
                     ) {
-                        Text("Interested", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text(
+                            if (hasApplied) "Interest Already Sent" else "I'm Interested", 
+                            style = MaterialTheme.typography.labelLarge, 
+                            fontWeight = FontWeight.Black, 
+                            letterSpacing = 1.sp
+                        )
                     }
                 }
             }

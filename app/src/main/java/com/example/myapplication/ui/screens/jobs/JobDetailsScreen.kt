@@ -44,10 +44,15 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
         }
     }
 
+    val hasApplied = remember(job, jobViewModel.myApplications) {
+        jobViewModel.myApplications.any { it.jobId == job?.id }
+    }
+
     if (job != null) {
         JobDetailsContent(
             job = job, 
             providerProfile = provider,
+            hasApplied = hasApplied,
             onBack = onBack,
             onInterestClick = onInterestClick
         )

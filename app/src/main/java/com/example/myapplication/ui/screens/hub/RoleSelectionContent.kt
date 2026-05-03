@@ -27,7 +27,6 @@ import com.example.myapplication.ui.components.*
 @Composable
 fun RoleSelectionContent(
     userName: String,
-    activePostsCount: Int = 0,
     myApplicationsCount: Int = 0,
     hiringInterestsCount: Int = 0,
     onNavigate: (String) -> Unit,
@@ -236,7 +235,7 @@ fun RoleSelectionContent(
                             description = "Post requirements and find skilled talent (Hunar) nearby.",
                             icon = Icons.Default.Groups,
                             color = MaterialTheme.colorScheme.primary,
-                            badgeCount = activePostsCount + hiringInterestsCount,
+                            badgeCount = hiringInterestsCount,
                             onClick = onProviderHomeClick
                         )
                     }
