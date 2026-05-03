@@ -194,9 +194,7 @@ fun LoginScreen(
             } else {
                 Button(
                     onClick = { 
-                        android.util.Log.d("LoginScreen", "Sign In button clicked")
                         viewModel.login {
-                            android.util.Log.d("LoginScreen", "Login success callback reached. RemMe=${prefsManager.isRememberMeEnabled()}")
                             if (prefsManager.isRememberMeEnabled()) {
                                 // Already saved or user previously opted in, just update if needed or continue
                                 prefsManager.saveCredentials(viewModel.username, viewModel.password)

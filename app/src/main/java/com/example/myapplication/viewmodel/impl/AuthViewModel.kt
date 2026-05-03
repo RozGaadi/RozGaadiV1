@@ -45,7 +45,6 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     }
 
     override fun login(usernameOverride: String, passwordOverride: String, onSuccess: () -> Unit) {
-        android.util.Log.d("AuthViewModel", "Login initiated for: $usernameOverride")
         if (usernameOverride.isBlank() || passwordOverride.isBlank()) {
             errorMessage = "Fields cannot be empty"
             return
@@ -53,7 +52,6 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         isLoading = true
         errorMessage = null
         repository.login(usernameOverride, passwordOverride) { success, error ->
-            android.util.Log.d("AuthViewModel", "Login result received: success=$success, error=$error")
             isLoading = false
             if (success) {
                 _userId = repository.currentUserId
