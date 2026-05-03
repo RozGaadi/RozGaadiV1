@@ -12,7 +12,9 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
     LaunchedEffect(currentUserId) {
         if (currentUserId.isNotBlank()) {
             authViewModel.fetchCurrentUserProfile()
-            jobViewModel.fetchMyApplications(currentUserId)
+            if (jobViewModel.myApplications.isEmpty()) {
+                jobViewModel.fetchMyApplications(currentUserId)
+            }
         }
     }
     

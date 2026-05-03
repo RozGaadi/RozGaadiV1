@@ -46,6 +46,7 @@ fun LoginScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        showSaveDialog = false
                         prefsManager.saveCredentials(viewModel.username, viewModel.password)
                         onLoginSuccess()
                     }
@@ -56,6 +57,7 @@ fun LoginScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
+                        showSaveDialog = false
                         prefsManager.clearCredentials()
                         onLoginSuccess()
                     }

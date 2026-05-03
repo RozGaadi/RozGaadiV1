@@ -104,8 +104,11 @@ fun AppNavigation() {
                     Screen.Login -> LoginScreen(
                         viewModel = authViewModel,
                         onLoginSuccess = { 
-                            jobViewModel.userCity = "" 
-                            navigationState.navigateTo(Screen.LocationCapture)
+                            if (jobViewModel.userCity.isBlank()) {
+                                navigationState.navigateTo(Screen.LocationCapture)
+                            } else {
+                                navigationState.navigateTo(Screen.RoleSelection, clearStack = true)
+                            }
                         },
                         onNavigateToSignup = { navigationState.navigateTo(Screen.Signup) },
                         onNavigateToForgot = { navigationState.navigateTo(Screen.ForgotPassword) }

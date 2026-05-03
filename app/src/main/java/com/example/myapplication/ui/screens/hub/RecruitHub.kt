@@ -9,8 +9,12 @@ import com.example.myapplication.viewmodel.impl.JobViewModel
 @Composable
 fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { 
-        jobViewModel.fetchMyJobs(authViewModel.currentUserId)
-        jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
+        if (jobViewModel.myJobs.isEmpty()) {
+            jobViewModel.fetchMyJobs(authViewModel.currentUserId)
+        }
+        if (jobViewModel.jobApplications.isEmpty()) {
+            jobViewModel.fetchApplicationsForMyJobs(authViewModel.currentUserId)
+        }
     }
 
     val currentUserId = authViewModel.currentUserId
