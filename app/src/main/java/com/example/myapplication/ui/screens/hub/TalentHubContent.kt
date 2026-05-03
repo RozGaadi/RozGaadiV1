@@ -35,6 +35,7 @@ fun TalentHubContent(
     userName: String,
     userCity: String,
     myApplications: List<JobApplication>,
+    nearbyJobsCount: Int = 0,
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
     onViewProviderProfile: (String) -> Unit,
@@ -63,6 +64,7 @@ fun TalentHubContent(
                         userName = userName,
                         pendingCount = pendingApps.size,
                         approvedCount = approvedApps.size,
+                        nearbyJobsCount = nearbyJobsCount,
                         onFindWork = { onNavigate("NearbyJobs") },
                         onViewRaised = { selectedTab = "Raised Requests" },
                         onViewApproved = { selectedTab = "Approved Work" },
@@ -114,6 +116,7 @@ private fun TalentSummary(
     userName: String,
     pendingCount: Int,
     approvedCount: Int,
+    nearbyJobsCount: Int,
     onFindWork: () -> Unit,
     onViewRaised: () -> Unit,
     onViewApproved: () -> Unit,
@@ -135,14 +138,15 @@ private fun TalentSummary(
         )
         
         Spacer(modifier = Modifier.height(24.dp))
-        HubInsightCard(
-            title = if (pendingCount > 0) "You have $pendingCount active applications." else "No active applications right now.",
-            subtitle = "Keep applying to increase your chances!",
-            icon = Icons.Default.Lightbulb,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.secondary
+        AnalyticsSnapshotCard(
+            title = "Earning Analytics",
+            stats = listOf(
+                Triple("Openings", nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
+                Triple("Pending", pendingCount.toString(), Color(0xFFF59E0B)),
+                Triple("Approved", approvedCount.toString(), Color(0xFF10B981))
+            )
         )
-        
+
         Spacer(modifier = Modifier.height(24.dp))
         ProTipCard("A complete profile with a phone number gets you 3x more job interests!")
         

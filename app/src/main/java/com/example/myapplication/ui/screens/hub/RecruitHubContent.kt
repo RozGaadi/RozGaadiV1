@@ -202,21 +202,15 @@ private fun RecruitSummary(
         )
         
         Spacer(modifier = Modifier.height(24.dp))
-        RecruitSnapshotCard(
-            activeCount = activePostsCount,
-            pendingCount = receivedRequestsCount,
-            approvedCount = approvedRequestsCount
+        AnalyticsSnapshotCard(
+            title = "Hiring Analytics",
+            stats = listOf(
+                Triple("Open Posts", activePostsCount.toString(), MaterialTheme.colorScheme.primary),
+                Triple("Interests", receivedRequestsCount.toString(), Color(0xFFF59E0B)),
+                Triple("Hired", approvedRequestsCount.toString(), Color(0xFF10B981))
+            )
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-        HubInsightCard(
-            title = if (receivedRequestsCount > 0) "$receivedRequestsCount workers are interested in your posts!" else "No new interests yet.",
-            subtitle = "A quick response helps you hire faster.",
-            icon = Icons.AutoMirrored.Filled.TrendingUp,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.primary
-        )
-        
         Spacer(modifier = Modifier.height(24.dp))
         ProTipCard("Adding a fair daily wage (₹) helps you find skilled workers much faster!")
         
@@ -231,44 +225,6 @@ private fun RecruitSummary(
     }
 }
 
-@Composable
-private fun RecruitSnapshotCard(activeCount: Int, pendingCount: Int, approvedCount: Int) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 4.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                "Hiring Analytics",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Black,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatItem(label = "Open Posts", value = activeCount.toString(), color = MaterialTheme.colorScheme.primary)
-                VerticalDivider(modifier = Modifier.height(32.dp).align(Alignment.CenterVertically))
-                StatItem(label = "Interests", value = pendingCount.toString(), color = Color(0xFFF59E0B))
-                VerticalDivider(modifier = Modifier.height(32.dp).align(Alignment.CenterVertically))
-                StatItem(label = "Hired", value = approvedCount.toString(), color = Color(0xFF10B981))
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatItem(label: String, value: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = color)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-    }
-}
 
 @Composable
 private fun JobTile(job: Job, onEdit: (Job) -> Unit, onDelete: (String) -> Unit) {

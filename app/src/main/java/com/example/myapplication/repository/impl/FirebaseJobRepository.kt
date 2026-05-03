@@ -96,19 +96,30 @@ class FirebaseJobRepository : JobRepository {
             return
         }
 
-        // Check if job is still open
-        jobsRef.child(application.jobId).get().addOnSuccessListener { snapshot ->
-            val job = snapshot.getValue(Job::class.java)
-            if (job == null || job.status != "Open") {
-                Log.e("FirebaseJobRepository", "Cannot apply: Job is no longer available")
-                onComplete(false)
-            } else {
-                val applicationId = applicationsRef.push().key ?: return@addOnSuccessListener
-                application.id = applicationId
-                applicationsRef.child(applicationId).setValue(application).addOnCompleteListener { task ->
-                    if (task.isSuccessful) Log.d("FirebaseJobRepository", "Application sent: $applicationId")
-                    else Log.e("FirebaseJobRepository", "Application failed: ${task.exception?.message}")
-                    onComplete(task.isSuccessful)
+        // Use a deterministic ID for idempotency: jobId + "_" + workerId
+        val applicationId = "${application.jobId}_${application.workerId}"
+        application.id = applicationId
+
+        // Check if application already exists to avoid resetting status or redundant writes
+        applicationsRef.child(applicationId).get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                Log.d("FirebaseJobRepository", "Application already exists, skipping write: $applicationId")
+                onComplete(true)
+                return@addOnSuccessListener
+            }
+
+            // Check if job is still open
+            jobsRef.child(application.jobId).get().addOnSuccessListener { jobSnapshot ->
+                val job = jobSnapshot.getValue(Job::class.java)
+                if (job == null || job.status != "Open") {
+                    Log.e("FirebaseJobRepository", "Cannot apply: Job is no longer available")
+                    onComplete(false)
+                } else {
+                    applicationsRef.child(applicationId).setValue(application).addOnCompleteListener { task ->
+                        if (task.isSuccessful) Log.d("FirebaseJobRepository", "Application sent: $applicationId")
+                        else Log.e("FirebaseJobRepository", "Application failed: ${task.exception?.message}")
+                        onComplete(task.isSuccessful)
+                    }
                 }
             }
         }.addOnFailureListener {
@@ -205,5 +216,15 @@ class FirebaseJobRepository : JobRepository {
         }.addOnFailureListener {
             onResult(null)
         }
+    }
+
+    override fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int) {
+        if (userId.isBlank()) return
+        val updates = mapOf(
+            "seenNearbyJobsCount" to nearbyCount,
+            "seenApprovalsCount" to approvalsCount,
+            "seenHiringInterestsCount" to interestsCount
+        )
+        db.reference.child("users").child(userId).updateChildren(updates)
     }
 }

@@ -73,34 +73,46 @@ fun RoleCard(
                 modifier = Modifier.padding(24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier.size(64.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = color.copy(alpha = 0.15f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        
-                        if (badgeCount > 0) {
-                            Surface(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 4.dp, y = (-4).dp),
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.error,
-                                border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                Box(modifier = Modifier.padding(top = 4.dp, end = 4.dp)) { // Added space for badge
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = color.copy(alpha = 0.15f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = color,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                    }
+
+                    if (badgeCount > 0) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 10.dp, y = (-10).dp)
+                                .size(26.dp),
+                            shape = CircleShape,
+                            color = Color(0xFFD32F2F), // Stronger red
+                            border = androidx.compose.foundation.BorderStroke(2.dp, Color.White),
+                            shadowElevation = 6.dp
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (badgeCount > 9) "9+" else badgeCount.toString(),
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    text = if (badgeCount > 99) "99" else badgeCount.toString(),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        lineHeight = 11.sp
+                                    ),
                                     color = Color.White,
-                                    fontWeight = FontWeight.Bold
+                                    maxLines = 1
                                 )
                             }
                         }

@@ -15,6 +15,13 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
             jobViewModel.fetchApplicationsForMyJobs(currentUserId)
         }
     }
+
+    // Mark as viewed when this screen is opened
+    LaunchedEffect(currentUserId) {
+        if (currentUserId.isNotBlank()) {
+            jobViewModel.markHireHubAsViewed(currentUserId)
+        }
+    }
     val onDeleteJob = remember(jobViewModel, currentUserId) {
         { jobId: String -> jobViewModel.deleteJob(jobId, currentUserId) }
     }
