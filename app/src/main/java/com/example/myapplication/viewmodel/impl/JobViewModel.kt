@@ -49,6 +49,31 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
 
     // Unified State
     override var userCity by mutableStateOf("")
+    override var seenNearbyJobsCount by mutableStateOf(0)
+    override var seenApprovalsCount by mutableStateOf(0)
+    override var seenHiringInterestsCount by mutableStateOf(0)
+
+    override fun markEarnHubAsViewed(userId: String) {
+        seenNearbyJobsCount = nearbyJobs.size
+        seenApprovalsCount = myApplications.count { it.status == "Accepted" }
+        repository.updateUserSeenStats(userId, seenNearbyJobsCount, seenApprovalsCount, seenHiringInterestsCount)
+    }
+
+    override fun markHireHubAsViewed(userId: String) {
+        seenHiringInterestsCount = pendingApplicationsCount
+        repository.updateUserSeenStats(userId, seenNearbyJobsCount, seenApprovalsCount, seenHiringInterestsCount)
+    }
+
+    override fun loadUserSeenStats(userId: String) {
+        if (userId.isBlank()) return
+        repository.getProviderProfile(userId) { user ->
+            user?.let {
+                seenNearbyJobsCount = it.seenNearbyJobsCount
+                seenApprovalsCount = it.seenApprovalsCount
+                seenHiringInterestsCount = it.seenHiringInterestsCount
+            }
+        }
+    }
 
     private fun validatePosting(): Boolean {
         val errors = mutableSetOf<String>()

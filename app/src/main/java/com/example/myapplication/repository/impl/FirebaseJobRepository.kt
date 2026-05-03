@@ -124,8 +124,6 @@ class FirebaseJobRepository : JobRepository {
             }
         }.addOnFailureListener {
             onComplete(false)
-        }.addOnFailureListener {
-            onComplete(false)
         }
     }
 
@@ -218,5 +216,15 @@ class FirebaseJobRepository : JobRepository {
         }.addOnFailureListener {
             onResult(null)
         }
+    }
+
+    override fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int) {
+        if (userId.isBlank()) return
+        val updates = mapOf(
+            "seenNearbyJobsCount" to nearbyCount,
+            "seenApprovalsCount" to approvalsCount,
+            "seenHiringInterestsCount" to interestsCount
+        )
+        db.reference.child("users").child(userId).updateChildren(updates)
     }
 }

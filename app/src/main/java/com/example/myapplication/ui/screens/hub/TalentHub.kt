@@ -17,6 +17,13 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
             }
         }
     }
+
+    // Mark as viewed when this screen is opened
+    LaunchedEffect(currentUserId) {
+        if (currentUserId.isNotBlank()) {
+            jobViewModel.markEarnHubAsViewed(currentUserId)
+        }
+    }
     
     val onProfileClick = remember(onNavigate) { { onNavigate("Profile") } }
     val onViewProviderProfile = remember(onNavigate, jobViewModel) {
