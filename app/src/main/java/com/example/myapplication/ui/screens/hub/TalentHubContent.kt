@@ -7,8 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.*
 import com.example.myapplication.model.api.ApplicationStatus
 import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.RozGaadiFooter
@@ -53,45 +56,29 @@ fun TalentHubContent(
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-        },
-        actions = {
-            ProfileIconButton(userName, onProfileClick)
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (selectedTab == "Summary") {
-                TalentSummary(
-                    userName = userName,
-                    pendingCount = pendingApps.size,
-                    approvedCount = approvedApps.size,
-                    onFindWork = { onNavigate("NearbyJobs") },
-                    onViewRaised = { selectedTab = "Raised Requests" },
-                    onViewApproved = { selectedTab = "Approved Work" }
-                )
-            } else {
-                TalentDetailsList(
-                    selectedTab = selectedTab,
-                    pendingApps = pendingApps,
-                    approvedApps = approvedApps
-                )
+            Box(modifier = Modifier.weight(1f)) {
+                if (selectedTab == "Summary") {
+                    TalentSummary(
+                        userName = userName,
+                        pendingCount = pendingApps.size,
+                        approvedCount = approvedApps.size,
+                        onFindWork = { onNavigate("NearbyJobs") },
+                        onViewRaised = { selectedTab = "Raised Requests" },
+                        onViewApproved = { selectedTab = "Approved Work" },
+                        onProfileClick = onProfileClick
+                    )
+                } else {
+                    TalentDetailsList(
+                        selectedTab = selectedTab,
+                        pendingApps = pendingApps,
+                        approvedApps = approvedApps
+                    )
+                }
             }
             RozGaadiFooter(showBranding = false, modifier = Modifier.padding(bottom = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun ProfileIconButton(userName: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp), shadowElevation = 4.dp) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = userName.take(1).uppercase(), 
-                    style = MaterialTheme.typography.titleSmall, 
-                    fontWeight = FontWeight.Bold, 
-                    color = Color.White
-                )
-            }
         }
     }
 }
@@ -129,32 +116,138 @@ private fun TalentSummary(
     approvedCount: Int,
     onFindWork: () -> Unit,
     onViewRaised: () -> Unit,
-    onViewApproved: () -> Unit
+    onViewApproved: () -> Unit,
+    onProfileClick: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-        SectionHeader("MY ACCOUNT")
+    val greeting = remember {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        when (hour) {
+            in 5..11 -> "Good Morning"
+            in 12..16 -> "Good Afternoon"
+            in 17..20 -> "Good Evening"
+            else -> "Good Night"
+        }
+    }
+    
+    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets10.lottiefiles.com/packages/lf20_96bovdur.json"))
+    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
+
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).fillMaxWidth()) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), 
+            modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(32.dp), 
             color = MaterialTheme.colorScheme.surface, 
             shadowElevation = 8.dp, 
             border = androidx.compose.foundation.BorderStroke(1.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)))
         ) {
             Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), Color.Transparent)))) {
-                Column(modifier = Modifier.padding(28.dp)) {
-                    Text("Ready to Work,", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(userName, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-1).sp)
+                Row(
+                    modifier = Modifier.padding(28.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "$greeting,", 
+                                style = MaterialTheme.typography.titleMedium, 
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            LottieAnimation(
+                                composition = composition,
+                                progress = { progress },
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Text(
+                            text = when(greeting) {
+                                "Good Morning" -> "Ready to showcase your skills today?"
+                                "Good Afternoon" -> "Keep up the great work!"
+                                "Good Evening" -> "Reviewing today's progress?"
+                                else -> "Rest well, new opportunities await!"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(userName, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-1).sp)
+                    }
+                    
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clickable { onProfileClick() },
+                        shadowElevation = 6.dp,
+                        border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = userName.take(1).uppercase(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White
+                            )
+                        }
+                    }
                 }
             }
         }
         
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+        QuickInsightCard(pendingCount)
+        
+        Spacer(modifier = Modifier.height(24.dp))
         SectionHeader("WORKER DASHBOARD")
         Spacer(modifier = Modifier.height(12.dp))
         
         SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, onFindWork)
         SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), onViewRaised)
         SummaryTile("Approved Work ($approvedCount)", "Your confirmed upcoming projects", Icons.Default.CheckCircle, Color(0xFF10B981), onViewApproved)
+    }
+}
+
+@Composable
+private fun QuickInsightCard(pendingCount: Int) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f))
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                }
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = if (pendingCount > 0) "You have $pendingCount active applications." else "No active applications right now.",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Keep applying to increase your chances!",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

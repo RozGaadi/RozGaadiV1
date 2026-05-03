@@ -8,10 +8,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.*
 import com.example.myapplication.model.api.ApplicationStatus
 import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
@@ -59,51 +62,35 @@ fun RecruitHubContent(
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-        },
-        actions = {
-            ProfileIconButton(userName, onProfileClick)
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (selectedTab == "Summary") {
-                RecruitSummary(
-                    userName = userName,
-                    activePostsCount = myJobs.size,
-                    receivedRequestsCount = pendingApps.size,
-                    approvedRequestsCount = approvedApps.size,
-                    onPostNew = onPostNewClick,
-                    onViewActive = { selectedTab = "Active Postings" },
-                    onViewReceived = { selectedTab = "Received Interests" },
-                    onViewApproved = { selectedTab = "Approved Hires" }
-                )
-            } else {
-                RecruitDetailsList(
-                    selectedTab = selectedTab,
-                    myJobs = myJobs,
-                    pendingApps = pendingApps,
-                    approvedApps = approvedApps,
-                    onEditJob = onEditJob,
-                    onDeleteJob = onDeleteJob,
-                    onUpdateApplicationStatus = onUpdateApplicationStatus
-                )
+            Box(modifier = Modifier.weight(1f)) {
+                if (selectedTab == "Summary") {
+                    RecruitSummary(
+                        userName = userName,
+                        activePostsCount = myJobs.size,
+                        receivedRequestsCount = pendingApps.size,
+                        approvedRequestsCount = approvedApps.size,
+                        onPostNew = onPostNewClick,
+                        onViewActive = { selectedTab = "Active Postings" },
+                        onViewReceived = { selectedTab = "Received Interests" },
+                        onViewApproved = { selectedTab = "Approved Hires" },
+                        onProfileClick = onProfileClick
+                    )
+                } else {
+                    RecruitDetailsList(
+                        selectedTab = selectedTab,
+                        myJobs = myJobs,
+                        pendingApps = pendingApps,
+                        approvedApps = approvedApps,
+                        onEditJob = onEditJob,
+                        onDeleteJob = onDeleteJob,
+                        onUpdateApplicationStatus = onUpdateApplicationStatus
+                    )
+                }
             }
             RozGaadiFooter(showBranding = false, modifier = Modifier.padding(bottom = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun ProfileIconButton(userName: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.padding(end = 12.dp)) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp), shadowElevation = 4.dp) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = userName.take(1).uppercase(), 
-                    style = MaterialTheme.typography.titleSmall, 
-                    fontWeight = FontWeight.Bold, 
-                    color = Color.White
-                )
-            }
         }
     }
 }
@@ -154,26 +141,93 @@ private fun RecruitSummary(
     onPostNew: () -> Unit,
     onViewActive: () -> Unit,
     onViewReceived: () -> Unit,
-    onViewApproved: () -> Unit
+    onViewApproved: () -> Unit,
+    onProfileClick: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-        SectionHeader("MY ACCOUNT")
+    val greeting = remember {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        when (hour) {
+            in 5..11 -> "Good Morning"
+            in 12..16 -> "Good Afternoon"
+            in 17..20 -> "Good Evening"
+            else -> "Good Night"
+        }
+    }
+    
+    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets10.lottiefiles.com/packages/lf20_96bovdur.json"))
+    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
+
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).fillMaxWidth()) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), 
+            modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(32.dp), 
             color = MaterialTheme.colorScheme.surface, 
             shadowElevation = 8.dp, 
             border = androidx.compose.foundation.BorderStroke(1.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)))
         ) {
             Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), Color.Transparent)))) {
-                Column(modifier = Modifier.padding(28.dp)) {
-                    Text("Welcome Back,", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    Text(userName, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-1).sp)
+                Row(
+                    modifier = Modifier.padding(28.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "$greeting,", 
+                                style = MaterialTheme.typography.titleSmall, 
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            LottieAnimation(
+                                composition = composition,
+                                progress = { progress },
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Text(
+                            text = when(greeting) {
+                                "Good Morning" -> "Let's find the best talent today!"
+                                "Good Afternoon" -> "Hiring for your next big project?"
+                                "Good Evening" -> "Reviewing candidate interests?"
+                                else -> "Planning your tomorrow's workforce?"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(userName, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-1).sp)
+                    }
+                    
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clickable { onProfileClick() },
+                        shadowElevation = 6.dp,
+                        border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = userName.take(1).uppercase(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White
+                            )
+                        }
+                    }
                 }
             }
         }
         
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+        QuickHiringInsight(receivedRequestsCount)
+        
+        Spacer(modifier = Modifier.height(24.dp))
         SectionHeader("HIRING WORKFLOW")
         Spacer(modifier = Modifier.height(12.dp))
         
@@ -181,6 +235,45 @@ private fun RecruitSummary(
         SummaryTile("My Active Postings ($activePostsCount)", "Manage your existing job listings", Icons.Default.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
         SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), onViewReceived)
         SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), onViewApproved)
+    }
+}
+
+@Composable
+private fun QuickHiringInsight(pendingCount: Int) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Filled.TrendingUp, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                }
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = if (pendingCount > 0) "$pendingCount workers are interested in your posts!" else "No new interests yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "A quick response helps you hire faster.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 
