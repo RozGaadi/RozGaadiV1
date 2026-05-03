@@ -37,12 +37,14 @@ class FirebaseJobRepository : JobRepository {
             .equalTo(searchCity)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    val jobs = mutableListOf<Job>()
-                    snapshot.children.forEach { child ->
-                        child.getValue(Job::class.java)?.let { jobs.add(it) }
+                    kotlin.concurrent.thread {
+                        val jobs = mutableListOf<Job>()
+                        snapshot.children.forEach { child ->
+                            child.getValue(Job::class.java)?.let { jobs.add(it) }
+                        }
+                        Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs in $searchCity")
+                        onResult(jobs)
                     }
-                    Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs in $searchCity")
-                    onResult(jobs)
                 }
 
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -63,12 +65,15 @@ class FirebaseJobRepository : JobRepository {
             .equalTo(providerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    val jobs = mutableListOf<Job>()
-                    snapshot.children.forEach { child ->
-                        child.getValue(Job::class.java)?.let { jobs.add(it) }
+                    kotlin.concurrent.thread {
+                        val jobs = mutableListOf<Job>()
+                        snapshot.children.forEach { child ->
+                            child.getValue(Job::class.java)?.let { jobs.add(it) }
+                        }
+                        Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs for provider $providerId")
+                        // Post back to main thread or just call callback (it's already on worker thread if we used thread {})
+                        onResult(jobs)
                     }
-                    Log.d("FirebaseJobRepository", "Found ${jobs.size} jobs for provider $providerId")
-                    onResult(jobs)
                 }
 
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
@@ -104,11 +109,13 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("jobId").equalTo(jobId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    val apps = mutableListOf<JobApplication>()
-                    snapshot.children.forEach { child ->
-                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    kotlin.concurrent.thread {
+                        val apps = mutableListOf<JobApplication>()
+                        snapshot.children.forEach { child ->
+                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                        }
+                        onResult(apps)
                     }
-                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
@@ -120,11 +127,13 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("providerId").equalTo(providerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    val apps = mutableListOf<JobApplication>()
-                    snapshot.children.forEach { child ->
-                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    kotlin.concurrent.thread {
+                        val apps = mutableListOf<JobApplication>()
+                        snapshot.children.forEach { child ->
+                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                        }
+                        onResult(apps)
                     }
-                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
@@ -136,11 +145,13 @@ class FirebaseJobRepository : JobRepository {
         applicationsRef.orderByChild("workerId").equalTo(workerId)
             .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
                 override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
-                    val apps = mutableListOf<JobApplication>()
-                    snapshot.children.forEach { child ->
-                        child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                    kotlin.concurrent.thread {
+                        val apps = mutableListOf<JobApplication>()
+                        snapshot.children.forEach { child ->
+                            child.getValue(JobApplication::class.java)?.let { apps.add(it) }
+                        }
+                        onResult(apps)
                     }
-                    onResult(apps)
                 }
                 override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
                     onResult(emptyList())
