@@ -31,18 +31,27 @@ fun RoleSelectionContent(
     onProfileClick: () -> Unit
 ) {
     val context = LocalContext.current
+    var showHelpDialog by remember { mutableStateOf(false) }
+    
     val onWorkerHomeClick = remember(onNavigate) { { onNavigate("WorkerHome") } }
     val onProviderHomeClick = remember(onNavigate) { { onNavigate("ProviderHome") } }
     val onLanguageSelectionClick = remember(context) { 
-        { Toast.makeText(context, "Future feature implementation: Language Selection", Toast.LENGTH_SHORT).show() } 
+        { Toast.makeText(context, "Translation system coming soon! Switch between English and Hindi.", Toast.LENGTH_SHORT).show() } 
     }
     val onVoiceSearchClick = remember(context) { 
-        { Toast.makeText(context, "Future feature implementation: Voice Search", Toast.LENGTH_SHORT).show() } 
+        { Toast.makeText(context, "Voice Search is being trained for local dialects. Stay tuned!", Toast.LENGTH_SHORT).show() } 
+    }
+
+    if (showHelpDialog) {
+        HelpDialog(onDismiss = { showHelpDialog = false })
     }
 
     RozGaadiScreen(
         title = "My RozGaadi",
         actions = {
+            IconButton(onClick = { showHelpDialog = true }) {
+                Icon(Icons.Default.HelpOutline, contentDescription = "Help", tint = MaterialTheme.colorScheme.primary)
+            }
             TextButton(
                 onClick = onLanguageSelectionClick,
                 modifier = Modifier.padding(end = 4.dp)
@@ -246,4 +255,46 @@ private fun SectionHeader(title: String) {
         modifier = Modifier.padding(start = 8.dp),
         letterSpacing = 1.sp
     )
+}
+
+@Composable
+private fun HelpDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("New to RozGaadi?", fontWeight = FontWeight.Bold)
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                HelpItem(
+                    title = "Hunar (Skills)",
+                    desc = "Are you looking for work? Switch to 'Earn' to find jobs based on your skills."
+                )
+                HelpItem(
+                    title = "Avsar (Opportunities)",
+                    desc = "Do you have work to give? Switch to 'Hire' to post jobs and find talent."
+                )
+                HelpItem(
+                    title = "Smart Search",
+                    desc = "Use the microphone icon to search for jobs or workers using your voice."
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("GOT IT") }
+        },
+        shape = RoundedCornerShape(28.dp)
+    )
+}
+
+@Composable
+private fun HelpItem(title: String, desc: String) {
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

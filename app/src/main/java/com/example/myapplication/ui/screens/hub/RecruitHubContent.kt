@@ -55,7 +55,7 @@ fun RecruitHubContent(
     }
 
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub" else selectedTab },
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab },
         navigationIcon = {
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -165,6 +165,9 @@ private fun RecruitSummary(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.primary
         )
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        ProTipCard("Adding a fair daily wage (₹) helps you find skilled workers much faster!")
         
         Spacer(modifier = Modifier.height(24.dp))
         SectionHeader("HIRING WORKFLOW")

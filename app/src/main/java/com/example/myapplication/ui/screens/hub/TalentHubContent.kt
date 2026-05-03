@@ -48,7 +48,7 @@ fun TalentHubContent(
     }
 
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub" else selectedTab },
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub (Earning)" else selectedTab },
         navigationIcon = {
             IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -139,6 +139,9 @@ private fun TalentSummary(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.secondary
         )
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        ProTipCard("A complete profile with a phone number gets you 3x more job interests!")
         
         Spacer(modifier = Modifier.height(24.dp))
         SectionHeader("WORKER DASHBOARD")
