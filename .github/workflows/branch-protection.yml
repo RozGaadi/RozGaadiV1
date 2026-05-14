@@ -1,0 +1,31 @@
+name: Configure Branch Protection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  configure-protection:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure branch protection for main branch
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.repos.updateBranchProtection({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'main',
+              required_status_checks: null,
+              enforce_admins: true,
+              required_pull_request_reviews: {
+                required_approving_review_count: 1,
+                dismiss_stale_reviews: false,
+                require_code_owner_reviews: false,
+                require_last_push_approval: false
+              },
+              restrictions: null,
+              required_linear_history: false,
+              allow_force_pushes: false,
+              allow_deletions: false
+            });
+            console.log('Branch protection configured: Require 1 approval before merging PRs');
