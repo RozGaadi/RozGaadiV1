@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.utils
+package com.rozgaadi.ui.utils
 
 import org.junit.Assert.*
 import org.junit.Test

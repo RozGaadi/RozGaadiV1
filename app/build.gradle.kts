@@ -67,15 +67,15 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.setSrcDirs(listOf("src"))
-            manifest.srcFile("src/AndroidManifest.xml")
-            res.setSrcDirs(listOf("src/res"))
+            java.srcDirs("src/main/kotlin")
+            manifest.srcFile("src/main/AndroidManifest.xml")
+            res.srcDirs("src/main/res")
         }
         getByName("test") {
-            java.setSrcDirs(listOf("test/unit"))
+            java.srcDirs("test/unit")
         }
         getByName("androidTest") {
-            java.setSrcDirs(listOf("test/android"))
+            java.srcDirs("test/android")
         }
     }
 }

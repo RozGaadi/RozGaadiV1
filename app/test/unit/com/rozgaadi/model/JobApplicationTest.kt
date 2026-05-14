@@ -1,6 +1,6 @@
-package com.example.myapplication.model
+package com.rozgaadi.model
 
-import com.example.myapplication.model.impl.JobApplication
+import com.rozgaadi.model.impl.JobApplication
 import org.junit.Assert.*
 import org.junit.Test
 

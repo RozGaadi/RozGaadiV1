@@ -1,8 +1,8 @@
-package com.example.myapplication.viewmodel
+package com.rozgaadi.viewmodel
 
-import com.example.myapplication.model.impl.User
-import com.example.myapplication.repository.api.AuthRepository
-import com.example.myapplication.viewmodel.impl.AuthViewModel
+import com.rozgaadi.model.impl.User
+import com.rozgaadi.repository.api.AuthRepository
+import com.rozgaadi.viewmodel.impl.AuthViewModel
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test

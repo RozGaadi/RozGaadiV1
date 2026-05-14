@@ -1,9 +1,9 @@
-package com.example.myapplication.model
+package com.rozgaadi.model
 
-import com.example.myapplication.model.impl.Job
-import com.example.myapplication.model.impl.FarmingJob
-import com.example.myapplication.model.impl.ElectricianJob
-import com.example.myapplication.model.impl.ConstructionJob
+import com.rozgaadi.model.impl.Job
+import com.rozgaadi.model.impl.FarmingJob
+import com.rozgaadi.model.impl.ElectricianJob
+import com.rozgaadi.model.impl.ConstructionJob
 import org.junit.Assert.*
 import org.junit.Test
 
