@@ -53,6 +53,7 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
     
     RecruitHubContent(
         userName = authViewModel.currentUserName,
+        userCity = jobViewModel.userCity,
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
@@ -63,6 +64,7 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         onUpdateApplicationStatus = onUpdateStatus,
         onPostNewClick = onPostNewClick,
         onProfileClick = onProfileClick,
+        onChangeLocation = { onNavigate("LocationCapture") },
         onViewWorkerProfile = onViewWorkerProfile,
         onBack = onBack
     )

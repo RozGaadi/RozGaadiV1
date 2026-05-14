@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,7 +9,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,8 +26,11 @@ import com.airbnb.lottie.compose.*
 import java.util.Calendar
 
 @Composable
-fun StatItem(label: String, value: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+fun StatItem(label: String, value: String, color: Color, onClick: (() -> Unit)? = null) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    ) {
         Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = color)
         Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
     }
@@ -32,7 +39,8 @@ fun StatItem(label: String, value: String, color: Color) {
 @Composable
 fun AnalyticsSnapshotCard(
     title: String,
-    stats: List<Triple<String, String, Color>>
+    stats: List<Triple<String, String, Color>>,
+    onStatClick: List<(() -> Unit)?>? = null
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -54,7 +62,12 @@ fun AnalyticsSnapshotCard(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 stats.forEachIndexed { index, stat ->
-                    StatItem(label = stat.first, value = stat.second, color = stat.third)
+                    StatItem(
+                        label = stat.first, 
+                        value = stat.second, 
+                        color = stat.third,
+                        onClick = onStatClick?.getOrNull(index)
+                    )
                     if (index < stats.size - 1) {
                         VerticalDivider(
                             modifier = Modifier
@@ -66,6 +79,36 @@ fun AnalyticsSnapshotCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun LocationChip(city: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+        contentColor = MaterialTheme.colorScheme.primary
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(14.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = city.ifBlank { "Set Location" },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = "Edit",
+                modifier = Modifier.size(12.dp),
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+            )
         }
     }
 }
@@ -183,15 +226,55 @@ fun ProTipCard(text: String) {
 }
 
 @Composable
-fun SummaryTile(title: String, subtitle: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
+fun SummaryTile(
+    title: String, 
+    subtitle: String, 
+    icon: ImageVector, 
+    color: Color, 
+    isHighlighted: Boolean = false,
+    onClick: () -> Unit
+) {
+    // Pulse between a light and slightly darker version of the theme color
+    // This avoids flickering back to the white surface color
+    val highlightColor by animateColorAsState(
+        targetValue = if (isHighlighted) color.copy(alpha = 0.25f) else color.copy(alpha = 0.05f),
+        animationSpec = if (isHighlighted) {
+            infiniteRepeatable(
+                animation = tween(800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            )
+        } else {
+            tween(300)
+        },
+        label = "tileHighlight"
+    )
+
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 6.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.2f))
+        color = MaterialTheme.colorScheme.surface, // Base color remains stable
+        shadowElevation = if (isHighlighted) 12.dp else 6.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            width = if (isHighlighted) 2.dp else 1.dp, 
+            color = if (isHighlighted) color else color.copy(alpha = 0.2f)
+        )
     ) {
-        Box(modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.05f), Color.Transparent)))) {
+        // Use the pulsing color in the overlay box to avoid "white" flicker
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            if (isHighlighted) highlightColor else color.copy(alpha = 0.05f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        ) {
             Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(modifier = Modifier.size(52.dp), shape = RoundedCornerShape(14.dp), color = color.copy(alpha = 0.15f)) {
                     Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = color, modifier = Modifier.size(24.dp)) }

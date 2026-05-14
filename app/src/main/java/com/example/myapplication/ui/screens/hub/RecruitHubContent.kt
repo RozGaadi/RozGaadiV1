@@ -2,16 +2,16 @@ package com.example.myapplication.ui.screens.hub
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -19,9 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,11 +28,22 @@ import com.example.myapplication.model.api.ApplicationStatus
 import com.example.myapplication.model.impl.Job
 import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.*
-import com.example.myapplication.ui.utils.JobUiProvider
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * RecruitTile enum defines the different sections of the Hiring Dashboard.
+ * This follows the SOLID Open/Closed Principle - new tiles can be added here
+ * without modifying the core navigation logic.
+ */
+private enum class RecruitTile {
+    None, Create, MyPosts, ReceivedInterests, ApprovedHires
+}
 
 @Composable
 fun RecruitHubContent(
     userName: String,
+    userCity: String,
     isLoading: Boolean,
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
@@ -45,12 +54,12 @@ fun RecruitHubContent(
     onUpdateApplicationStatus: (String, String, String) -> Unit,
     onPostNewClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onChangeLocation: () -> Unit,
     onViewWorkerProfile: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf("Summary") }
     
-    // Optimization: These are still needed for the list views, but we use pre-calculated counts for the summary
     val pendingApps = remember(jobApplications) { 
         jobApplications.values.flatten().filter { it.status == "Pending" } 
     }
@@ -60,6 +69,21 @@ fun RecruitHubContent(
     
     val activeJobs = remember(myJobs) { myJobs.filter { it.status == "Open" } }
     val filledJobs = remember(myJobs) { myJobs.filter { it.status == "Filled" } }
+
+    // RAII: State management for tile highlighting
+    var highlightedTile by remember { mutableStateOf(RecruitTile.None) }
+
+    LaunchedEffect(highlightedTile) {
+        if (highlightedTile != RecruitTile.None) {
+            delay(3000)
+            highlightedTile = RecruitTile.None
+        }
+    }
+
+    // SOLID: SRP - Internal navigation handler for the Hub tabs
+    BackHandler(enabled = selectedTab != "Summary") {
+        selectedTab = "Summary"
+    }
 
     RozGaadiScreen(
         title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab },
@@ -74,15 +98,19 @@ fun RecruitHubContent(
                 if (selectedTab == "Summary") {
                     RecruitSummary(
                         userName = userName,
+                        userCity = userCity,
                         activePostsCount = activeJobs.size,
                         receivedRequestsCount = pendingAppsCount,
                         approvedRequestsCount = approvedAppsCount,
                         totalPostsCount = myJobs.size,
+                        highlightedTile = highlightedTile,
                         onPostNew = onPostNewClick,
                         onViewActive = { selectedTab = "My Postings" },
                         onViewReceived = { selectedTab = "Received Interests" },
                         onViewApproved = { selectedTab = "Approved Hires" },
-                        onProfileClick = onProfileClick
+                        onHighlightTile = { highlightedTile = it },
+                        onProfileClick = onProfileClick,
+                        onChangeLocation = onChangeLocation
                     )
                 } else {
                     RecruitDetailsList(
@@ -173,18 +201,26 @@ private fun RecruitDetailsList(
     }
 }
 
+/**
+ * RecruitSummary follows SRP by only handling the dashboard overview layout.
+ * It uses RAII-friendly rememberLazyListState to handle scrolling.
+ */
 @Composable
 private fun RecruitSummary(
     userName: String,
+    userCity: String,
     activePostsCount: Int,
     receivedRequestsCount: Int,
     approvedRequestsCount: Int,
     totalPostsCount: Int,
+    highlightedTile: RecruitTile,
     onPostNew: () -> Unit,
     onViewActive: () -> Unit,
     onViewReceived: () -> Unit,
     onViewApproved: () -> Unit,
-    onProfileClick: () -> Unit
+    onHighlightTile: (RecruitTile) -> Unit,
+    onProfileClick: () -> Unit,
+    onChangeLocation: () -> Unit
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greetingSubtext = when (hour) {
@@ -194,34 +230,64 @@ private fun RecruitSummary(
         else -> "Planning your tomorrow's workforce?"
     }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).fillMaxWidth()) {
-        HubWelcomeCard(
-            userName = userName,
-            greetingSubtext = greetingSubtext,
-            onProfileClick = onProfileClick
-        )
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        AnalyticsSnapshotCard(
-            title = "Hiring Analytics",
-            stats = listOf(
-                Triple("Open Posts", activePostsCount.toString(), MaterialTheme.colorScheme.primary),
-                Triple("Interests", receivedRequestsCount.toString(), Color(0xFFF59E0B)),
-                Triple("Hired", approvedRequestsCount.toString(), Color(0xFF10B981))
-            )
-        )
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
-        Spacer(modifier = Modifier.height(24.dp))
-        ProTipCard("Adding a fair daily wage (₹) helps you find skilled workers much faster!")
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).fillMaxWidth()
+    ) {
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            HubWelcomeCard(
+                userName = userName,
+                greetingSubtext = greetingSubtext,
+                onProfileClick = onProfileClick
+            )
+        }
         
-        Spacer(modifier = Modifier.height(24.dp))
-        SectionHeader("HIRING WORKFLOW")
-        Spacer(modifier = Modifier.height(12.dp))
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+        item { LocationChip(city = userCity, onClick = onChangeLocation) }
         
-        SummaryTile("Create New Avsar", "Find talent for your next work project", Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, onPostNew)
-        SummaryTile("My Posts ($totalPostsCount)", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, onViewActive)
-        SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), onViewReceived)
-        SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), onViewApproved)
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item {
+            AnalyticsSnapshotCard(
+                title = "Hiring Analytics",
+                stats = listOf(
+                    Triple("Open Posts", activePostsCount.toString(), MaterialTheme.colorScheme.primary),
+                    Triple("Interests", receivedRequestsCount.toString(), Color(0xFFF59E0B)),
+                    Triple("Hired", approvedRequestsCount.toString(), Color(0xFF10B981))
+                ),
+                onStatClick = listOf(
+                    { 
+                        onHighlightTile(RecruitTile.MyPosts)
+                        scope.launch { listState.animateScrollToItem(10) } 
+                    },
+                    { 
+                        onHighlightTile(RecruitTile.ReceivedInterests)
+                        scope.launch { listState.animateScrollToItem(11) } 
+                    },
+                    { 
+                        onHighlightTile(RecruitTile.ApprovedHires)
+                        scope.launch { listState.animateScrollToItem(12) } 
+                    }
+                )
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { ProTipCard("Adding a fair daily wage (₹) helps you find skilled workers much faster!") }
+        
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { SectionHeader("HIRING WORKFLOW") }
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+        
+        item { SummaryTile("Create New Avsar", "Find talent for your next work project", Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == RecruitTile.Create, onClick = onPostNew) }
+        item { SummaryTile("My Posts ($totalPostsCount)", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, isHighlighted = highlightedTile == RecruitTile.MyPosts, onClick = onViewActive) }
+        item { SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), isHighlighted = highlightedTile == RecruitTile.ReceivedInterests, onClick = onViewReceived) }
+        item { SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), isHighlighted = highlightedTile == RecruitTile.ApprovedHires, onClick = onViewApproved) }
+        
+        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 }
 

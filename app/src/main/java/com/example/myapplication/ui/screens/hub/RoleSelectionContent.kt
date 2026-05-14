@@ -27,6 +27,7 @@ import com.example.myapplication.ui.components.*
 @Composable
 fun RoleSelectionContent(
     userName: String,
+    userCity: String,
     earnBadgeCount: Int = 0,
     hireBadgeCount: Int = 0,
     onNavigate: (String) -> Unit,
@@ -35,6 +36,7 @@ fun RoleSelectionContent(
     val context = LocalContext.current
     var showHelpDialog by remember { mutableStateOf(false) }
     
+    val onLocationClick = remember(onNavigate) { { onNavigate("LocationCapture") } }
     val onWorkerHomeClick = remember(onNavigate) { { onNavigate("WorkerHome") } }
     val onProviderHomeClick = remember(onNavigate) { { onNavigate("ProviderHome") } }
     val onLanguageSelectionClick = remember(context) { 
@@ -140,6 +142,10 @@ fun RoleSelectionContent(
                                             color = MaterialTheme.colorScheme.onSurface,
                                             letterSpacing = (-1).sp
                                         )
+                                        
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        
+                                        LocationChip(city = userCity, onClick = onLocationClick)
                                     }
                                     
                                     Surface(
