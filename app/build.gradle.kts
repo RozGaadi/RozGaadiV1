@@ -31,7 +31,7 @@ kover {
 }
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "com.rozgaadi"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -39,7 +39,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.rozgaadi"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
@@ -63,6 +63,20 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+
+    sourceSets {
+        getByName("main") {
+            java.setSrcDirs(listOf("src"))
+            manifest.srcFile("src/AndroidManifest.xml")
+            res.setSrcDirs(listOf("src/res"))
+        }
+        getByName("test") {
+            java.setSrcDirs(listOf("test/unit"))
+        }
+        getByName("androidTest") {
+            java.setSrcDirs(listOf("test/android"))
+        }
     }
 }
 
