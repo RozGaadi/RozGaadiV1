@@ -42,17 +42,24 @@ To build the project manually from the command line, use the Gradle wrapper:
 - **Run Coverage Report**: `./gradlew koverHtmlReportDebug` (Report at `app/build/reports/kover/htmlDebug/index.html`)
 - **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
 
-### 📊 Baseline Coverage Metrics (2024-05-24)
-| Metric | Covered | Total | Percentage |
-| :--- | :--- | :--- | :--- |
-| **Line Coverage** | 290 | 3,820 | **7.59%** |
-| **Branch Coverage** | 62 | 1,517 | **4.09%** |
-| **Instruction Coverage** | 2,740 | 43,693 | **6.27%** |
+### 📊 Detailed Code Coverage (Baseline: 2024-05-24)
 
-**Package Breakdown:**
-- `viewmodel.impl`: **84.0%** Line Coverage (231/275)
-- `model.impl`: **98.0%** Line Coverage (51/52)
-- `repository.impl` & `ui.screens`: Initial instrumentation pending.
+**Overall Coverage Summary**
+| Package | Class, % | Method, % | Branch, % | Line, % | Instruction, % |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| all classes | 13.8% (12/87) | 7% (52/744) | **4.1%** (62/1517) | **7.6%** (290/3820) | 6.3% (2740/43693) |
+
+**Coverage Breakdown**
+| Package | Branch, % | Line, % |
+| :--- | :--- | :--- |
+| `model.impl` | **66.7%** (2/3) | **98.1%** (51/52) |
+| `viewmodel.impl` | **56.9%** (58/102) | **84%** (231/275) |
+| `ui.utils` | 10% (2/20) | 11.8% (8/68) |
+| `repository.impl` | 0% | 0% |
+| `ui.screens.*` | 0% | 0% |
+| `ui.theme` | 0% | 0% |
+
+> **Note**: High priority is placed on maintaining >80% Line Coverage for `viewmodel.impl` and `model.impl`. UI and Repository layers are currently being instrumented.
 
 ### 3. Artifact Locations
 - **Debug APK**: `app/build/outputs/apk/debug/app-debug.apk`
