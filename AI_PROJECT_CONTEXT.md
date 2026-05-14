@@ -24,6 +24,34 @@ This file serves as a persistent context record for AI assistants and developers
 
 ---
 
+## 🛠 Build & Test Instructions
+
+### 1. Manual Build (CLI)
+To build the project manually from the command line, use the Gradle wrapper:
+- **Build Debug APK**: `./gradlew assembleDebug`
+- **Clean & Build**: `./gradlew clean assembleDebug`
+
+### 2. Running Tests
+- **Run Unit Tests**: `./gradlew test` (or `./gradlew :app:testDebugUnitTest`)
+- **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
+
+### 3. Artifact Locations
+- **Debug APK**: `app/build/outputs/apk/debug/app-debug.apk`
+- **Unit Test Reports**: `app/build/reports/tests/testDebugUnitTest/index.html` (Open in a browser to see detailed results)
+- **Unit Test Binaries**: The compiled test classes are located in `app/build/intermediates/javac/debugUnitTest/` or `app/build/tmp/kotlin-classes/debugUnitTest/`.
+
+### 4. Reference Example
+If you want to run only a specific test class:
+```bash
+./gradlew :app:testDebugUnitTest --tests "com.example.myapplication.viewmodel.JobViewModelTest"
+```
+To run tests and open the report automatically (macOS):
+```bash
+./gradlew :app:testDebugUnitTest && open app/build/reports/tests/testDebugUnitTest/index.html
+```
+
+---
+
 ## 🎨 UI/UX Conventions
 - **Interactive Analytics**: Dashboard analytics numbers should not just be static; they should act as shortcuts that scroll the user to the corresponding action tile.
 - **Visual Feedback**: Interactive elements that are not immediately obvious should include icons (e.g., Edit pencil for location chips) and animations (pulsing/blinking) to guide the user.
