@@ -20,6 +20,7 @@ This file serves as a persistent context record for AI assistants and developers
 
 ### 4. Quality Assurance
 - **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/src/test`.
+- **Code Coverage**: Tracked via Kover. Aim for **>80% Line Coverage** on all new ViewModel logic.
 - **Pre-Push Requirement**: Always run `./gradlew test` before pushing any changes to ensure no regressions are introduced.
 
 ---
@@ -38,7 +39,27 @@ To build the project manually from the command line, use the Gradle wrapper:
 
 ### 2. Running Tests
 - **Run Unit Tests**: `./gradlew test` (or `./gradlew :app:testDebugUnitTest`)
+- **Run Coverage Report**: `./gradlew koverHtmlReportDebug` (Report at `app/build/reports/kover/htmlDebug/index.html`)
 - **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
+
+### 📊 Detailed Code Coverage (Baseline: 2024-05-24)
+
+**Overall Coverage Summary**
+| Package | Class, % | Method, % | Branch, % | Line, % | Instruction, % |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| all classes | 13.8% (12/87) | 7% (52/744) | **4.1%** (62/1517) | **7.6%** (290/3820) | 6.3% (2740/43693) |
+
+**Coverage Breakdown**
+| Package | Branch, % | Line, % |
+| :--- | :--- | :--- |
+| `model.impl` | **66.7%** (2/3) | **98.1%** (51/52) |
+| `viewmodel.impl` | **56.9%** (58/102) | **84%** (231/275) |
+| `ui.utils` | 10% (2/20) | 11.8% (8/68) |
+| `repository.impl` | 0% | 0% |
+| `ui.screens.*` | 0% | 0% |
+| `ui.theme` | 0% | 0% |
+
+> **Note**: High priority is placed on maintaining >80% Line Coverage for `viewmodel.impl` and `model.impl`. UI and Repository layers are currently being instrumented.
 
 ### 3. Artifact Locations
 - **Debug APK**: `app/build/outputs/apk/debug/app-debug.apk`
@@ -65,6 +86,11 @@ To run tests and open the report automatically (macOS):
 ---
 
 ## 📝 Change Log (Recent Updates)
+
+### [Feature/Code-Coverage] - 2024-05-24
+- **Code Coverage**: Integrated Kotlinx Kover for automated code coverage reporting.
+- **CI/CD**: Updated GitHub Actions pipeline to generate XML/HTML coverage reports.
+- **PR Feedback**: Added JaCoCo-compatible report publishing to PR comments for branch and line coverage visibility.
 
 ### [Feature/Unit-Tests] - 2024-05-23
 - **Unit Testing**: Implemented initial unit test suite for `AuthViewModel`, `JobViewModel`, and `Job` model.

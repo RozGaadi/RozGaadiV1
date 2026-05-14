@@ -9,6 +9,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
 jobs:
   assemble_build:
     name: "Step 1: 🏗️ Build APK"
@@ -34,6 +39,7 @@ jobs:
       with:
         name: debug-apk
         path: app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 5
 
   run_unit_tests:
     name: "Step 2: 🧪 Unit Tests"
@@ -50,10 +56,10 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Run Unit Tests
+    - name: Run Unit Tests & Generate Coverage
       run: |
         chmod +x gradlew
-        ./gradlew testDebugUnitTest
+        ./gradlew testDebugUnitTest koverXmlReportDebug koverHtmlReportDebug koverLogDebug
 
     - name: Publish Test Report Summary
       uses: mikepenz/action-junit-report@v4
@@ -62,9 +68,64 @@ jobs:
         report_paths: '**/build/test-results/testDebugUnitTest/*.xml'
         check_name: "Unit Test Results"
 
+    - name: Publish Coverage to Job Summary
+      if: always()
+      run: |
+        echo "## 📊 Detailed Code Coverage Report" >> $GITHUB_STEP_SUMMARY
+        echo "| Package | Branch % | Line % |" >> $GITHUB_STEP_SUMMARY
+        echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+        
+        python3 -c "
+        import xml.etree.ElementTree as ET
+        try:
+            tree = ET.parse('app/build/reports/kover/reportDebug.xml')
+            root = tree.getroot()
+            for pkg in root.findall('package'):
+                name = pkg.get('name').replace('/', '.')
+                line_c = pkg.find(\"./counter[@type='LINE']\")
+                branch_c = pkg.find(\"./counter[@type='BRANCH']\")
+                
+                def get_pct(c):
+                    if c is None: return 'N/A'
+                    covered = int(c.get('covered'))
+                    total = covered + int(c.get('missed'))
+                    return f'{covered/total*100:.1f}%' if total > 0 else '100%'
+                
+                print(f'| {name} | {get_pct(branch_c)} | {get_pct(line_c)} |')
+        except Exception as e:
+            print(f'Error parsing coverage: {e}')
+        " >> $GITHUB_STEP_SUMMARY
+        
+        echo \"\" >> $GITHUB_STEP_SUMMARY
+        echo \"### Summary Metrics:\" >> $GITHUB_STEP_SUMMARY
+        echo '```' >> $GITHUB_STEP_SUMMARY
+        ./gradlew :app:koverLogDebug | grep -E \"Line coverage|Branch coverage\" >> $GITHUB_STEP_SUMMARY || true
+        echo '```' >> $GITHUB_STEP_SUMMARY
+
+    - name: Upload Coverage Reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-reports
+        path: |
+          app/build/reports/kover/htmlDebug/
+          app/build/reports/kover/reportDebug.xml
+        retention-days: 5
+
+    - name: Add Coverage PR Comment
+      uses: madrapps/jacoco-report@v1.7.1
+      if: github.event_name == 'pull_request'
+      with:
+        paths: '${{ github.workspace }}/app/build/reports/kover/reportDebug.xml'
+        token: ${{ secrets.GITHUB_TOKEN }}
+        min-coverage-overall: 50
+        title: '📊 Code Coverage Report'
+        update-comment: true
+
     - name: Upload Full Test Reports (HTML)
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: test-reports-html
         path: app/build/reports/tests/testDebugUnitTest/
+        retention-days: 5
