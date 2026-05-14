@@ -2,6 +2,32 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.kover)
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "*Fragment",
+                    "*Fragment$*",
+                    "*Activity",
+                    "*Activity$*",
+                    "*.databinding.*",
+                    "*.BuildConfig",
+                    "*_Factory*",
+                    "*_MembersInjector*",
+                    "*_ViewBinding*",
+                    "*ComposableSingletons*",
+                    "*Preview*",
+                    "*_LifecycleAdapter*",
+                    "*Hilt_*",
+                    "*.Hilt_*"
+                )
+            }
+        }
+    }
 }
 
 android {

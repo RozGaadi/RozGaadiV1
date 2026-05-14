@@ -50,10 +50,10 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Run Unit Tests
+    - name: Run Unit Tests & Generate Coverage
       run: |
         chmod +x gradlew
-        ./gradlew testDebugUnitTest
+        ./gradlew testDebugUnitTest koverXmlReportDebug koverHtmlReportDebug koverLogDebug
 
     - name: Publish Test Report Summary
       uses: mikepenz/action-junit-report@v4
@@ -61,6 +61,25 @@ jobs:
       with:
         report_paths: '**/build/test-results/testDebugUnitTest/*.xml'
         check_name: "Unit Test Results"
+
+    - name: Upload Coverage Reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-reports
+        path: |
+          app/build/reports/kover/htmlDebug/
+          app/build/reports/kover/reportDebug.xml
+
+    - name: Add Coverage PR Comment
+      uses: madrapps/jacoco-report@v1.7.1
+      if: github.event_name == 'pull_request'
+      with:
+        paths: '${{ github.workspace }}/app/build/reports/kover/reportDebug.xml'
+        token: ${{ secrets.GITHUB_TOKEN }}
+        min-coverage-percentage: 50
+        title: '📊 Code Coverage Report'
+        update-comment: true
 
     - name: Upload Full Test Reports (HTML)
       if: always()

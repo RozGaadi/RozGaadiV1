@@ -38,6 +38,7 @@ To build the project manually from the command line, use the Gradle wrapper:
 
 ### 2. Running Tests
 - **Run Unit Tests**: `./gradlew test` (or `./gradlew :app:testDebugUnitTest`)
+- **Run Coverage Report**: `./gradlew koverHtmlReportDebug` (Report at `app/build/reports/kover/htmlDebug/index.html`)
 - **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
 
 ### 3. Artifact Locations
@@ -65,6 +66,11 @@ To run tests and open the report automatically (macOS):
 ---
 
 ## 📝 Change Log (Recent Updates)
+
+### [Feature/Code-Coverage] - 2024-05-24
+- **Code Coverage**: Integrated Kotlinx Kover for automated code coverage reporting.
+- **CI/CD**: Updated GitHub Actions pipeline to generate XML/HTML coverage reports.
+- **PR Feedback**: Added JaCoCo-compatible report publishing to PR comments for branch and line coverage visibility.
 
 ### [Feature/Unit-Tests] - 2024-05-23
 - **Unit Testing**: Implemented initial unit test suite for `AuthViewModel`, `JobViewModel`, and `Job` model.
