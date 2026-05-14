@@ -20,6 +20,7 @@ This file serves as a persistent context record for AI assistants and developers
 
 ### 4. Quality Assurance
 - **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/src/test`.
+- **Code Coverage**: Tracked via Kover. Aim for **>80% Line Coverage** on all new ViewModel logic.
 - **Pre-Push Requirement**: Always run `./gradlew test` before pushing any changes to ensure no regressions are introduced.
 
 ---
@@ -40,6 +41,18 @@ To build the project manually from the command line, use the Gradle wrapper:
 - **Run Unit Tests**: `./gradlew test` (or `./gradlew :app:testDebugUnitTest`)
 - **Run Coverage Report**: `./gradlew koverHtmlReportDebug` (Report at `app/build/reports/kover/htmlDebug/index.html`)
 - **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
+
+### 📊 Baseline Coverage Metrics (2024-05-24)
+| Metric | Covered | Total | Percentage |
+| :--- | :--- | :--- | :--- |
+| **Line Coverage** | 290 | 3,820 | **7.59%** |
+| **Branch Coverage** | 62 | 1,517 | **4.09%** |
+| **Instruction Coverage** | 2,740 | 43,693 | **6.27%** |
+
+**Package Breakdown:**
+- `viewmodel.impl`: **84.0%** Line Coverage (231/275)
+- `model.impl`: **98.0%** Line Coverage (51/52)
+- `repository.impl` & `ui.screens`: Initial instrumentation pending.
 
 ### 3. Artifact Locations
 - **Debug APK**: `app/build/outputs/apk/debug/app-debug.apk`
