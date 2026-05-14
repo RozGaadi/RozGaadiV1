@@ -1,0 +1,39 @@
+# RozGaadi AI Project Context
+
+This file serves as a persistent context record for AI assistants and developers working on the RozGaadi project. It details the project's architectural standards, core patterns, and a history of significant changes.
+
+## 🏗 Architectural Standards
+
+### 1. SOLID Principles
+- **S (SRP)**: Each Screen/Content file handles its own UI logic. Global navigation is handled in `MainActivity.kt`.
+- **O (Open/Closed)**: Dashboard sections and Job types use Enums (`RecruitTile`, `TalentTile`, `JobType`) to allow adding new categories without modifying core logic.
+- **D (Dependency Inversion)**: UI components depend on Interfaces (`IJobViewModel`, `IAuthViewModel`) rather than concrete implementations where possible.
+
+### 2. RAII & Lifecycle Management
+- **Hardware Resources**: All hardware access (Microphone, GPS) must be managed using `DisposableEffect` or `LifecycleEffect` to ensure resources are released.
+- **Coroutines**: Use `rememberCoroutineScope` within Composables to ensure background tasks are cancelled when the user navigates away.
+- **State Cleanup**: Temporary UI states (like highlighting/blinking) should use `LaunchedEffect` with timers for automatic cleanup.
+
+### 3. Navigation Pattern
+- **Standard Native Navigation**: Standard Android "Swipe from edge" back gesture is the primary navigation method.
+- **Back Stack**: Dashboards must manage internal "sub-tabs" (e.g., Summary vs. Details) using `BackHandler` so that a back gesture returns to the Summary view before exiting the Hub.
+
+---
+
+## 🎨 UI/UX Conventions
+- **Interactive Analytics**: Dashboard analytics numbers should not just be static; they should act as shortcuts that scroll the user to the corresponding action tile.
+- **Visual Feedback**: Interactive elements that are not immediately obvious should include icons (e.g., Edit pencil for location chips) and animations (pulsing/blinking) to guide the user.
+- **Design Token**: Default rounded corner radius is `24.dp` for cards and `20.dp` for buttons/inputs to maintain a modern, friendly aesthetic.
+
+---
+
+## 📝 Change Log (Recent Updates)
+
+### [Feature/UI-UX-Refactor-and-Navigation-Fix] - 2024-05-22
+- **Navigation**: Removed Shake-to-Back. Implemented native system BackHandler globally.
+- **Navigation Fix**: Added internal back-stack logic to `TalentHubContent` and `RecruitHubContent`.
+- **Dashboard Interaction**: Implemented smooth scrolling and pulsing "blink" highlight when clicking analytic stats.
+- **Location Setup**: Enhanced the location capture page with Lottie animations and pulsing effects.
+- **SOLID Refactor**: Converted Hub summaries to Enum-based logic for better scalability.
+- **RAII**: Replaced raw threads with Lifecycle-aware Coroutine scopes in `LocationCaptureScreen`.
+- **Consistency**: Added edit icons to all location chips to signal interactivity.
