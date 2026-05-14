@@ -1,4 +1,4 @@
-name: "CI - Build and Test"
+name: "RozGaadi CI Pipeline"
 
 on:
   push:
@@ -7,8 +7,8 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-    name: 🏗️ Assemble Build
+  assemble_build:
+    name: "Step 1: 🏗️ Build APK"
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
@@ -32,10 +32,10 @@ jobs:
         name: debug-apk
         path: app/build/outputs/apk/debug/app-debug.apk
 
-  unit-tests:
-    name: 🧪 Run Unit Tests
+  run_unit_tests:
+    name: "Step 2: 🧪 Unit Tests"
     runs-on: ubuntu-latest
-    needs: build
+    needs: assemble_build
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
     - name: Publish Test Report Summary
       uses: mikepenz/action-junit-report@v4
-      if: always() # always run even if tests fail
+      if: always()
       with:
         report_paths: '**/build/test-results/testDebugUnitTest/*.xml'
         check_name: "Unit Test Results"
