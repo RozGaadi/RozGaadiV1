@@ -2,15 +2,15 @@ package com.example.myapplication.ui.screens.hub
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -18,10 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +26,16 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.model.api.ApplicationStatus
 import com.example.myapplication.model.impl.JobApplication
 import com.example.myapplication.ui.components.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * TalentTile enum defines the different sections of the Worker Dashboard.
+ * Adheres to SOLID Open/Closed principle.
+ */
+private enum class TalentTile {
+    None, FindJobs, RaisedRequests, ApprovedWork
+}
 
 @Composable
 fun TalentHubContent(
@@ -38,6 +45,7 @@ fun TalentHubContent(
     nearbyJobsCount: Int = 0,
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
+    onChangeLocation: () -> Unit,
     onViewProviderProfile: (String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -47,6 +55,21 @@ fun TalentHubContent(
     }
     val approvedApps = remember(myApplications) { 
         myApplications.filter { it.status == "Accepted" } 
+    }
+
+    // RAII: State management for UI effects
+    var highlightedTile by remember { mutableStateOf(TalentTile.None) }
+
+    LaunchedEffect(highlightedTile) {
+        if (highlightedTile != TalentTile.None) {
+            delay(3000)
+            highlightedTile = TalentTile.None
+        }
+    }
+
+    // SOLID: SRP - Internal back stack management
+    BackHandler(enabled = selectedTab != "Summary") {
+        selectedTab = "Summary"
     }
 
     RozGaadiScreen(
@@ -62,13 +85,17 @@ fun TalentHubContent(
                 if (selectedTab == "Summary") {
                     TalentSummary(
                         userName = userName,
+                        userCity = userCity,
                         pendingCount = pendingApps.size,
                         approvedCount = approvedApps.size,
                         nearbyJobsCount = nearbyJobsCount,
+                        highlightedTile = highlightedTile,
                         onFindWork = { onNavigate("NearbyJobs") },
                         onViewRaised = { selectedTab = "Raised Requests" },
                         onViewApproved = { selectedTab = "Approved Work" },
-                        onProfileClick = onProfileClick
+                        onHighlightTile = { highlightedTile = it },
+                        onProfileClick = onProfileClick,
+                        onChangeLocation = onChangeLocation
                     )
                 } else {
                     TalentDetailsList(
@@ -111,16 +138,23 @@ private fun TalentDetailsList(
     }
 }
 
+/**
+ * TalentSummary follows SRP and uses RAII for scroll state management.
+ */
 @Composable
 private fun TalentSummary(
     userName: String,
+    userCity: String,
     pendingCount: Int,
     approvedCount: Int,
     nearbyJobsCount: Int,
+    highlightedTile: TalentTile,
     onFindWork: () -> Unit,
     onViewRaised: () -> Unit,
     onViewApproved: () -> Unit,
-    onProfileClick: () -> Unit
+    onHighlightTile: (TalentTile) -> Unit,
+    onProfileClick: () -> Unit,
+    onChangeLocation: () -> Unit
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greetingSubtext = when (hour) {
@@ -130,33 +164,62 @@ private fun TalentSummary(
         else -> "Rest well, new opportunities await!"
     }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).fillMaxWidth()) {
-        HubWelcomeCard(
-            userName = userName,
-            greetingSubtext = greetingSubtext,
-            onProfileClick = onProfileClick
-        )
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        AnalyticsSnapshotCard(
-            title = "Earning Analytics",
-            stats = listOf(
-                Triple("Openings", nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
-                Triple("Pending", pendingCount.toString(), Color(0xFFF59E0B)),
-                Triple("Approved", approvedCount.toString(), Color(0xFF10B981))
-            )
-        )
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
-        Spacer(modifier = Modifier.height(24.dp))
-        ProTipCard("A complete profile with a phone number gets you 3x more job interests!")
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().padding(16.dp).fillMaxWidth()
+    ) {
+        item {
+            HubWelcomeCard(
+                userName = userName,
+                greetingSubtext = greetingSubtext,
+                onProfileClick = onProfileClick
+            )
+        }
         
-        Spacer(modifier = Modifier.height(24.dp))
-        SectionHeader("WORKER DASHBOARD")
-        Spacer(modifier = Modifier.height(12.dp))
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+        item { LocationChip(city = userCity, onClick = onChangeLocation) }
         
-        SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, onFindWork)
-        SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), onViewRaised)
-        SummaryTile("Approved Work ($approvedCount)", "Your confirmed upcoming projects", Icons.Default.CheckCircle, Color(0xFF10B981), onViewApproved)
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item {
+            AnalyticsSnapshotCard(
+                title = "Earning Analytics",
+                stats = listOf(
+                    Triple("Openings", nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
+                    Triple("Pending", pendingCount.toString(), Color(0xFFF59E0B)),
+                    Triple("Approved", approvedCount.toString(), Color(0xFF10B981))
+                ),
+                onStatClick = listOf(
+                    { 
+                        onHighlightTile(TalentTile.FindJobs)
+                        scope.launch { listState.animateScrollToItem(9) } 
+                    },
+                    { 
+                        onHighlightTile(TalentTile.RaisedRequests)
+                        scope.launch { listState.animateScrollToItem(10) } 
+                    },
+                    { 
+                        onHighlightTile(TalentTile.ApprovedWork)
+                        scope.launch { listState.animateScrollToItem(11) } 
+                    }
+                )
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { ProTipCard("A complete profile with a phone number gets you 3x more job interests!") }
+        
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { SectionHeader("WORKER DASHBOARD") }
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+        
+        item { SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == TalentTile.FindJobs, onClick = onFindWork) }
+        item { SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), isHighlighted = highlightedTile == TalentTile.RaisedRequests, onClick = onViewRaised) }
+        item { SummaryTile("Approved Work ($approvedCount)", "Your confirmed upcoming projects", Icons.Default.CheckCircle, Color(0xFF10B981), isHighlighted = highlightedTile == TalentTile.ApprovedWork, onClick = onViewApproved) }
+        
+        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 }
 

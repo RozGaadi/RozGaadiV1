@@ -3,6 +3,7 @@ package com.example.myapplication
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
@@ -65,6 +66,11 @@ fun AppNavigation() {
     }
 
     val navigationState = remember { NavigationState(Screen.Splash) }
+    
+    // Enable system back gesture/button to navigate back
+    BackHandler(enabled = navigationState.hasPrevious()) {
+        navigationState.navigateBack()
+    }
     
     val onNavigateToLogin = remember { { navigationState.navigateTo(Screen.Login) } }
     val onNavigateBack = remember { { navigationState.navigateBack() } }

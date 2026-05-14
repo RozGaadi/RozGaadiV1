@@ -106,6 +106,26 @@ fun CreateJobContent(
                         }
                     }
                 }
+
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text("Work City", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Text(userCity, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
+                }
                 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {

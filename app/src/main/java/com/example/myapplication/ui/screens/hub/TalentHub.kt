@@ -40,6 +40,7 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
         nearbyJobsCount = jobViewModel.nearbyJobs.size,
         onNavigate = onNavigate,
         onProfileClick = onProfileClick,
+        onChangeLocation = { onNavigate("LocationCapture") },
         onViewProviderProfile = onViewProviderProfile,
         onBack = onBack
     )

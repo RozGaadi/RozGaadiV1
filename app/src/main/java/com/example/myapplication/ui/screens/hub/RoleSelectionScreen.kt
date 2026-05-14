@@ -41,6 +41,7 @@ fun RoleSelectionScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel
     
     RoleSelectionContent(
         userName = authViewModel.currentUserName,
+        userCity = jobViewModel.userCity,
         earnBadgeCount = earnBadgeCount,
         hireBadgeCount = hireBadgeCount,
         onNavigate = onNavigate,
