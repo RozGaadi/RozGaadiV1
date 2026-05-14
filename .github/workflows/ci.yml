@@ -39,6 +39,7 @@ jobs:
       with:
         name: debug-apk
         path: app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 5
 
   run_unit_tests:
     name: "Step 2: 🧪 Unit Tests"
@@ -109,6 +110,7 @@ jobs:
         path: |
           app/build/reports/kover/htmlDebug/
           app/build/reports/kover/reportDebug.xml
+        retention-days: 5
 
     - name: Add Coverage PR Comment
       uses: madrapps/jacoco-report@v1.7.1
@@ -126,3 +128,4 @@ jobs:
       with:
         name: test-reports-html
         path: app/build/reports/tests/testDebugUnitTest/
+        retention-days: 5
