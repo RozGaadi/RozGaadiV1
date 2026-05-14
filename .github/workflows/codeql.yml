@@ -1,0 +1,15 @@
+name: "CodeQL (Disabled)"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  skip-analysis:
+    name: Skip CodeQL Analysis (Requires Advanced Security)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Info
+        run: echo "CodeQL analysis is skipped for private repositories without GitHub Advanced Security. Using standard CI for Build and Tests instead."
