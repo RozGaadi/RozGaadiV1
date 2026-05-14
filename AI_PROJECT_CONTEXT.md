@@ -18,6 +18,10 @@ This file serves as a persistent context record for AI assistants and developers
 - **Standard Native Navigation**: Standard Android "Swipe from edge" back gesture is the primary navigation method.
 - **Back Stack**: Dashboards must manage internal "sub-tabs" (e.g., Summary vs. Details) using `BackHandler` so that a back gesture returns to the Summary view before exiting the Hub.
 
+### 4. Quality Assurance
+- **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/src/test`.
+- **Pre-Push Requirement**: Always run `./gradlew test` before pushing any changes to ensure no regressions are introduced.
+
 ---
 
 ## 🎨 UI/UX Conventions
@@ -28,6 +32,11 @@ This file serves as a persistent context record for AI assistants and developers
 ---
 
 ## 📝 Change Log (Recent Updates)
+
+### [Feature/Unit-Tests] - 2024-05-23
+- **Unit Testing**: Implemented initial unit test suite for `AuthViewModel`, `JobViewModel`, and `Job` model.
+- **QA Standard**: Added a new architectural standard requiring unit tests for all business logic.
+- **Pre-Push Rule**: Mandated running `./gradlew test` before any push to the repository.
 
 ### [Feature/UI-UX-Refactor-and-Navigation-Fix] - 2024-05-22
 - **Navigation**: Removed Shake-to-Back. Implemented native system BackHandler globally.
