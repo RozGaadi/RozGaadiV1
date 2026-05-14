@@ -10,7 +10,7 @@ jobs:
       - name: Configure branch protection for main branch
         uses: actions/github-script@v7
         with:
-          github-token: ${{ secrets.ADMIN_TOKEN }}
+          github-token: ${{ secrets.ADMIN_TOKEN || github.token }}
           script: |
             await github.rest.repos.updateBranchProtection({
               owner: context.repo.owner,
