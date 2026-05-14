@@ -1,6 +1,9 @@
 package com.example.myapplication.model
 
 import com.example.myapplication.model.impl.Job
+import com.example.myapplication.model.impl.FarmingJob
+import com.example.myapplication.model.impl.ElectricianJob
+import com.example.myapplication.model.impl.ConstructionJob
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -24,5 +27,23 @@ class JobTest {
         
         assertEquals("Plumber", job.title)
         assertEquals(1200.50, job.laborCostPerPerson, 0.0)
+    }
+
+    @Test
+    fun `FarmingJob has correct type`() {
+        val job = FarmingJob()
+        assertEquals("Farming", job.type)
+    }
+
+    @Test
+    fun `ElectricianJob has correct type`() {
+        val job = ElectricianJob()
+        assertEquals("Electrician", job.type)
+    }
+
+    @Test
+    fun `ConstructionJob has correct type`() {
+        val job = ConstructionJob()
+        assertEquals("Construction", job.type)
     }
 }

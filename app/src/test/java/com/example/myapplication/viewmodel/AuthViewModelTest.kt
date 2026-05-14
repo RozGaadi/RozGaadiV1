@@ -67,6 +67,52 @@ class AuthViewModelTest {
         assertEquals("", viewModel.password)
         assertNull(viewModel.errorMessage)
     }
+
+    @Test
+    fun `login with valid credentials calls repository`() {
+        viewModel.username = "valid_user"
+        viewModel.password = "valid_pass"
+        
+        var completed = false
+        viewModel.login { 
+            completed = true
+        }
+        
+        assertTrue(completed)
+        assertNull(viewModel.errorMessage)
+    }
+
+    @Test
+    fun `login with empty fields sets error message`() {
+        viewModel.username = ""
+        viewModel.password = ""
+        
+        viewModel.login { }
+        
+        assertEquals("Fields cannot be empty", viewModel.errorMessage)
+    }
+
+    @Test
+    fun `resetPassword calls repository and returns message`() {
+        viewModel.username = "user_to_reset"
+        
+        var returnedMessage: String? = null
+        viewModel.resetPassword { 
+            returnedMessage = it
+        }
+        
+        assertEquals("Reset link sent", returnedMessage)
+    }
+
+    @Test
+    fun `updateProfile calls repository`() {
+        var completed = false
+        viewModel.updateProfile { success ->
+            completed = success
+        }
+        
+        assertTrue(completed)
+    }
 }
 
 class FakeAuthRepository : AuthRepository {
