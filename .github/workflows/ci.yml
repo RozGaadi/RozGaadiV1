@@ -70,10 +70,35 @@ jobs:
     - name: Publish Coverage to Job Summary
       if: always()
       run: |
-        echo "## 📊 Code Coverage Summary" >> $GITHUB_STEP_SUMMARY
-        echo "The detailed HTML report is available in the **Artifacts** section." >> $GITHUB_STEP_SUMMARY
+        echo "## 📊 Detailed Code Coverage Report" >> $GITHUB_STEP_SUMMARY
+        echo "| Package | Branch % | Line % |" >> $GITHUB_STEP_SUMMARY
+        echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+        
+        python3 -c "
+        import xml.etree.ElementTree as ET
+        try:
+            tree = ET.parse('app/build/reports/kover/reportDebug.xml')
+            root = tree.getroot()
+            for pkg in root.findall('package'):
+                name = pkg.get('name').replace('/', '.')
+                line_c = pkg.find(\"./counter[@type='LINE']\")
+                branch_c = pkg.find(\"./counter[@type='BRANCH']\")
+                
+                def get_pct(c):
+                    if c is None: return 'N/A'
+                    covered = int(c.get('covered'))
+                    total = covered + int(c.get('missed'))
+                    return f'{covered/total*100:.1f}%' if total > 0 else '100%'
+                
+                print(f'| {name} | {get_pct(branch_c)} | {get_pct(line_c)} |')
+        except Exception as e:
+            print(f'Error parsing coverage: {e}')
+        " >> $GITHUB_STEP_SUMMARY
+        
+        echo \"\" >> $GITHUB_STEP_SUMMARY
+        echo \"### Summary Metrics:\" >> $GITHUB_STEP_SUMMARY
         echo '```' >> $GITHUB_STEP_SUMMARY
-        ./gradlew :app:koverLogDebug | grep -E "Line coverage|Branch coverage" >> $GITHUB_STEP_SUMMARY || true
+        ./gradlew :app:koverLogDebug | grep -E \"Line coverage|Branch coverage\" >> $GITHUB_STEP_SUMMARY || true
         echo '```' >> $GITHUB_STEP_SUMMARY
 
     - name: Upload Coverage Reports
