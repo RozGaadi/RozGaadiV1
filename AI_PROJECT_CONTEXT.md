@@ -26,6 +26,11 @@ This file serves as a persistent context record for AI assistants and developers
 
 ## 🛠 Build & Test Instructions
 
+### 0. Environment Setup (One-time or per session)
+If you encounter "Unable to locate a Java Runtime", run the setup script for your OS:
+- **macOS/Linux**: `source scripts/setup_env.sh`
+- **Windows**: `scripts\setup_env.bat`
+
 ### 1. Manual Build (CLI)
 To build the project manually from the command line, use the Gradle wrapper:
 - **Build Debug APK**: `./gradlew assembleDebug`

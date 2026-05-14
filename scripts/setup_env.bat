@@ -1,0 +1,27 @@
+@echo off
+:: RozGaadi Environment Setup Script (Windows)
+
+echo Checking Java Runtime...
+
+where java >nul 2>nul
+if %errorlevel% == 0 (
+    echo Java found in PATH.
+) else (
+    echo Java not found. Searching for Android Studio JDK...
+    if exist "C:\Program Files\Android\Android Studio\jbr" (
+        set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
+        echo Found Android Studio JDK at: %JAVA_HOME%
+    ) else (
+        echo Please install JDK 17 and set JAVA_HOME.
+    )
+)
+
+echo Checking Android SDK...
+if "%ANDROID_HOME%"=="" (
+    if exist "%LOCALAPPDATA%\Android\Sdk" (
+        set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
+        echo Found Android SDK at: %ANDROID_HOME%
+    )
+)
+
+echo Setup complete for this terminal session.
