@@ -9,6 +9,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
 jobs:
   assemble_build:
     name: "Step 1: 🏗️ Build APK"
@@ -62,6 +67,15 @@ jobs:
         report_paths: '**/build/test-results/testDebugUnitTest/*.xml'
         check_name: "Unit Test Results"
 
+    - name: Publish Coverage to Job Summary
+      if: always()
+      run: |
+        echo "## 📊 Code Coverage Summary" >> $GITHUB_STEP_SUMMARY
+        echo "The detailed HTML report is available in the **Artifacts** section." >> $GITHUB_STEP_SUMMARY
+        echo '```' >> $GITHUB_STEP_SUMMARY
+        ./gradlew :app:koverLogDebug | grep -E "Line coverage|Branch coverage" >> $GITHUB_STEP_SUMMARY || true
+        echo '```' >> $GITHUB_STEP_SUMMARY
+
     - name: Upload Coverage Reports
       if: always()
       uses: actions/upload-artifact@v4
@@ -77,7 +91,7 @@ jobs:
       with:
         paths: '${{ github.workspace }}/app/build/reports/kover/reportDebug.xml'
         token: ${{ secrets.GITHUB_TOKEN }}
-        min-coverage-percentage: 50
+        min-coverage-overall: 50
         title: '📊 Code Coverage Report'
         update-comment: true
 
