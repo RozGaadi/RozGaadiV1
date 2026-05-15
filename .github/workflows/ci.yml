@@ -95,10 +95,10 @@ jobs:
             print(f'Error parsing coverage: {e}')
         " >> $GITHUB_STEP_SUMMARY
         
-        echo \"\" >> $GITHUB_STEP_SUMMARY
-        echo \"### Summary Metrics:\" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Summary Metrics:" >> $GITHUB_STEP_SUMMARY
         echo '```' >> $GITHUB_STEP_SUMMARY
-        ./gradlew :app:koverLogDebug | grep -E \"Line coverage|Branch coverage\" >> $GITHUB_STEP_SUMMARY || true
+        ./gradlew :app:koverLogDebug | grep -E "Line coverage|Branch coverage" >> $GITHUB_STEP_SUMMARY || true
         echo '```' >> $GITHUB_STEP_SUMMARY
 
     - name: Upload Coverage Reports
