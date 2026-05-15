@@ -22,7 +22,6 @@ import com.rozgaadi.ui.screens.jobs.*
 import com.rozgaadi.ui.screens.location.*
 import com.rozgaadi.ui.screens.profile.*
 import com.rozgaadi.ui.screens.misc.*
-import com.rozgaadi.ui.screens.tools.*
 import com.rozgaadi.ui.theme.RozGaadiTheme
 import com.rozgaadi.ui.utils.NavigationState
 import com.rozgaadi.viewmodel.impl.AuthViewModel
@@ -41,7 +40,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen {
-    Splash, Login, Signup, RoleSelection, LocationCapture, TalentHub, RecruitHub, Calculator, GoogleSearch, SnakeAndLadder, RecordAudio, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile, UserProfilePreview
+    Splash, Login, Signup, RoleSelection, LocationCapture, TalentHub, RecruitHub, ForgotPassword, CreateJob, NearbyJobs, JobDetails, Profile, UserProfilePreview
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -168,10 +167,6 @@ fun AppNavigation() {
                         onNavigate = onGenericNavigate,
                         onBack = onNavigateBack
                     )
-                    Screen.Calculator -> CalculatorScreen(onBack = onNavigateBack)
-                    Screen.GoogleSearch -> GoogleSearchScreen(onBack = onNavigateBack)
-                    Screen.SnakeAndLadder -> SnakeAndLadderScreen(onBack = onNavigateBack)
-                    Screen.RecordAudio -> RecordAudioScreen(authViewModel = authViewModel, onBack = onNavigateBack)
                     Screen.CreateJob -> CreateJobScreen(
                         authViewModel = authViewModel,
                         jobViewModel = jobViewModel,

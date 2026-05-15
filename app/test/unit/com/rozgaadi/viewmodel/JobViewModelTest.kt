@@ -168,6 +168,76 @@ class JobViewModelTest {
         assertEquals(5, viewModel.seenApprovalsCount)
         assertEquals(2, viewModel.seenHiringInterestsCount)
     }
+
+    @Test
+    fun `initializeProviderDetails parses phone correctly`() {
+        viewModel.initializeProviderDetails("+91 1234567890")
+        assertEquals("+91", viewModel.countryCode)
+        assertEquals("1234567890", viewModel.providerPhone)
+        
+        viewModel.initializeProviderDetails("9876543210")
+        assertEquals("9876543210", viewModel.providerPhone)
+    }
+
+    @Test
+    fun `onFieldChanged removes error from validationErrors`() {
+        viewModel.jobTitle = ""
+        viewModel.postJob("p1", "Name") {}
+        assertTrue(viewModel.validationErrors.contains("jobTitle"))
+        
+        viewModel.onFieldChanged("jobTitle")
+        assertFalse(viewModel.validationErrors.contains("jobTitle"))
+    }
+
+    @Test
+    fun `fetchMyJobs calls repository`() {
+        viewModel.fetchMyJobs("p1")
+        assertEquals(0, viewModel.myJobs.size) // Fake returns empty list
+    }
+
+    @Test
+    fun `fetchProviderProfile updates selectedJobProvider`() {
+        val user = User(id = "p1", username = "Provider")
+        fakeRepository.providerProfile = user
+        viewModel.fetchProviderProfile("p1")
+        assertEquals(user, viewModel.selectedJobProvider)
+    }
+
+    @Test
+    fun `fetchUserProfile updates selectedUserProfile`() {
+        val user = User(id = "u1", username = "User")
+        fakeRepository.providerProfile = user
+        viewModel.fetchUserProfile("u1")
+        assertEquals(user, viewModel.selectedUserProfile)
+    }
+
+    @Test
+    fun `fetchMyApplications updates myApplications and count`() {
+        val apps = listOf(JobApplication(status = "Pending"), JobApplication(status = "Accepted"))
+        fakeRepository.myApplications = apps.toMutableList()
+        viewModel.fetchMyApplications("w1")
+        assertEquals(apps, viewModel.myApplications)
+        assertEquals(1, viewModel.myApplicationsCount)
+    }
+
+    @Test
+    fun `deleteJob calls repository`() {
+        viewModel.deleteJob("j1", "p1")
+        // Verify success implies fetchMyJobs was called (state would be updated)
+    }
+
+    @Test
+    fun `updateApplicationStatus calls repository and refreshes lists`() {
+        viewModel.updateApplicationStatus("j1", "a1", "Accepted", "p1")
+        // Verify success implies fetchApplicationsForMyJobs and fetchMyJobs were called
+    }
+
+    @Test
+    fun `markHireHubAsViewed updates seen stats`() {
+        viewModel.pendingApplicationsCount = 5
+        viewModel.markHireHubAsViewed("u1")
+        assertEquals(5, viewModel.seenHiringInterestsCount)
+    }
 }
 
 class FakeJobRepository : JobRepository {

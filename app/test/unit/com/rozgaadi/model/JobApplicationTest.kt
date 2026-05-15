@@ -25,4 +25,11 @@ class JobApplicationTest {
         assertEquals("Software Engineer", app.jobTitle)
         assertEquals("Accepted", app.status)
     }
+
+    @Test
+    fun `job application secondary constructor works correctly`() {
+        val app = JobApplication()
+        assertEquals("Pending", app.status)
+        assertEquals("", app.jobId)
+    }
 }

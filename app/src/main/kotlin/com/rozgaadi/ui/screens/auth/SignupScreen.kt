@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -81,7 +82,7 @@ fun SignupScreen(
                             viewModel.username = it
                             viewModel.onFieldChanged("username")
                         }, 
-                        modifier = Modifier.fillMaxWidth(), 
+                        modifier = Modifier.fillMaxWidth().testTag("username_field"),
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
                         isError = viewModel.validationErrors.contains("username"),
@@ -99,7 +100,7 @@ fun SignupScreen(
                             viewModel.onFieldChanged("email")
                         }, 
                         placeholder = { Text("Enter gmail Id") },
-                        modifier = Modifier.fillMaxWidth(), 
+                        modifier = Modifier.fillMaxWidth().testTag("email_field"),
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
                         isError = viewModel.validationErrors.contains("email"),
