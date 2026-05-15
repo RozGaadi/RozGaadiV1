@@ -20,17 +20,16 @@ This project follows a standard multi-module Android project structure (currentl
 - **Other Libraries**: Lottie for animations, Play Services Location for location-based features.
 
 ## Getting Started
-
-### 1. Environment Setup
-Depending on your operating system, run the following command from the project root to set up the necessary environment variables (like Java Runtime):
-- **macOS/Linux**: `source scripts/setup_env.sh`
-- **Windows**: `scripts\setup_env.bat`
-
-### 2. Standard Setup
+### 1. Standard Setup
 1.  Clone the repository.
 2.  Open the project in Android Studio (Ladybug or newer recommended).
 3.  Add your `google-services.json` file to the `app/` directory.
 4.  Sync Gradle and run the application.
+   
+### 2. Environment Setup
+Depending on your operating system, run the following command from the project root to set up the necessary environment variables (like Java Runtime):
+- **macOS/Linux**: `source scripts/setup_env.sh`
+- **Windows**: `scripts\setup_env.bat`
 
 ## Development & Quality Assurance
 
