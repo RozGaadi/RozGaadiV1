@@ -72,6 +72,7 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs("src/main/kotlin")
+            kotlin.srcDirs("src/main/kotlin")
             manifest.srcFile("src/main/AndroidManifest.xml")
             res.srcDirs("src/main/res")
         }
@@ -182,6 +183,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

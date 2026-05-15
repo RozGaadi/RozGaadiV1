@@ -20,10 +20,16 @@ class SharedPrefsCredentialStorageTest {
     fun setup() {
         context = mockk()
         sharedPrefs = mockk()
-        editor = mockk(relaxed = true)
+        editor = mockk()
 
         every { context.getSharedPreferences("RozGaadiSecurePrefs", Context.MODE_PRIVATE) } returns sharedPrefs
         every { sharedPrefs.edit() } returns editor
+        
+        // Mock fluent API of Editor
+        every { editor.putString(any(), any()) } returns editor
+        every { editor.putBoolean(any(), any()) } returns editor
+        every { editor.remove(any()) } returns editor
+        every { editor.apply() } returns Unit
         
         storage = SharedPrefsCredentialStorage(context)
     }
