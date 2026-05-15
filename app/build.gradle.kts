@@ -124,25 +124,28 @@ tasks.register("printAndroidTestSummary") {
                         val dBuilder = dbFactory.newDocumentBuilder()
                         val doc = dBuilder.parse(file)
                         doc.documentElement.normalize()
-                        val testSuite = doc.getElementsByTagName("testsuite").item(0)
-                        if (testSuite != null) {
-                            val name = testSuite.attributes.getNamedItem("name")?.nodeValue ?: "Unknown"
-                            val tests = testSuite.attributes.getNamedItem("tests")?.nodeValue ?: "0"
-                            val failures = testSuite.attributes.getNamedItem("failures")?.nodeValue ?: "0"
-                            val errors = testSuite.attributes.getNamedItem("errors")?.nodeValue ?: "0"
-                            val skipped = testSuite.attributes.getNamedItem("skipped")?.nodeValue ?: "0"
-                            
-                            val totalTests = tests.toInt()
-                            val totalFailures = failures.toInt() + errors.toInt()
-                            val totalSkipped = skipped.toInt()
-                            val totalPassed = totalTests - totalFailures - totalSkipped
-                            
-                            val status = if (totalFailures == 0) "SUCCESS" else "FAILURE"
-                            val output = "Android Test Results ($name): $status ($totalTests tests, $totalPassed passed, $totalFailures failed, $totalSkipped skipped)"
-                            val startItem = "|  "
-                            val endItem = "  |"
-                            val repeatLength = startItem.length + output.length + endItem.length
-                            println("\n" + ("-".repeat(repeatLength)) + "\n" + startItem + output + endItem + "\n" + ("-".repeat(repeatLength)))
+                        val testSuites = doc.getElementsByTagName("testsuite")
+                        for (i in 0 until testSuites.length) {
+                            val testSuite = testSuites.item(i)
+                            if (testSuite != null) {
+                                val name = testSuite.attributes.getNamedItem("name")?.nodeValue ?: "Unknown"
+                                val tests = testSuite.attributes.getNamedItem("tests")?.nodeValue ?: "0"
+                                val failures = testSuite.attributes.getNamedItem("failures")?.nodeValue ?: "0"
+                                val errors = testSuite.attributes.getNamedItem("errors")?.nodeValue ?: "0"
+                                val skipped = testSuite.attributes.getNamedItem("skipped")?.nodeValue ?: "0"
+                                
+                                val totalTests = tests.toInt()
+                                val totalFailures = failures.toInt() + errors.toInt()
+                                val totalSkipped = skipped.toInt()
+                                val totalPassed = totalTests - totalFailures - totalSkipped
+                                
+                                val status = if (totalFailures == 0) "SUCCESS" else "FAILURE"
+                                val output = "Android Test Results ($name): $status ($totalTests tests, $totalPassed passed, $totalFailures failed, $totalSkipped skipped)"
+                                val startItem = "|  "
+                                val endItem = "  |"
+                                val repeatLength = startItem.length + output.length + endItem.length
+                                println("\n" + ("-".repeat(repeatLength)) + "\n" + startItem + output + endItem + "\n" + ("-".repeat(repeatLength)))
+                            }
                         }
                     } catch (_: Exception) {
                         // Silent fail if XML is malformed
