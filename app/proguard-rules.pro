@@ -19,3 +19,16 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- R8 / ProGuard Rules for RozGaadi ---
+
+# Keep your data models that are used with Firebase / Serialization
+# This prevents R8 from renaming fields, which would break database mapping.
+-keep class com.rozgaadi.model.impl.** { *; }
+-keep class com.rozgaadi.model.api.** { *; }
+
+# Keep common attributes for libraries like Firebase and Compose
+-keepattributes Signature
+-keepattributes *Annotation*
+-keepattributes EnclosingMethod
+-keepattributes InnerClasses
