@@ -21,6 +21,8 @@ if "%ANDROID_HOME%"=="" (
     if exist "%LOCALAPPDATA%\Android\Sdk" (
         set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
         echo Found Android SDK at: %ANDROID_HOME%
+    ) else (
+        echo ⚠️ ANDROID_HOME is not set and default Android SDK location was not found.
     )
 )
 
