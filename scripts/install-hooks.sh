@@ -9,7 +9,7 @@ local_branch="$(git rev-parse --abbrev-ref HEAD)"
 protected_branches="^(main|master|release/.*|hotfix/.*)$"
 
 # Pattern for feature branches
-feature_pattern="^feature/[a-z0-9_-]+/.+$"
+feature_pattern="^feature/[a-zA-Z0-9_-]+/.+$"
 
 if [[ ! $local_branch =~ $protected_branches ]] && [[ ! $local_branch =~ $feature_pattern ]]; then
     echo "--------------------------------------------------------------------------------"
@@ -29,13 +29,9 @@ exit 0'
 # Ensure .git/hooks directory exists
 mkdir -p .git/hooks
 
-# Write to pre-push hook
+# Write to pre-push hook (enforce branch naming before sharing changes)
 echo "$HOOK_CONTENT" > .git/hooks/pre-push
 chmod +x .git/hooks/pre-push
-
-# Also write to pre-commit for earlier feedback
-echo "$HOOK_CONTENT" > .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
 
 echo "✅ Git hooks installed successfully!"
 echo "Branch naming convention: feature/user/branch-name"

@@ -28,11 +28,23 @@ fi
 
 echo "🔍 Checking Android SDK..."
 if [ -z "$ANDROID_HOME" ]; then
-    if [[ -d "$HOME/Library/Android/sdk" ]]; then
-        export ANDROID_HOME="$HOME/Library/Android/sdk"
-        echo "✅ Found Android SDK at: $ANDROID_HOME"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        if [[ -d "$HOME/Library/Android/sdk" ]]; then
+            export ANDROID_HOME="$HOME/Library/Android/sdk"
+            echo "✅ Found Android SDK at: $ANDROID_HOME"
+        else
+            echo "⚠️ ANDROID_HOME is not set. Please ensure it points to your SDK location."
+        fi
     else
-        echo "⚠️ ANDROID_HOME is not set. Please ensure it points to your SDK location."
+        if [[ -d "$HOME/Android/Sdk" ]]; then
+            export ANDROID_HOME="$HOME/Android/Sdk"
+            echo "✅ Found Android SDK at: $ANDROID_HOME"
+        elif [[ -d "$HOME/Android/sdk" ]]; then
+            export ANDROID_HOME="$HOME/Android/sdk"
+            echo "✅ Found Android SDK at: $ANDROID_HOME"
+        else
+            echo "⚠️ ANDROID_HOME is not set. Please ensure it points to your SDK location."
+        fi
     fi
 fi
 
