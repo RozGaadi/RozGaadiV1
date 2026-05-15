@@ -6,7 +6,7 @@ HOOK_CONTENT='#!/bin/bash
 local_branch="$(git rev-parse --abbrev-ref HEAD)"
 
 # Branches that are allowed without the prefix
-protected_branches="^(main|master|develop|release/.*|hotfix/.*|private/.*)$"
+protected_branches="^(main|master|release/.*|hotfix/.*)$"
 
 # Pattern for feature branches
 feature_pattern="^feature/[a-z0-9_-]+/.+$"
