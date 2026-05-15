@@ -42,9 +42,6 @@ fun RoleSelectionContent(
     val onLanguageSelectionClick = remember(context) { 
         { Toast.makeText(context, "Translation system coming soon! Switch between English and Hindi.", Toast.LENGTH_SHORT).show() } 
     }
-    val onVoiceSearchClick = remember(context) { 
-        { Toast.makeText(context, "Voice Search is being trained for local dialects. Stay tuned!", Toast.LENGTH_SHORT).show() } 
-    }
 
     if (showHelpDialog) {
         HelpDialog(onDismiss = { showHelpDialog = false })
@@ -169,40 +166,24 @@ fun RoleSelectionContent(
 
                                 Spacer(modifier = Modifier.height(32.dp))
 
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .padding(16.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Your Goal Today?",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = "Tap mic to search by voice",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = onVoiceSearchClick,
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary
-                                        )
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Mic,
-                                            contentDescription = "Voice Search",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = "Your Goal Today?",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "Explore the hubs below to get started",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                    )
                                 }
                             }
                         }
@@ -287,10 +268,6 @@ private fun HelpDialog(onDismiss: () -> Unit) {
                 HelpItem(
                     title = "Avsar (Opportunities)",
                     desc = "Do you have work to give? Switch to 'Hire' to post jobs and find talent."
-                )
-                HelpItem(
-                    title = "Smart Search",
-                    desc = "Use the microphone icon to search for jobs or workers using your voice."
                 )
             }
         },

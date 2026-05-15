@@ -50,4 +50,10 @@ To generate a detailed HTML coverage report on your machine:
 ```
 The report will be available at: `app/build/reports/kover/htmlDebug/index.html`
 
+### ⚡ Build Optimizations
+The project is configured with the following Gradle optimizations for faster developer cycles:
+- **Configuration Cache**: Enabled to skip the configuration phase when no build scripts have changed.
+- **Build Caching**: Enabled to reuse task outputs from previous builds.
+- **Parallel Execution**: Enabled to run tasks in parallel across multiple CPU cores.
+
 > **Note**: We aim for high code coverage on all new business logic in ViewModels and Models to ensure stability and reliability.

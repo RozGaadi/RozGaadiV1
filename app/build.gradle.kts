@@ -112,10 +112,14 @@ android {
 }
 
 // Helper task to print Android Instrumented Test results to console
-tasks.register("printAndroidTestSummary") {
-    doLast {
-        val buildDirFile = layout.buildDirectory.asFile.get()
-        val resultsDir = File(buildDirFile, "outputs/androidTest-results/connected")
+abstract class AndroidTestSummaryTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val testResultsDir: DirectoryProperty
+
+    @TaskAction
+    fun printSummary() {
+        val resultsDir = testResultsDir.get().asFile
         if (resultsDir.exists()) {
             resultsDir.walkTopDown()
                 .filter { it.extension == "xml" }
@@ -154,6 +158,10 @@ tasks.register("printAndroidTestSummary") {
                 }
         }
     }
+}
+
+tasks.register<AndroidTestSummaryTask>("printAndroidTestSummary") {
+    testResultsDir.set(layout.buildDirectory.dir("outputs/androidTest-results/connected"))
 }
 
 // Ensure the summary is printed after android tests

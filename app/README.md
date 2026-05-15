@@ -4,16 +4,16 @@ The `app` module is the primary module of the RozGaadi application. It follows a
 
 ## Package Structure
 
-- **`com.example.myapplication.model`**:
+- **`com.rozgaadi.model`**:
     - `api/`: Interfaces for data models (e.g., `IJob`).
     - `impl/`: Concrete data classes and factories (e.g., `Job`, `JobFactory`, `JobApplication`).
-- **`com.example.myapplication.repository`**:
+- **`com.rozgaadi.repository`**:
     - `api/`: Repository interfaces defining the contract for data operations (Jobs, Authentication, Applications).
     - `impl/`: Firebase-backed implementations of the repositories.
-- **`com.example.myapplication.viewmodel`**:
+- **`com.rozgaadi.viewmodel`**:
     - `api/`: Interfaces for ViewModels defining UI state and user actions.
     - `impl/`: Concrete ViewModel implementations managing UI logic, including Job Details and Interest flow.
-- **`com.example.myapplication.ui`**: Contains all UI-related code using Jetpack Compose.
+- **`com.rozgaadi.ui`**: Contains all UI-related code using Jetpack Compose.
     - `components/`: Reusable UI building blocks like `RoleCard` and `ServiceCard` with interactive animations.
     - `screens/`: Individual Composable screens separated into Stateless (api) and Stateful (impl).
     - `theme/`: Application's look and feel (Material 3).
