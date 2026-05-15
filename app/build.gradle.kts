@@ -1,3 +1,7 @@
+import org.gradle.api.tasks.testing.TestDescriptor
+import org.gradle.api.tasks.testing.TestListener
+import org.gradle.api.tasks.testing.TestResult
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -31,7 +35,7 @@ kover {
 }
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "com.rozgaadi"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -39,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.rozgaadi"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
@@ -64,6 +68,96 @@ android {
     buildFeatures {
         compose = true
     }
+
+    sourceSets {
+        getByName("main") {
+            java.srcDirs("src/main/kotlin")
+            manifest.srcFile("src/main/AndroidManifest.xml")
+            res.srcDirs("src/main/res")
+        }
+        getByName("test") {
+            java.srcDirs("test/unit")
+            kotlin.srcDirs("test/unit")
+        }
+        getByName("androidTest") {
+            java.srcDirs("test/android")
+            kotlin.srcDirs("test/android")
+        }
+    }
+
+    testOptions {
+        unitTests.all {
+            it.testLogging {
+                events("passed", "skipped", "failed")
+                showStandardStreams = true
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+            it.addTestListener(object : TestListener {
+                override fun beforeSuite(suite: TestDescriptor) {}
+                override fun beforeTest(testDescriptor: TestDescriptor) {}
+                override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+                override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+                    if (suite.parent == null) { // root suite
+                        val output = "Unit Test Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
+                        val startItem = "|  "
+                        val endItem = "  |"
+                        val repeatLength = startItem.length + output.length + endItem.length
+                        println("\n" + ("-".repeat(repeatLength)) + "\n" + startItem + output + endItem + "\n" + ("-".repeat(repeatLength)))
+                    }
+                }
+            })
+        }
+    }
+}
+
+// Helper task to print Android Instrumented Test results to console
+tasks.register("printAndroidTestSummary") {
+    doLast {
+        val buildDirFile = layout.buildDirectory.asFile.get()
+        val resultsDir = File(buildDirFile, "outputs/androidTest-results/connected")
+        if (resultsDir.exists()) {
+            resultsDir.walkTopDown()
+                .filter { it.extension == "xml" }
+                .forEach { file ->
+                    try {
+                        val dbFactory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                        val dBuilder = dbFactory.newDocumentBuilder()
+                        val doc = dBuilder.parse(file)
+                        doc.documentElement.normalize()
+                        val testSuites = doc.getElementsByTagName("testsuite")
+                        for (i in 0 until testSuites.length) {
+                            val testSuite = testSuites.item(i)
+                            if (testSuite != null) {
+                                val name = testSuite.attributes.getNamedItem("name")?.nodeValue ?: "Unknown"
+                                val tests = testSuite.attributes.getNamedItem("tests")?.nodeValue ?: "0"
+                                val failures = testSuite.attributes.getNamedItem("failures")?.nodeValue ?: "0"
+                                val errors = testSuite.attributes.getNamedItem("errors")?.nodeValue ?: "0"
+                                val skipped = testSuite.attributes.getNamedItem("skipped")?.nodeValue ?: "0"
+                                
+                                val totalTests = tests.toInt()
+                                val totalFailures = failures.toInt() + errors.toInt()
+                                val totalSkipped = skipped.toInt()
+                                val totalPassed = totalTests - totalFailures - totalSkipped
+                                
+                                val status = if (totalFailures == 0) "SUCCESS" else "FAILURE"
+                                val output = "Android Test Results ($name): $status ($totalTests tests, $totalPassed passed, $totalFailures failed, $totalSkipped skipped)"
+                                val startItem = "|  "
+                                val endItem = "  |"
+                                val repeatLength = startItem.length + output.length + endItem.length
+                                println("\n" + ("-".repeat(repeatLength)) + "\n" + startItem + output + endItem + "\n" + ("-".repeat(repeatLength)))
+                            }
+                        }
+                    } catch (_: Exception) {
+                        // Silent fail if XML is malformed
+                    }
+                }
+        }
+    }
+}
+
+// Ensure the summary is printed after android tests
+tasks.matching { it.name.contains("AndroidTest") && it.name != "printAndroidTestSummary" }.all {
+    finalizedBy("printAndroidTestSummary")
 }
 
 dependencies {
