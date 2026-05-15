@@ -9,7 +9,7 @@ local_branch="$(git rev-parse --abbrev-ref HEAD)"
 protected_branches="^(main|master|release/.*|hotfix/.*)$"
 
 # Pattern for feature branches
-feature_pattern="^feature/[a-z0-9_-]+/.+$"
+feature_pattern="^feature/[a-zA-Z0-9_-]+/.+$"
 
 if [[ ! $local_branch =~ $protected_branches ]] && [[ ! $local_branch =~ $feature_pattern ]]; then
     echo "--------------------------------------------------------------------------------"
