@@ -29,13 +29,9 @@ exit 0'
 # Ensure .git/hooks directory exists
 mkdir -p .git/hooks
 
-# Write to pre-push hook
+# Write to pre-push hook (enforce branch naming before sharing changes)
 echo "$HOOK_CONTENT" > .git/hooks/pre-push
 chmod +x .git/hooks/pre-push
-
-# Also write to pre-commit for earlier feedback
-echo "$HOOK_CONTENT" > .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
 
 echo "✅ Git hooks installed successfully!"
 echo "Branch naming convention: feature/user/branch-name"
