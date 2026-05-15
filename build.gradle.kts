@@ -14,7 +14,7 @@ tasks.register("installGitHooks") {
     val hookContent = """
         #!/bin/bash
         local_branch="$(git rev-parse --abbrev-ref HEAD)"
-        protected_branches="^(main|master|develop|release/.*|hotfix/.*|private/.*)$"
+        protected_branches="^(main|master|release/.*|hotfix/.*)$"
         feature_pattern="^feature/[a-z0-9_-]+/.+$"
 
         if [[ ! ${'$'}local_branch =~ ${'$'}protected_branches ]] && [[ ! ${'$'}local_branch =~ ${'$'}feature_pattern ]]; then
