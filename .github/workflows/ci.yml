@@ -1,9 +1,8 @@
 name: "RozGaadi CI Pipeline"
 
 on:
-  pull_request:
+  push:
     branches: [ "main" ]
-    types: [opened, synchronize, reopened]
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
