@@ -19,6 +19,7 @@ This file serves as a persistent context record for AI assistants and developers
 - **Back Stack**: Dashboards must manage internal "sub-tabs" (e.g., Summary vs. Details) using `BackHandler` so that a back gesture returns to the Summary view before exiting the Hub.
 
 ### 4. Quality Assurance
+- **Branch Naming**: Enforced via Git hooks. Use `feature/user/branch-name`.
 - **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/test/unit`.
 - **Code Coverage**: Tracked via Kover. Aim for **>80% Line Coverage** on all new ViewModel logic.
 - **Pre-Push Requirement**: Always run `./gradlew test` before pushing any changes to ensure no regressions are introduced.

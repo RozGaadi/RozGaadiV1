@@ -34,9 +34,11 @@ Depending on your operating system, run the following command from the project r
 
 ## Development & Quality Assurance
 
-- Use the `feature/user/` branch naming convention for new features.
-- Ensure all Compose previews are working before submitting a PR.
-- Follow the clean architecture principles as implemented in the `app` module.
+- **Branch Naming**: Use the `feature/user/branch-name` naming convention for new features (e.g., `feature/shubh/login-ui`).
+  - This is enforced via local Git hooks.
+- **Compose Previews**: Ensure all Compose previews are working before submitting a PR.
+- **Architecture**: Follow the clean architecture principles as implemented in the `app` module.
+- **Git Hooks**: Run `./gradlew installGitHooks` manually if hooks aren't working, although they should install automatically on build.
 
 ### 🧪 Running Tests
 We maintain high quality standards with automated testing. Ensure all tests pass before pushing code:
