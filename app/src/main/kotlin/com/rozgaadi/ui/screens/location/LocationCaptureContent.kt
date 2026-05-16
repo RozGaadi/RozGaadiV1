@@ -57,23 +57,23 @@ fun LocationCaptureContent(
                 .padding(innerPadding)
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { Spacer(modifier = Modifier.height(32.dp)) }
+            item { Spacer(modifier = Modifier.height(16.dp)) }
             
             item {
                 if (isFetching) {
-                    com.rozgaadi.ui.components.RozGaadiLoading(modifier = Modifier.padding(vertical = 40.dp))
+                    com.rozgaadi.ui.components.RozGaadiLoading(modifier = Modifier.padding(vertical = 32.dp))
                 } else {
                     Box(contentAlignment = Alignment.Center) {
                         // Pulsing background circles
                         Surface(
-                            modifier = Modifier.size(160.dp).scale(pulseScale),
+                            modifier = Modifier.size(120.dp).scale(pulseScale),
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
                         ) {}
                         Surface(
-                            modifier = Modifier.size(120.dp),
+                            modifier = Modifier.size(90.dp),
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                         ) {
@@ -81,7 +81,7 @@ fun LocationCaptureContent(
                                 Icon(
                                     Icons.Default.LocationOn, 
                                     contentDescription = null, 
-                                    modifier = Modifier.size(64.dp), 
+                                    modifier = Modifier.size(48.dp), 
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -94,17 +94,17 @@ fun LocationCaptureContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "Find Work Nearby", 
-                        style = MaterialTheme.typography.headlineMedium, 
+                        style = MaterialTheme.typography.titleLarge, 
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "We need your city to connect you with the right opportunities (Avsar) in your neighborhood.", 
                         textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 24.sp
+                        lineHeight = 20.sp
                     )
                 }
             }
@@ -141,20 +141,20 @@ fun LocationCaptureContent(
                         onClick = onAutoDetect, 
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp),
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) { 
-                        Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(22.dp))
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text("AUTO-DETECT MY CITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black) 
                     }
                 }
             }
 
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
                     HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     Text("  OR ENTER MANUALLY  ", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
                     HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -168,7 +168,7 @@ fun LocationCaptureContent(
                     label = { Text("City Name") }, 
                     placeholder = { Text("e.g. Noida, Delhi") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                     trailingIcon = {
@@ -200,11 +200,11 @@ fun LocationCaptureContent(
             item {
                 Button(
                     onClick = { onSetManualCity(manualCity) }, 
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     enabled = manualCity.isNotBlank() && !isFetching,
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                 ) { 
                     Text("SET LOCATION & CONTINUE", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
                 }
@@ -212,26 +212,27 @@ fun LocationCaptureContent(
             
             item {
                 Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.3f)
                 ) {
                     Row(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             "We only use your city to show nearby jobs. Your exact address is never shared without your permission.",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 14.sp
                         )
                     }
                 }
             }
             
-            item { Spacer(modifier = Modifier.height(40.dp)) }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 }
