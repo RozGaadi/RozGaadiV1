@@ -57,4 +57,24 @@ The project is configured with the following Gradle optimizations for faster dev
 - **Build Caching**: Enabled to reuse task outputs from previous builds.
 - **Parallel Execution**: Enabled to run tasks in parallel across multiple CPU cores.
 
+## Build Variants & APK Generation
+
+We use a custom Gradle task to simplify building and analyzing APK sizes.
+
+### 🛠️ Build Task: `buildAndReport`
+Usage: `./gradlew buildAndReport -Pvariant=[debug|release] [options]`
+
+| Build Type | Command | Purpose | R8 (Minified) | Signed |
+| :--- | :--- | :--- | :---: | :---: |
+| **Standard Debug** | `./gradlew buildAndReport -Pvariant=debug` | Daily development and debugging. | ❌ No | ✅ Yes (Debug Key) |
+| **Minified Debug** | `./gradlew buildAndReport -Pvariant=debug -PminifyDebug=true` | Testing R8/ProGuard rules on a local device. | ✅ Yes | ✅ Yes (Debug Key) |
+| **Release** | `./gradlew buildAndReport -Pvariant=release` | Production-ready, optimized build. | ✅ Yes | ✅ Yes (Debug Key*) |
+
+*Note: The Release build is currently configured to sign with the debug key for easy internal testing. Production signing requires a separate keystore configuration.*
+
+### 📦 Why Use Release Build?
+The Release build utilizes **R8** code shrinking, optimization, and obfuscation, along with resource shrinking. 
+- **Debug Build Size**: ~27 MB
+- **Release Build Size**: ~4.5 MB (~83% reduction)
+
 > **Note**: We aim for high code coverage on all new business logic in ViewModels and Models to ensure stability and reliability.
