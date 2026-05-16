@@ -11,6 +11,7 @@ interface IJobDiscovery {
     var viewingUserId: String
     var myApplications: List<com.rozgaadi.model.impl.JobApplication>
     val myApplicationsCount: Int
+    var talentSelectedTab: String
     
     fun fetchNearbyJobs(city: String, currentUserId: String)
     fun fetchProviderProfile(providerId: String)
