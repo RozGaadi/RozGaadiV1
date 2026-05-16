@@ -12,7 +12,7 @@ permissions:
   contents: read
   pull-requests: write
   checks: write
-  actions: write # Required to delete artifacts
+  actions: write # Required to delete artifacts and caches
 
 jobs:
   ci_pipeline:
@@ -26,45 +26,66 @@ jobs:
         id: date
         run: echo "today=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
 
-      - name: Check for Daily Maintenance
+      - name: Check for Daily Maintenance Flag
         id: maintenance-check
         uses: actions/cache@v4
         with:
           path: .maintenance_flag
           key: maintenance-${{ steps.date.outputs.today }}
 
-      - name: 🧹 Run Maintenance (Once Daily)
-        if: steps.maintenance-check.outputs.cache-hit != 'true'
+      - name: 🧹 Smart Maintenance (Size-based or Daily)
         uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            console.log("Starting daily storage sweep...");
-
-            // 1. Delete all artifacts older than 1 hour
-            const oneHourAgo = new Date(Date.now() - 3600 * 1000);
-            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, { owner, repo });
-            for (const artifact of artifacts) {
-              if (new Date(artifact.created_at) < oneHourAgo) {
-                await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id });
-                console.log(`Deleted artifact: ${artifact.name}`);
-              }
-            }
-
-            // 2. Keep only the latest 4 caches
-            const cachesResponse = await github.rest.actions.getActionsCacheList({ owner, repo, per_page: 100, sort: 'created_at', direction: 'desc' });
-            const caches = cachesResponse.data.actions_caches;
-            if (caches.length > 4) {
-              const toDelete = caches.slice(4);
-              for (const cache of toDelete) {
-                await github.rest.actions.deleteActionsCacheById({ owner, repo, cache_id: cache.id });
-                console.log(`Deleted cache: ${cache.key}`);
-              }
-            }
             
-            // Create flag file for cache
-            require('fs').writeFileSync('.maintenance_flag', 'done');
+            // 1. Fetch all caches to check total size
+            const cachesResponse = await github.rest.actions.getActionsCacheList({ 
+              owner, 
+              repo, 
+              per_page: 100, 
+              sort: 'created_at', 
+              direction: 'desc' 
+            });
+            const caches = cachesResponse.data.actions_caches || [];
+            const totalSizeInBytes = caches.reduce((acc, cache) => acc + (cache.size_in_bytes || 0), 0);
+            const totalSizeGB = totalSizeInBytes / (1024 * 1024 * 1024);
+            const isDaily = "${{ steps.maintenance-check.outputs.cache-hit }}" !== "true";
+            
+            console.log(`Current Cache Size: ${totalSizeGB.toFixed(2)} GB`);
+            console.log(`Is Daily Maintenance Scheduled: ${isDaily}`);
+
+            // 2. Trigger cleanup if > 3GB OR if it's the first run of the day
+            if (totalSizeGB > 3 || isDaily) {
+              console.log(totalSizeGB > 3 ? "Cache exceeds 3GB limit. Cleaning up..." : "Running daily maintenance sweep...");
+
+              // A. Delete artifacts older than 1 hour
+              const oneHourAgo = new Date(Date.now() - 3600 * 1000);
+              const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, { owner, repo });
+              for (const artifact of artifacts) {
+                if (new Date(artifact.created_at) < oneHourAgo) {
+                  await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id });
+                  console.log(`Deleted artifact: ${artifact.name}`);
+                }
+              }
+
+              // B. Keep only the latest 6 caches (User requested 6)
+              if (caches.length > 6) {
+                const toDelete = caches.slice(6);
+                for (const cache of toDelete) {
+                  await github.rest.actions.deleteActionsCacheById({ owner, repo, cache_id: cache.id });
+                  console.log(`Deleted cache: ${cache.key} (${(cache.size_in_bytes/(1024*1024)).toFixed(2)} MB)`);
+                }
+              }
+              
+              if (isDaily) {
+                require('fs').writeFileSync('.maintenance_flag', 'done');
+                console.log("Daily maintenance flag created.");
+              }
+            } else {
+              console.log("Cache size within limits and daily maintenance already performed. Skipping...");
+            }
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
