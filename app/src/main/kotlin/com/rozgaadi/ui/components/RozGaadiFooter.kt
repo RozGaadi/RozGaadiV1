@@ -25,37 +25,40 @@ fun RozGaadiFooter(
     infoText: String? = null,
     showBranding: Boolean = true
 ) {
+    if (!showBranding && infoText == null) return
+
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val isWideScreen = maxWidth > 600.dp
         
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = if (isWideScreen) 48.dp else 0.dp)
-                .padding(vertical = 12.dp),
-            shape = RoundedCornerShape(24.dp),
+                .wrapContentSize(Alignment.Center)
+                .align(Alignment.Center)
+                .padding(horizontal = if (isWideScreen) 48.dp else 16.dp)
+                .padding(vertical = 4.dp),
+            shape = RoundedCornerShape(16.dp),
             color = if (showBranding) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else Color.Transparent,
             border = if (showBranding) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)) else null
         ) {
             Column(
-                modifier = Modifier.padding(if (isWideScreen) 24.dp else 16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Main Branding Row (Anthum)
                 if (showBranding) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.wrapContentWidth()
                     ) {
                         Icon(
                             imageVector = Icons.Default.Stars, 
                             contentDescription = null, 
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Empowering Hunar, Connecting Avsar",
                             style = MaterialTheme.typography.labelMedium,
@@ -72,28 +75,28 @@ fun RozGaadiFooter(
                         HorizontalDivider(
                             thickness = 0.5.dp, 
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                            modifier = Modifier.padding(horizontal = 32.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
                     
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.wrapContentWidth()
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info, 
                             contentDescription = null, 
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = infoText,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             textAlign = TextAlign.Center,
-                            lineHeight = 14.sp
+                            lineHeight = 12.sp
                         )
                     }
                 }

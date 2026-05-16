@@ -47,11 +47,6 @@ fun NearbyJobsContent(
 
     RozGaadiScreen(
         title = "Discover Avsar",
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        },
         actions = {
             IconButton(onClick = onRefresh) {
                 Icon(Icons.Default.Refresh, "Refresh")
@@ -134,22 +129,21 @@ fun NearbyJobsContent(
 
                 if (jobDiscovery.isLoadingJobs) {
                     item {
-                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 40.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            com.rozgaadi.ui.components.RozGaadiLoading()
                         }
                     }
                 } else if (jobDiscovery.nearbyJobs.isEmpty()) {
                     item {
-                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.SearchOff, null, modifier = Modifier.size(64.dp), tint = Color.Gray)
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text("No jobs found in your area yet.", color = Color.Gray)
-                                TextButton(onClick = onRefresh) {
-                                    Text("Try refreshing")
-                                }
-                            }
-                        }
+                        com.rozgaadi.ui.components.EmptyState(
+                            msg = "No jobs found in your area yet.",
+                            icon = Icons.Default.SearchOff
+                        )
                     }
                 } else {
                     items(

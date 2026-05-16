@@ -45,11 +45,11 @@ fun RoleCard(
             .fillMaxWidth()
             .scale(scale)
             .shadow(
-                elevation = if (isPressed) 4.dp else 12.dp,
-                shape = RoundedCornerShape(32.dp),
+                elevation = if (isPressed) 2.dp else 8.dp,
+                shape = RoundedCornerShape(24.dp),
                 spotColor = color.copy(alpha = 0.5f)
             )
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(24.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(color = color.copy(alpha = 0.2f)),
@@ -70,13 +70,13 @@ fun RoleCard(
                 )
         ) {
             Row(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.padding(top = 4.dp, end = 4.dp)) { // Added space for badge
+                Box(modifier = Modifier.padding(top = 2.dp, end = 2.dp)) { // Reduced padding
                     Surface(
-                        modifier = Modifier.size(64.dp),
-                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.size(52.dp), // Reduced from 64.dp
+                        shape = RoundedCornerShape(16.dp), // Reduced from 20.dp
                         color = color.copy(alpha = 0.15f)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -84,7 +84,7 @@ fun RoleCard(
                                 imageVector = icon,
                                 contentDescription = null,
                                 tint = color,
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(28.dp) // Reduced from 32.dp
                             )
                         }
                     }
@@ -93,12 +93,12 @@ fun RoleCard(
                         Surface(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .offset(x = 10.dp, y = (-10).dp)
-                                .size(26.dp),
+                                .offset(x = 8.dp, y = (-8).dp)
+                                .size(22.dp), // Reduced from 26.dp
                             shape = CircleShape,
-                            color = Color(0xFFD32F2F), // Stronger red
-                            border = androidx.compose.foundation.BorderStroke(2.dp, Color.White),
-                            shadowElevation = 6.dp
+                            color = Color(0xFFD32F2F),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.White),
+                            shadowElevation = 4.dp
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -107,9 +107,9 @@ fun RoleCard(
                                 Text(
                                     text = if (badgeCount > 99) "99" else badgeCount.toString(),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 11.sp,
+                                        fontSize = 10.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        lineHeight = 11.sp
+                                        lineHeight = 10.sp
                                     ),
                                     color = Color.White,
                                     maxLines = 1
@@ -119,28 +119,28 @@ fun RoleCard(
                     }
                 }
                 
-                Spacer(modifier = Modifier.width(20.dp))
+                Spacer(modifier = Modifier.width(16.dp)) // Reduced from 20.dp
                 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium, // Reduced from titleLarge
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.onSurface,
-                        letterSpacing = (-0.5).sp
+                        letterSpacing = (-0.3).sp
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = description,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall, // Reduced from bodyMedium
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 20.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 
                 Surface(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(28.dp), // Reduced from 32.dp
                     shape = CircleShape,
                     color = color.copy(alpha = 0.1f)
                 ) {
@@ -149,7 +149,7 @@ fun RoleCard(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                             contentDescription = null,
                             tint = color,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp) // Reduced from 14.dp
                         )
                     }
                 }

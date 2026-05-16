@@ -73,7 +73,7 @@ fun RoleSelectionContent(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     
                     val greeting = remember {
                         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
@@ -92,13 +92,13 @@ fun RoleSelectionContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onProfileClick() },
-                        shape = RoundedCornerShape(32.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 8.dp,
+                        shadowElevation = 4.dp,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
                             Brush.linearGradient(
-                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)
+                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), Color.Transparent)
                             )
                         )
                     ) {
@@ -107,11 +107,11 @@ fun RoleSelectionContent(
                                 .fillMaxWidth()
                                 .background(
                                     Brush.horizontalGradient(
-                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), Color.Transparent)
+                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.03f), Color.Transparent)
                                     )
                                 )
                         ) {
-                            Column(modifier = Modifier.padding(28.dp)) {
+                            Column(modifier = Modifier.padding(16.dp)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth(),
@@ -121,26 +121,26 @@ fun RoleSelectionContent(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 text = "$greeting,",
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = MaterialTheme.typography.titleSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
                                             LottieAnimation(
                                                 composition = composition,
                                                 progress = { progress },
-                                                modifier = Modifier.size(24.dp)
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         }
                                         Text(
                                             text = userName,
-                                            style = MaterialTheme.typography.displaySmall,
+                                            style = MaterialTheme.typography.headlineSmall,
                                             fontWeight = FontWeight.Black,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            letterSpacing = (-1).sp
+                                            letterSpacing = (-0.5).sp
                                         )
                                         
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Spacer(modifier = Modifier.height(4.dp))
                                         
                                         LocationChip(city = userCity, onClick = onLocationClick)
                                     }
@@ -149,14 +149,14 @@ fun RoleSelectionContent(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
-                                            .size(64.dp),
-                                        shadowElevation = 6.dp,
-                                        border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                                            .size(48.dp),
+                                        shadowElevation = 4.dp,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = userName.take(1).uppercase(),
-                                                style = MaterialTheme.typography.headlineSmall,
+                                                style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Black,
                                                 color = Color.White
                                             )
@@ -164,18 +164,18 @@ fun RoleSelectionContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(32.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
 
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
-                                        .padding(16.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f))
+                                        .padding(12.dp)
                                 ) {
                                     Text(
                                         text = "Your Goal Today?",
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
