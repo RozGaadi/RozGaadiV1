@@ -4,8 +4,3 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-
-  - package-manager: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "daily"
