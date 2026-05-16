@@ -29,11 +29,9 @@ import com.airbnb.lottie.compose.*
 @Composable
 fun LocationCaptureContent(
     userCity: String,
-    userName: String,
     isFetching: Boolean,
     onAutoDetect: () -> Unit,
     onSetManualCity: (String) -> Unit,
-    onProfileClick: () -> Unit,
     onBack: () -> Unit
 ) {
     var manualCity by remember(userCity) { mutableStateOf(userCity) }
@@ -49,35 +47,9 @@ fun LocationCaptureContent(
         ),
         label = "scale"
     )
-    
-    val composition by rememberLottieComposition(LottieCompositionSpec.Url("https://assets5.lottiefiles.com/packages/lf20_m6cuL6.json")) // Location search animation
-    val progress by animateLottieCompositionAsState(composition, iterations = LottieConstants.IterateForever)
 
     RozGaadiScreen(
-        title = "Setup Location",
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        },
-        actions = {
-            IconButton(onClick = onProfileClick) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = userName.take(1).uppercase(),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
+        title = "Setup Location"
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -90,26 +62,22 @@ fun LocationCaptureContent(
             item { Spacer(modifier = Modifier.height(32.dp)) }
             
             item {
-                Box(contentAlignment = Alignment.Center) {
-                    // Pulsing background circles
-                    Surface(
-                        modifier = Modifier.size(160.dp).scale(pulseScale),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                    ) {}
-                    Surface(
-                        modifier = Modifier.size(120.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (isFetching) {
-                                LottieAnimation(
-                                    composition = composition,
-                                    progress = { progress },
-                                    modifier = Modifier.size(80.dp)
-                                )
-                            } else {
+                if (isFetching) {
+                    com.rozgaadi.ui.components.RozGaadiLoading(modifier = Modifier.padding(vertical = 40.dp))
+                } else {
+                    Box(contentAlignment = Alignment.Center) {
+                        // Pulsing background circles
+                        Surface(
+                            modifier = Modifier.size(160.dp).scale(pulseScale),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                        ) {}
+                        Surface(
+                            modifier = Modifier.size(120.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.LocationOn, 
                                     contentDescription = null, 
@@ -168,22 +136,7 @@ fun LocationCaptureContent(
             item { Spacer(modifier = Modifier.height(16.dp)) }
 
             item {
-                if (isFetching) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(
-                            strokeWidth = 4.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            "Pinpointing your location...",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                } else {
+                if (!isFetching) {
                     Button(
                         onClick = onAutoDetect, 
                         modifier = Modifier

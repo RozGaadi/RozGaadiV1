@@ -73,12 +73,7 @@ fun TalentHubContent(
     }
 
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub (Earning)" else selectedTab },
-        navigationIcon = {
-            IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        }
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub (Earning)" else selectedTab }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Box(modifier = Modifier.weight(1f)) {
@@ -121,15 +116,13 @@ private fun TalentDetailsList(
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         when (selectedTab) {
             "Raised Requests" -> {
-                item { SectionTitle("PENDING APPLICATIONS") }
-                if (pendingApps.isEmpty()) item { EmptyState("No pending requests") }
+                if (pendingApps.isEmpty()) item { EmptyState("No pending requests", Icons.Default.Timer) }
                 items(pendingApps, key = { it.id }) { app -> 
                     ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
             "Approved Work" -> {
-                item { SectionTitle("CONFIRMED OPPORTUNITIES") }
-                if (approvedApps.isEmpty()) item { EmptyState("No approved work") }
+                if (approvedApps.isEmpty()) item { EmptyState("No approved work", Icons.Default.CheckCircle) }
                 items(approvedApps, key = { it.id }) { app -> 
                     ApplicationStatusTile(app, onViewProviderProfile) 
                 }
@@ -169,7 +162,7 @@ private fun TalentSummary(
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().padding(16.dp).fillMaxWidth()
+        modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp).fillMaxWidth()
     ) {
         item {
             HubWelcomeCard(

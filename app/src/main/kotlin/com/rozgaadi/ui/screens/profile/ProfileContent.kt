@@ -41,11 +41,6 @@ fun ProfileContent(
 
     RozGaadiScreen(
         title = "Profile Details",
-        navigationIcon = {
-            IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
-            }
-        },
         actions = {
             if (isEditing) {
                 TextButton(onClick = {

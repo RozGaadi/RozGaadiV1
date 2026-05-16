@@ -39,12 +39,7 @@ fun CreateJobContent(
     val jobTypes = com.rozgaadi.model.impl.JobFactory.availableTypes
 
     RozGaadiScreen(
-        title = "Create New Avsar",
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        }
+        title = "Create New Avsar"
     ) { innerPadding ->
         Column(
             modifier = Modifier

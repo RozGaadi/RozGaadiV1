@@ -86,12 +86,7 @@ fun RecruitHubContent(
     }
 
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab },
-        navigationIcon = {
-            IconButton(onClick = { if (selectedTab == "Summary") onBack() else selectedTab = "Summary" }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        }
+        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Box(modifier = Modifier.weight(1f)) {
@@ -149,7 +144,6 @@ private fun RecruitDetailsList(
                 item {
                     var filterState by remember { mutableStateOf("Open") }
                     Column {
-                        SectionTitle("MANAGE YOUR POSTINGS")
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -174,7 +168,7 @@ private fun RecruitDetailsList(
                         
                         val displayedJobs = if (filterState == "Open") activeJobs else filledJobs
                         if (displayedJobs.isEmpty()) {
-                            EmptyState("No ${filterState.lowercase()} postings found")
+                            EmptyState("No ${filterState.lowercase()} postings found", Icons.AutoMirrored.Filled.Assignment)
                         } else {
                             displayedJobs.forEach { job ->
                                 JobTile(job, onEditJob, onDeleteJob)
@@ -184,15 +178,13 @@ private fun RecruitDetailsList(
                 }
             }
             "Received Interests" -> {
-                item { SectionTitle("RECEIVED INTERESTS") }
-                if (pendingApps.isEmpty()) item { EmptyState("No new interests received") }
+                if (pendingApps.isEmpty()) item { EmptyState("No new interests received", Icons.Default.Inbox) }
                 items(pendingApps, key = { it.id }) { app -> 
                     ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile) 
                 }
             }
             "Approved Hires" -> {
-                item { SectionTitle("APPROVED HIRES") }
-                if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet") }
+                if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet", Icons.Default.VerifiedUser) }
                 items(approvedApps, key = { it.id }) { app -> 
                     ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile) 
                 }
@@ -235,10 +227,10 @@ private fun RecruitSummary(
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).fillMaxWidth()
+        modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp).fillMaxWidth()
     ) {
         item {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             HubWelcomeCard(
                 userName = userName,
                 greetingSubtext = greetingSubtext,
