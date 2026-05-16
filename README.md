@@ -38,7 +38,7 @@ Depending on your operating system, run the following command from the project r
   - This is enforced via local Git hooks.
 - **Compose Previews**: Ensure all Compose previews are working before submitting a PR.
 - **Architecture**: Follow the clean architecture principles as implemented in the `app` module.
-- **Git Hooks**: Run `./gradlew installGitHooks` manually if hooks aren't working, although they should install automatically on build.
+- **Git Hooks**: Automatically sync project and enforce naming conventions. Run `./gradlew installGitHooks` manually if hooks aren't working.
 
 ### 🧪 Running Tests
 We maintain high quality standards with automated testing. Ensure all tests pass before pushing code:

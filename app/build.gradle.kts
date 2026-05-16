@@ -69,6 +69,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -188,11 +189,13 @@ tasks.matching { it.name.contains("AndroidTest") && it.name != "printAndroidTest
 tasks.register("buildAndReport") {
     val variantAttr = project.findProperty("variant")?.toString() ?: "debug"
     val variantCapitalized = variantAttr.replaceFirstChar { it.uppercase() }
+    val buildDir = layout.buildDirectory
+    
     dependsOn("assemble$variantCapitalized")
     
     doLast {
         val buildType = variantAttr.lowercase()
-        val apkDir = File("${project.layout.buildDirectory.get()}/outputs/apk/$buildType")
+        val apkDir = buildDir.dir("outputs/apk/$buildType").get().asFile
         if (apkDir.exists()) {
             apkDir.walkTopDown().filter { it.extension == "apk" }.forEach { file ->
                 println("\n" + ("=".repeat(60)))
