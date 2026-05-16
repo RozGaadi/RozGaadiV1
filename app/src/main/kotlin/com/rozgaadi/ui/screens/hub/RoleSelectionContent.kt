@@ -196,13 +196,10 @@ fun RoleSelectionContent(
                         modifier = Modifier.padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        SectionHeader("COLLABORATIVE HUB")
-                        HubInsightCard(
-                            title = "RozGaadi Community",
-                            subtitle = "1,240+ workers found jobs this week. Join the movement!",
-                            icon = Icons.Default.Public,
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.tertiary
+                        SectionHeader("COMMUNITY HUB")
+                        CommunityPulseCard(
+                            city = userCity.ifBlank { "your area" },
+                            activeCount = 1240
                         )
                         
                         Spacer(modifier = Modifier.height(4.dp))
@@ -210,8 +207,8 @@ fun RoleSelectionContent(
                         SectionHeader("QUICK ACTIONS")
                         
                         RoleCard(
-                            title = "I want to Earn",
-                            description = "Find opportunities (Avsar) and start your project today.",
+                            title = "Join to Earn (Hunar)",
+                            description = "Collaborate on projects and showcase your skills to earn daily.",
                             icon = Icons.AutoMirrored.Filled.TrendingUp,
                             color = MaterialTheme.colorScheme.secondary,
                             badgeCount = earnBadgeCount,
@@ -219,8 +216,8 @@ fun RoleSelectionContent(
                         )
 
                         RoleCard(
-                            title = "I want to Hire",
-                            description = "Post requirements and find skilled talent (Hunar) nearby.",
+                            title = "Partner to Hire (Avsar)",
+                            description = "Find trusted talent and build your team for any work project.",
                             icon = Icons.Default.Groups,
                             color = MaterialTheme.colorScheme.primary,
                             badgeCount = hireBadgeCount,

@@ -49,7 +49,7 @@ fun LocationCaptureContent(
     )
 
     RozGaadiScreen(
-        title = "Setup Location"
+        title = "Confirm Location"
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
