@@ -231,11 +231,12 @@ dependencies {
 
     implementation(libs.play.services.location)
 
-    // Security Fix: Force patched version of Netty to resolve Dependabot vulnerability
+    // Security Patches: Force-aligning transitive dependencies to resolve security vulnerabilities
     constraints {
-        implementation(libs.netty.codec.http) {
-            because("CVE-2024-29025, CVE-2025-55163, CVE-2025-58056, CVE-2025-67735, CVE-2026-41417")
-        }
+        implementation(libs.netty.codec.http) { because("CVE-2024-29025, CVE-2026-41417 (RCE/DoS)") }
+        implementation(libs.protobuf.java) { because("CVE-2024-7254 (DoS)") }
+        implementation(libs.jackson.databind) { because("CVE-2018-7489, CVE-2023-35116 (RCE)") }
+        implementation(libs.okio) { because("Ensures latest memory-safe I/O layer") }
     }
 
     testImplementation(libs.junit)
