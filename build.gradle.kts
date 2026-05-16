@@ -10,8 +10,10 @@ tasks.register("installGitHooks") {
     val hooksDir = layout.projectDirectory.dir(".git/hooks")
     val prePushFile = hooksDir.file("pre-push")
     val preCommitFile = hooksDir.file("pre-commit")
+    val postMergeFile = hooksDir.file("post-merge")
+    val postCheckoutFile = hooksDir.file("post-checkout")
     
-    val hookContent = """
+    val branchNamingHook = """
         #!/bin/bash
         local_branch="$(git rev-parse --abbrev-ref HEAD)"
         protected_branches="^(main|master|release/.*|hotfix/.*)$"
@@ -32,15 +34,27 @@ tasks.register("installGitHooks") {
         exit 0
     """.trimIndent()
 
-    outputs.files(prePushFile, preCommitFile)
+    val autoSyncHook = """
+        #!/bin/bash
+        echo "🔄 Git event detected (merge/checkout). Running background Gradle sync..."
+        ./gradlew help -q &
+    """.trimIndent()
+
+    outputs.files(prePushFile, preCommitFile, postMergeFile, postCheckoutFile)
     
     doLast {
         if (hooksDir.asFile.exists()) {
-            prePushFile.asFile.writeText(hookContent)
+            prePushFile.asFile.writeText(branchNamingHook)
             prePushFile.asFile.setExecutable(true)
-            preCommitFile.asFile.writeText(hookContent)
+            preCommitFile.asFile.writeText(branchNamingHook)
             preCommitFile.asFile.setExecutable(true)
-            println("✅ Git hooks installed successfully!")
+            
+            postMergeFile.asFile.writeText(autoSyncHook)
+            postMergeFile.asFile.setExecutable(true)
+            postCheckoutFile.asFile.writeText(autoSyncHook)
+            postCheckoutFile.asFile.setExecutable(true)
+            
+            println("✅ Git hooks (Branch Naming & Auto-Sync) installed successfully!")
         }
     }
 }
