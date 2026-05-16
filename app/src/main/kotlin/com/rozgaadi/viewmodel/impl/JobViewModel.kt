@@ -38,6 +38,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var viewingUserId by mutableStateOf("")
     override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
     override var myApplicationsCount by mutableStateOf(0)
+    override var talentSelectedTab by mutableStateOf("Summary")
 
     // IJobManagement Implementation
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
@@ -46,6 +47,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     // Optimization: Store counts explicitly to avoid repeated flatten() operations
     override var pendingApplicationsCount by mutableStateOf(0)
     override var approvedApplicationsCount by mutableStateOf(0)
+    override var recruitSelectedTab by mutableStateOf("Summary")
 
     // Unified State
     override var userCity by mutableStateOf("")
@@ -226,11 +228,15 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
-    override fun deleteJob(jobId: String, providerId: String) {
+    override fun deleteJob(jobId: String, providerId: String, onComplete: (Boolean) -> Unit) {
+        // --- OPTIMISTIC UPDATE ---
+        myJobs = myJobs.filter { it.id != jobId }
+        
         repository.deleteJob(jobId) { success ->
-            if (success) {
-                fetchMyJobs(providerId)
-            }
+            // Re-sync with server to ensure data integrity
+            fetchMyJobs(providerId)
+            fetchApplicationsForMyJobs(providerId)
+            onComplete(success)
         }
     }
 
@@ -250,6 +256,7 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             jobId = job.id,
             jobTitle = job.title,
             providerId = job.providerId,
+            providerName = job.providerName,
             workerId = workerId,
             workerName = finalWorkerName,
             workerPhone = workerPhone,
@@ -257,9 +264,28 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             status = "Pending",
             appliedAt = System.currentTimeMillis()
         )
+
+        // --- OPTIMISTIC UPDATE (Instant UI Change) ---
+        // 1. Instantly remove from local discovery list
+        nearbyJobs = nearbyJobs.filter { it.id != job.id }
+        
+        // 2. Instantly update local applications list so the button "disables" immediately
+        if (!myApplications.any { it.jobId == job.id }) {
+            myApplications = myApplications + application
+            myApplicationsCount++
+        }
+
         repository.applyForJob(application) { success ->
             if (success) {
+                // Refresh to get the actual server-generated IDs/data
                 fetchMyApplications(workerId)
+            } else {
+                // FAILURE CASE: If network fails, re-sync to bring back the job
+                // This will revert the UI to the truth on the server
+                fetchMyApplications(workerId)
+                if (userCity.isNotBlank()) {
+                    fetchNearbyJobs(userCity, workerId)
+                }
             }
             onComplete(success)
         }
@@ -285,12 +311,53 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
-    override fun updateApplicationStatus(jobId: String, applicationId: String, newStatus: String, providerId: String) {
-        repository.updateApplicationStatus(jobId, applicationId, newStatus) { success ->
-            if (success) {
-                fetchApplicationsForMyJobs(providerId)
-                fetchMyJobs(providerId)
+    override fun updateApplicationStatus(
+        jobId: String, 
+        applicationId: String, 
+        newStatus: String, 
+        providerId: String, 
+        rejectionReason: String?,
+        onComplete: (Boolean) -> Unit
+    ) {
+        // --- OPTIMISTIC UPDATE ---
+        
+        // 1. Update the application status in the local map immediately
+        val updatedMap = jobApplications.toMutableMap()
+        updatedMap[jobId] = updatedMap[jobId]?.map { app ->
+            if (app.id == applicationId) {
+                app.copy(status = newStatus, rejectionReason = rejectionReason)
+            } else app
+        } ?: emptyList()
+        jobApplications = updatedMap
+        
+        // 2. If accepted, update the job status to 'Filled' locally to move it to the 'Closed' tab
+        if (newStatus == "Accepted") {
+            myJobs = myJobs.map { job ->
+                if (job.id == jobId) {
+                    job.status = "Filled"
+                }
+                job
             }
+        }
+        
+        // 3. Update analytics counts locally for instant dashboard feedback
+        var pending = 0
+        var approved = 0
+        jobApplications.values.flatten().forEach { app ->
+            when (app.status) {
+                "Pending" -> pending++
+                "Accepted" -> approved++
+            }
+        }
+        pendingApplicationsCount = pending
+        approvedApplicationsCount = approved
+
+        // --- ACTUAL NETWORK CALL ---
+        repository.updateApplicationStatus(jobId, applicationId, newStatus, rejectionReason) { success ->
+            // Re-sync with server truth to handle side-effects or multi-user changes
+            fetchApplicationsForMyJobs(providerId)
+            fetchMyJobs(providerId)
+            onComplete(success)
         }
     }
 }

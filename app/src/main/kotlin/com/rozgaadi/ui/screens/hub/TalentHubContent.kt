@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +35,7 @@ import kotlinx.coroutines.launch
  * Adheres to SOLID Open/Closed principle.
  */
 private enum class TalentTile {
-    None, FindJobs, RaisedRequests, ApprovedWork
+    None, FindJobs, RaisedRequests, ApprovedWork, RejectedRequests
 }
 
 @Composable
@@ -42,6 +43,8 @@ fun TalentHubContent(
     userName: String,
     userCity: String,
     myApplications: List<JobApplication>,
+    selectedTab: String = "Summary", // New parameter
+    onTabSelected: (String) -> Unit = {}, // New parameter
     nearbyJobsCount: Int = 0,
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
@@ -49,12 +52,14 @@ fun TalentHubContent(
     onViewProviderProfile: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var selectedTab by remember { mutableStateOf("Summary") }
     val pendingApps = remember(myApplications) { 
         myApplications.filter { it.status == "Pending" } 
     }
     val approvedApps = remember(myApplications) { 
         myApplications.filter { it.status == "Accepted" } 
+    }
+    val rejectedApps = remember(myApplications) {
+        myApplications.filter { it.status == "Rejected" }
     }
 
     // RAII: State management for UI effects
@@ -69,7 +74,7 @@ fun TalentHubContent(
 
     // SOLID: SRP - Internal back stack management
     BackHandler(enabled = selectedTab != "Summary") {
-        selectedTab = "Summary"
+        onTabSelected("Summary")
     }
 
     RozGaadiScreen(
@@ -83,11 +88,13 @@ fun TalentHubContent(
                         userCity = userCity,
                         pendingCount = pendingApps.size,
                         approvedCount = approvedApps.size,
+                        rejectedCount = rejectedApps.size, // New stat
                         nearbyJobsCount = nearbyJobsCount,
                         highlightedTile = highlightedTile,
                         onFindWork = { onNavigate("NearbyJobs") },
-                        onViewRaised = { selectedTab = "Raised Requests" },
-                        onViewApproved = { selectedTab = "Approved Work" },
+                        onViewRaised = { onTabSelected("Raised Requests") },
+                        onViewApproved = { onTabSelected("Approved Work") },
+                        onViewRejected = { onTabSelected("Rejected Requests") }, // New action
                         onHighlightTile = { highlightedTile = it },
                         onProfileClick = onProfileClick,
                         onChangeLocation = onChangeLocation
@@ -97,6 +104,7 @@ fun TalentHubContent(
                         selectedTab = selectedTab,
                         pendingApps = pendingApps,
                         approvedApps = approvedApps,
+                        rejectedApps = rejectedApps, // Pass rejected list
                         onViewProviderProfile = onViewProviderProfile
                     )
                 }
@@ -111,6 +119,7 @@ private fun TalentDetailsList(
     selectedTab: String,
     pendingApps: List<JobApplication>,
     approvedApps: List<JobApplication>,
+    rejectedApps: List<JobApplication>, // New list
     onViewProviderProfile: (String) -> Unit
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -127,6 +136,12 @@ private fun TalentDetailsList(
                     ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
+            "Rejected Requests" -> {
+                if (rejectedApps.isEmpty()) item { EmptyState("No rejected requests", Icons.Default.Cancel) }
+                items(rejectedApps, key = { it.id }) { app ->
+                    ApplicationStatusTile(app, onViewProviderProfile)
+                }
+            }
         }
     }
 }
@@ -140,11 +155,13 @@ private fun TalentSummary(
     userCity: String,
     pendingCount: Int,
     approvedCount: Int,
+    rejectedCount: Int, // New count
     nearbyJobsCount: Int,
     highlightedTile: TalentTile,
     onFindWork: () -> Unit,
     onViewRaised: () -> Unit,
     onViewApproved: () -> Unit,
+    onViewRejected: () -> Unit, // New action
     onHighlightTile: (TalentTile) -> Unit,
     onProfileClick: () -> Unit,
     onChangeLocation: () -> Unit
@@ -184,20 +201,25 @@ private fun TalentSummary(
                 stats = listOf(
                     Triple("Openings", nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
                     Triple("Pending", pendingCount.toString(), Color(0xFFF59E0B)),
-                    Triple("Approved", approvedCount.toString(), Color(0xFF10B981))
+                    Triple("Approved", approvedCount.toString(), Color(0xFF10B981)),
+                    Triple("Rejected", rejectedCount.toString(), Color.Red)
                 ),
                 onStatClick = listOf(
                     { 
                         onHighlightTile(TalentTile.FindJobs)
-                        scope.launch { listState.animateScrollToItem(9) } 
+                        scope.launch { listState.animateScrollToItem(11) } 
                     },
                     { 
                         onHighlightTile(TalentTile.RaisedRequests)
-                        scope.launch { listState.animateScrollToItem(10) } 
+                        scope.launch { listState.animateScrollToItem(12) } 
                     },
                     { 
                         onHighlightTile(TalentTile.ApprovedWork)
-                        scope.launch { listState.animateScrollToItem(11) } 
+                        scope.launch { listState.animateScrollToItem(13) } 
+                    },
+                    { 
+                        onHighlightTile(TalentTile.RejectedRequests)
+                        scope.launch { listState.animateScrollToItem(14) }
                     }
                 )
             )
@@ -213,6 +235,7 @@ private fun TalentSummary(
         item { SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == TalentTile.FindJobs, onClick = onFindWork) }
         item { SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), isHighlighted = highlightedTile == TalentTile.RaisedRequests, onClick = onViewRaised) }
         item { SummaryTile("Approved Work ($approvedCount)", "Your confirmed upcoming projects", Icons.Default.CheckCircle, Color(0xFF10B981), isHighlighted = highlightedTile == TalentTile.ApprovedWork, onClick = onViewApproved) }
+        item { SummaryTile("Rejected Requests ($rejectedCount)", "View interests that were not moved forward", Icons.Default.Cancel, Color.Red.copy(alpha = 0.7f), isHighlighted = highlightedTile == TalentTile.RejectedRequests, onClick = onViewRejected) }
         
         item { Spacer(modifier = Modifier.height(16.dp)) }
     }
@@ -234,35 +257,56 @@ private fun ApplicationStatusTile(app: JobApplication, onViewProviderProfile: (S
         shadowElevation = 4.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, status.color.copy(alpha = 0.2f))
     ) {
-        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = status.color.copy(alpha = 0.1f)) {
-                Box(contentAlignment = Alignment.Center) { Icon(
-                    imageVector = when(status) {
-                        ApplicationStatus.Pending -> Icons.Default.Timer
-                        ApplicationStatus.Accepted -> Icons.Default.CheckCircle
-                        ApplicationStatus.Rejected -> Icons.Default.Cancel
-                    },
-                    contentDescription = null,
-                    tint = status.color
-                ) }
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.Black)
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = status.color.copy(alpha = 0.1f)) {
+                    Box(contentAlignment = Alignment.Center) { Icon(
+                        imageVector = when(status) {
+                            ApplicationStatus.Pending -> Icons.Default.Timer
+                            ApplicationStatus.Accepted -> Icons.Default.CheckCircle
+                            ApplicationStatus.Rejected -> Icons.Default.Cancel
+                        },
+                        contentDescription = null,
+                        tint = status.color
+                    ) }
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    if (app.providerName.isNotBlank()) {
+                        val prefix = if (status == ApplicationStatus.Rejected) "Rejected by" else "By"
+                        Text(text = "$prefix ${app.providerName}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                    }
+                    Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.Black)
+                    if (status == ApplicationStatus.Accepted) {
+                        Text(text = "Provider Phone: ${app.providerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                    }
+                }
                 if (status == ApplicationStatus.Accepted) {
-                    Text(text = "Provider Phone: ${app.providerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                    IconButton(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_DIAL).apply { data = Uri.parse("tel:${app.providerPhone}") }
+                            context.startActivity(intent)
+                        },
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2E7D32).copy(alpha = 0.1f), contentColor = Color(0xFF2E7D32))
+                    ) {
+                        Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
-            if (status == ApplicationStatus.Accepted) {
-                IconButton(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_DIAL).apply { data = Uri.parse("tel:${app.providerPhone}") }
-                        context.startActivity(intent)
-                    },
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF2E7D32).copy(alpha = 0.1f), contentColor = Color(0xFF2E7D32))
+            
+            if (status == ApplicationStatus.Rejected && !app.rejectionReason.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    color = Color.Red.copy(alpha = 0.05f),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
-                    Icon(Icons.Default.Call, null, modifier = Modifier.size(20.dp))
+                    Text(
+                        text = "Reason: ${app.rejectionReason}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Red,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
                 }
             }
         }

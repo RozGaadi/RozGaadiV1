@@ -175,7 +175,7 @@ class FirebaseJobRepository : JobRepository {
             })
     }
 
-    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) {
+    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String?, onComplete: (Boolean) -> Unit) {
         if (status == "Accepted") {
             Log.d("FirebaseJobRepository", "Approving application $applicationId for job $jobId")
             // First fetch the application to get the workerId
@@ -204,7 +204,11 @@ class FirebaseJobRepository : JobRepository {
                 onComplete(false)
             }
         } else {
-            applicationsRef.child(applicationId).child("status").setValue(status).addOnCompleteListener { task ->
+            val updates = hashMapOf<String, Any?>(
+                "status" to status,
+                "rejectionReason" to rejectionReason
+            )
+            applicationsRef.child(applicationId).updateChildren(updates).addOnCompleteListener { task ->
                 onComplete(task.isSuccessful)
             }
         }

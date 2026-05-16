@@ -10,13 +10,15 @@ data class JobApplication(
     var jobId: String = "",
     var jobTitle: String = "",
     var providerId: String = "",
+    var providerName: String = "",
     var workerId: String = "",
     var workerName: String = "",
     var workerPhone: String = "",
     var providerPhone: String = "",
     var status: String = "Pending",
+    var rejectionReason: String? = null,
     var appliedAt: Long = System.currentTimeMillis()
 ) {
     // Required for Firebase
-    constructor() : this("", "", "", "", "", "", "", "", "Pending", System.currentTimeMillis())
+    constructor() : this("", "", "", "", "", "", "", "", "", "Pending", null, System.currentTimeMillis())
 }

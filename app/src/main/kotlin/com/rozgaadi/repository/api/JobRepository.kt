@@ -13,7 +13,7 @@ interface JobRepository {
     fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit)
     fun getApplicationsForProvider(providerId: String, onResult: (List<JobApplication>) -> Unit)
     fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit)
-    fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit)
+    fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String? = null, onComplete: (Boolean) -> Unit)
     fun getProviderProfile(providerId: String, onResult: (com.rozgaadi.model.impl.User?) -> Unit)
     fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int)
 }
