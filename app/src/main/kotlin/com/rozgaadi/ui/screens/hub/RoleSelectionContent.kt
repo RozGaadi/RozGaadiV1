@@ -98,7 +98,7 @@ fun RoleSelectionContent(
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
                             Brush.linearGradient(
-                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), Color.Transparent)
+                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), Color.Transparent)
                             )
                         )
                     ) {
@@ -107,11 +107,11 @@ fun RoleSelectionContent(
                                 .fillMaxWidth()
                                 .background(
                                     Brush.horizontalGradient(
-                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.03f), Color.Transparent)
+                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.02f), Color.Transparent)
                                     )
                                 )
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
+                            Column(modifier = Modifier.padding(12.dp)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth(),
@@ -121,26 +121,26 @@ fun RoleSelectionContent(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 text = "$greeting,",
-                                                style = MaterialTheme.typography.titleSmall,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
                                             LottieAnimation(
                                                 composition = composition,
                                                 progress = { progress },
-                                                modifier = Modifier.size(18.dp)
+                                                modifier = Modifier.size(14.dp)
                                             )
                                         }
                                         Text(
                                             text = userName,
-                                            style = MaterialTheme.typography.headlineSmall,
+                                            style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Black,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             letterSpacing = (-0.5).sp
                                         )
                                         
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Spacer(modifier = Modifier.height(2.dp))
                                         
                                         LocationChip(city = userCity, onClick = onLocationClick)
                                     }
@@ -149,14 +149,14 @@ fun RoleSelectionContent(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
-                                            .size(48.dp),
-                                        shadowElevation = 4.dp,
+                                            .size(40.dp),
+                                        shadowElevation = 2.dp,
                                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = userName.take(1).uppercase(),
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Black,
                                                 color = Color.White
                                             )
@@ -164,25 +164,26 @@ fun RoleSelectionContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
 
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f))
-                                        .padding(12.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f))
+                                        .padding(10.dp)
                                 ) {
                                     Text(
                                         text = "Your Goal Today?",
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
                                         text = "Explore the hubs below to get started",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                        fontSize = 10.sp
                                     )
                                 }
                             }
