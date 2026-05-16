@@ -49,7 +49,7 @@ fun LocationCaptureContent(
     )
 
     RozGaadiScreen(
-        title = "Confirm Location"
+        title = "Setup Location"
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -59,14 +59,14 @@ fun LocationCaptureContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+            item { Spacer(modifier = Modifier.height(12.dp)) }
             
             item {
                 if (isFetching) {
-                    com.rozgaadi.ui.components.RozGaadiLoading(modifier = Modifier.padding(vertical = 32.dp))
+                    com.rozgaadi.ui.components.RozGaadiLoading(modifier = Modifier.padding(vertical = 24.dp))
                 } else {
                     Box(contentAlignment = Alignment.Center) {
-                        // Pulsing background circles
+                        // Pulsing background circles aligned with loader size
                         Surface(
                             modifier = Modifier.size(120.dp).scale(pulseScale),
                             shape = CircleShape,
@@ -93,14 +93,14 @@ fun LocationCaptureContent(
             item {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Find Work Nearby", 
+                        text = "Connect with Neighbors", 
                         style = MaterialTheme.typography.titleLarge, 
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "We need your city to connect you with the right opportunities (Avsar) in your neighborhood.", 
+                        text = "Join your local community. We use your city to find the best work opportunities (Avsar) near you.", 
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -112,18 +112,18 @@ fun LocationCaptureContent(
             if (userCity.isNotEmpty() && !isFetching) {
                 item {
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(24.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f))
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f))
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Icon(Icons.Default.Place, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Current: $userCity", 
+                                text = "Your Community: $userCity", 
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.secondary
@@ -133,7 +133,7 @@ fun LocationCaptureContent(
                 }
             }
             
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+            item { Spacer(modifier = Modifier.height(8.dp)) }
 
             item {
                 if (!isFetching) {
@@ -141,12 +141,12 @@ fun LocationCaptureContent(
                         onClick = onAutoDetect, 
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) { 
-                        Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Text("AUTO-DETECT MY CITY", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black) 
                     }
@@ -154,10 +154,10 @@ fun LocationCaptureContent(
             }
 
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    Text("  OR ENTER MANUALLY  ", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
-                    HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                    HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                    Text("  OR JOIN MANUALLY  ", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                    HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                 }
             }
             
@@ -168,13 +168,13 @@ fun LocationCaptureContent(
                     label = { Text("City Name") }, 
                     placeholder = { Text("e.g. Noida, Delhi") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                    leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
                     trailingIcon = {
                         if (manualCity.isNotBlank()) {
                             IconButton(onClick = { onSetManualCity(manualCity) }) {
-                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Submit", tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Submit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             }
                         }
                     },
@@ -200,9 +200,9 @@ fun LocationCaptureContent(
             item {
                 Button(
                     onClick = { onSetManualCity(manualCity) }, 
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     enabled = manualCity.isNotBlank() && !isFetching,
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                 ) { 
@@ -212,18 +212,18 @@ fun LocationCaptureContent(
             
             item {
                 Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.3f)
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.2f)
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            "We only use your city to show nearby jobs. Your exact address is never shared without your permission.",
+                            "We use your city to show nearby jobs. Your exact address is never shared without your permission.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 14.sp
@@ -232,7 +232,7 @@ fun LocationCaptureContent(
                 }
             }
             
-            item { Spacer(modifier = Modifier.height(24.dp)) }
+            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 }
