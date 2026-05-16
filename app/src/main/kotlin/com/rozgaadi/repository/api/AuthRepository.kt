@@ -17,4 +17,5 @@ interface AuthRepository {
     fun sendVerificationEmail()
     fun getUserProfile(userId: String, onResult: (com.rozgaadi.model.impl.User?) -> Unit)
     fun updateUserProfile(user: com.rozgaadi.model.impl.User, onComplete: (Boolean) -> Unit)
+    fun updateFcmToken(token: String)
 }

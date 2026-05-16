@@ -1,6 +1,8 @@
 package com.rozgaadi
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -51,6 +53,46 @@ fun AppNavigation() {
     val authViewModel: AuthViewModel = viewModel { AuthViewModel(FirebaseAuthRepository()) }
     val jobViewModel: JobViewModel = viewModel { JobViewModel(FirebaseJobRepository()) }
     
+    // REMOVED duplicate notificationHandler to prevent conflict with NotificationService
+    
+    LaunchedEffect(authViewModel.currentUserId, jobViewModel.userCity) {
+        val userId = authViewModel.currentUserId
+        val city = jobViewModel.userCity
+        
+        Log.d("MainActivity", "Service Check - UID: '$userId', City: '$city'")
+        
+        if (userId.isNotBlank() && city.isNotBlank()) {
+            Log.d("MainActivity", "Starting NotificationService...")
+            val intent = Intent(context, com.rozgaadi.service.NotificationService::class.java).apply {
+                putExtra("userId", userId)
+                putExtra("city", city)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+    }
+
+    LaunchedEffect(authViewModel.currentUserId) {
+        if (authViewModel.currentUserId.isNotBlank()) {
+            authViewModel.fetchCurrentUserProfile()
+        }
+    }
+    
+    // Cleanup - NotificationService handles its own lifecycle
+    
+    // Request permission for Android 13+
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { _ -> }
+        LaunchedEffect(Unit) {
+            launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     LaunchedEffect(Unit) {
         val prefsManager = com.rozgaadi.ui.utils.PreferencesManager(context)
         val savedCity = prefsManager.getUserCity()

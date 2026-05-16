@@ -5,6 +5,7 @@ import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.repository.api.JobRepository
 import com.google.firebase.database.FirebaseDatabase
+import com.rozgaadi.model.impl.AppNotification
 
 class FirebaseJobRepository : JobRepository {
     private val db = FirebaseDatabase.getInstance()
@@ -12,16 +13,57 @@ class FirebaseJobRepository : JobRepository {
     private val applicationsRef = db.reference.child("applications")
 
     override fun postJob(job: Job, onComplete: (Boolean) -> Unit) {
+        val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (currentUser == null) {
+            Log.e("FirebaseJobRepository", "Cannot post job: User not authenticated")
+            onComplete(false)
+            return
+        }
+
         val jobId = job.id.ifEmpty { jobsRef.push().key ?: return }
         
-        // Update the job object with the ID and lowercase city
+        // Update the job object with the ID and lowercase trimmed city
         job.id = jobId
-        job.city = job.city.lowercase()
+        job.city = job.city.trim().lowercase()
         
-        Log.d("FirebaseJobRepository", "Posting/Updating job to path /jobs/$jobId")
+        if (job.city.isBlank()) {
+            Log.e("FirebaseJobRepository", "Cannot post job: City is blank")
+            onComplete(false)
+            return
+        }
+        
+        Log.d("FirebaseJobRepository", "Posting job by user ${currentUser.uid} to path /jobs/$jobId in city ${job.city}")
         jobsRef.child(jobId).setValue(job).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Log.d("FirebaseJobRepository", "Post job successful")
+                
+                // Notify Poster for confirmation
+                val confirmation = AppNotification(
+                    title = "Job Posted Successfully!",
+                    message = "Your job '${job.title}' is now live.",
+                    type = "JobPosted",
+                    senderId = job.providerId
+                )
+                sendNotification(job.providerId, confirmation)
+
+                // BROADCAST to the city
+                val broadcast = AppNotification(
+                    title = "New Job Nearby!",
+                    message = "A new '${job.title}' job is available in ${job.city}.",
+                    type = "JobPosted:${job.id}",
+                    senderId = job.providerId
+                )
+                val broadcastPath = "broadcasts/${job.city}"
+                Log.d("FirebaseJobRepository", "Writing broadcast to: $broadcastPath")
+                val broadcastRef = db.reference.child(broadcastPath).push()
+                broadcast.id = broadcastRef.key ?: ""
+                broadcastRef.setValue(broadcast).addOnCompleteListener { bTask ->
+                    if (bTask.isSuccessful) {
+                        Log.d("FirebaseJobRepository", "Broadcast write SUCCESS to $broadcastPath")
+                    } else {
+                        Log.e("FirebaseJobRepository", "Broadcast write FAILED: ${bTask.exception?.message}")
+                    }
+                }
             } else {
                 Log.e("FirebaseJobRepository", "Post job failed: ${task.exception?.message}")
             }
@@ -30,7 +72,7 @@ class FirebaseJobRepository : JobRepository {
     }
 
     override fun getJobsByCity(city: String, onResult: (List<Job>) -> Unit) {
-        val searchCity = city.lowercase()
+        val searchCity = city.trim().lowercase()
         Log.d("FirebaseJobRepository", "Searching for jobs in city: $searchCity")
         
         jobsRef.orderByChild("city")
@@ -100,10 +142,10 @@ class FirebaseJobRepository : JobRepository {
         val applicationId = "${application.jobId}_${application.workerId}"
         application.id = applicationId
 
-        // Check if application already exists to avoid resetting status or redundant writes
+        // Check if application already exists
         applicationsRef.child(applicationId).get().addOnSuccessListener { snapshot ->
             if (snapshot.exists()) {
-                Log.d("FirebaseJobRepository", "Application already exists, skipping write: $applicationId")
+                Log.d("FirebaseJobRepository", "Application already exists: $applicationId")
                 onComplete(true)
                 return@addOnSuccessListener
             }
@@ -116,8 +158,20 @@ class FirebaseJobRepository : JobRepository {
                     onComplete(false)
                 } else {
                     applicationsRef.child(applicationId).setValue(application).addOnCompleteListener { task ->
-                        if (task.isSuccessful) Log.d("FirebaseJobRepository", "Application sent: $applicationId")
-                        else Log.e("FirebaseJobRepository", "Application failed: ${task.exception?.message}")
+                        if (task.isSuccessful) {
+                            Log.d("FirebaseJobRepository", "Application sent: $applicationId")
+                            
+                            // NOTIFY THE PROVIDER
+                            val notification = com.rozgaadi.model.impl.AppNotification(
+                                title = "New Job Interest!",
+                                message = "${application.workerName} is interested in your job '${application.jobTitle}'.",
+                                type = "JobInterest:${application.jobId}",
+                                senderId = application.workerId
+                            )
+                            sendNotification(application.providerId, notification)
+                        } else {
+                            Log.e("FirebaseJobRepository", "Application failed: ${task.exception?.message}")
+                        }
                         onComplete(task.isSuccessful)
                     }
                 }
@@ -190,6 +244,15 @@ class FirebaseJobRepository : JobRepository {
                     db.reference.updateChildren(updates).addOnCompleteListener { task ->
                         if (task.isSuccessful) {
                             Log.d("FirebaseJobRepository", "Successfully updated job and application status to Filled/Accepted")
+                            
+                            // NOTIFY THE WORKER
+                            val notification = com.rozgaadi.model.impl.AppNotification(
+                                title = "Application Approved!",
+                                message = "Your application for '${app.jobTitle}' has been accepted.",
+                                type = "ApplicationAccepted",
+                                senderId = app.providerId
+                            )
+                            sendNotification(app.workerId, notification)
                         } else {
                             Log.e("FirebaseJobRepository", "Failed to update statuses: ${task.exception?.message}")
                         }
@@ -226,5 +289,22 @@ class FirebaseJobRepository : JobRepository {
             "seenHiringInterestsCount" to interestsCount
         )
         db.reference.child("users").child(userId).updateChildren(updates)
+    }
+
+    override fun sendNotification(receiverId: String, notification: com.rozgaadi.model.impl.AppNotification) {
+        if (receiverId.isBlank()) {
+            Log.e("FirebaseJobRepository", "[REPO] Cannot send notification: receiverId is blank")
+            return
+        }
+        Log.d("FirebaseJobRepository", "[REPO] Attempting to send notification to: $receiverId")
+        val ref = db.reference.child("notifications").child(receiverId).push()
+        notification.id = ref.key ?: ""
+        ref.setValue(notification).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Log.d("FirebaseJobRepository", "[REPO] Notification SUCCESSFULLY written to notifications/$receiverId")
+            } else {
+                Log.e("FirebaseJobRepository", "[REPO] Notification write FAILED for $receiverId: ${task.exception?.message}")
+            }
+        }
     }
 }
