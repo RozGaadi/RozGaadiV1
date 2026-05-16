@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-manager: "gradle"
+  - package-manager: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
