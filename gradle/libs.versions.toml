@@ -14,7 +14,7 @@ firebaseBom = "34.13.0"
 playServicesLocation = "21.3.0"
 netty = "4.1.133.Final"
 protobuf = "3.25.5"
-jackson = "2.18.0"
+jackson = "2.21.3"
 okio = "3.9.1"
 
 [libraries]
