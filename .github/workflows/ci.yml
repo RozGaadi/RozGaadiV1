@@ -28,7 +28,7 @@ jobs:
 
       - name: Check for Daily Maintenance Flag
         id: maintenance-check
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .maintenance_flag
           key: maintenance-${{ steps.date.outputs.today }}
