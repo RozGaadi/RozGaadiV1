@@ -231,6 +231,13 @@ dependencies {
 
     implementation(libs.play.services.location)
 
+    // Security Fix: Force patched version of Netty to resolve Dependabot vulnerability
+    constraints {
+        implementation(libs.netty.codec.http) {
+            because("CVE-2024-29025, CVE-2025-55163, CVE-2025-58056, CVE-2025-67735, CVE-2026-41417")
+        }
+    }
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     androidTestImplementation(platform(libs.androidx.compose.bom))
