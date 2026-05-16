@@ -1,6 +1,10 @@
 version: 2
 updates:
-  - package-manager: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "daily"
+- package-manager: "gradle"
+  directory: "/"
+  schedule:
+    interval: "daily"
+- package-manager: "github-actions"
+  directory: "/"
+  schedule:
+    interval: "daily"
