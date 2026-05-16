@@ -4,25 +4,12 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-    open-pull-requests-limit: 10
-    groups:
-      androidx:
-        patterns:
-          - "androidx.*"
-      firebase:
-        patterns:
-          - "com.google.firebase.*"
-      compose:
-        patterns:
-          - "androidx.compose.*"
     labels:
       - "dependencies"
-      - "dependabot"
 
   - package-manager: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
     labels:
-      - "dependencies"
       - "github-actions"
