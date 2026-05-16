@@ -3,6 +3,7 @@ name: "RozGaadi CI Pipeline"
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -11,10 +12,51 @@ permissions:
   contents: read
   pull-requests: write
   checks: write
+  actions: write # Required to delete artifacts
 
 jobs:
+  cleanup_storage:
+    name: "🧹 Free Up Storage"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cleanup Old Artifacts and Caches
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            // 1. Delete artifacts older than 1 hour
+            const oneHourAgo = new Date(Date.now() - 3600 * 1000);
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, { owner, repo });
+            for (const artifact of artifacts) {
+              if (new Date(artifact.created_at) < oneHourAgo) {
+                await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id });
+                console.log(`Deleted artifact: ${artifact.name}`);
+              }
+            }
+
+            // 2. Keep only the latest 4 caches
+            const cachesResponse = await github.rest.actions.getActionsCacheList({
+              owner,
+              repo,
+              per_page: 100,
+              sort: 'created_at',
+              direction: 'desc'
+            });
+
+            const caches = cachesResponse.data.actions_caches;
+            if (caches.length > 4) {
+              const toDelete = caches.slice(4);
+              for (const cache of toDelete) {
+                await github.rest.actions.deleteActionsCacheById({ owner, repo, cache_id: cache.id });
+                console.log(`Deleted cache: ${cache.key}`);
+              }
+            }
+
   assemble_build:
     name: "Step 1: 🏗️ Build APK"
+    needs: cleanup_storage
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
@@ -37,12 +79,12 @@ jobs:
       with:
         name: debug-apk
         path: app/build/outputs/apk/debug/app-debug.apk
-        retention-days: 5
+        retention-days: 1
 
   run_unit_tests:
     name: "Step 2: 🧪 Unit Tests"
     runs-on: ubuntu-latest
-    needs: assemble_build
+    needs: [assemble_build, cleanup_storage]
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -108,7 +150,7 @@ jobs:
         path: |
           app/build/reports/kover/htmlDebug/
           app/build/reports/kover/reportDebug.xml
-        retention-days: 5
+        retention-days: 1
 
     - name: Add Coverage PR Comment
       uses: madrapps/jacoco-report@v1.7.1
@@ -126,4 +168,4 @@ jobs:
       with:
         name: test-reports-html
         path: app/build/reports/tests/testDebugUnitTest/
-        retention-days: 5
+        retention-days: 1
