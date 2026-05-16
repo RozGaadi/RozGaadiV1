@@ -37,6 +37,8 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
         userName = authViewModel.currentUserName,
         userCity = jobViewModel.userCity,
         myApplications = jobViewModel.myApplications,
+        selectedTab = jobViewModel.talentSelectedTab,
+        onTabSelected = { jobViewModel.talentSelectedTab = it },
         nearbyJobsCount = jobViewModel.nearbyJobs.size,
         onNavigate = onNavigate,
         onProfileClick = onProfileClick,

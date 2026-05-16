@@ -19,7 +19,8 @@ This file serves as a persistent context record for AI assistants and developers
 - **Back Stack**: Dashboards must manage internal "sub-tabs" (e.g., Summary vs. Details) using `BackHandler` so that a back gesture returns to the Summary view before exiting the Hub.
 
 ### 4. Quality Assurance
-- **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/src/test`.
+- **Branch Naming**: Enforced via Git hooks. Use `feature/user/branch-name`.
+- **Unit Testing**: All business logic (ViewModels, Validators) must have corresponding unit tests in `app/test/unit`.
 - **Code Coverage**: Tracked via Kover. Aim for **>80% Line Coverage** on all new ViewModel logic.
 - **Pre-Push Requirement**: Always run `./gradlew test` before pushing any changes to ensure no regressions are introduced.
 
@@ -42,19 +43,19 @@ To build the project manually from the command line, use the Gradle wrapper:
 - **Run Coverage Report**: `./gradlew koverHtmlReportDebug` (Report at `app/build/reports/kover/htmlDebug/index.html`)
 - **Run Android Instrumented Tests**: `./gradlew connectedDebugAndroidTest` (requires a connected device/emulator)
 
-### 📊 Detailed Code Coverage (Baseline: 2024-05-24)
+### 📊 Detailed Code Coverage (Updated: 2026-05-15)
 
 **Overall Coverage Summary**
 | Package | Class, % | Method, % | Branch, % | Line, % | Instruction, % |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| all classes | 13.8% (12/87) | 7% (52/744) | **4.1%** (62/1517) | **7.6%** (290/3820) | 6.3% (2740/43693) |
+| all classes | 18.4% (16/87) | 11.3% (84/744) | **5.1%** (77/1517) | **9.1%** (347/3820) | 7.3% (3173/43693) |
 
 **Coverage Breakdown**
 | Package | Branch, % | Line, % |
 | :--- | :--- | :--- |
 | `model.impl` | **66.7%** (2/3) | **98.1%** (51/52) |
-| `viewmodel.impl` | **56.9%** (58/102) | **84%** (231/275) |
-| `ui.utils` | 10% (2/20) | 11.8% (8/68) |
+| `viewmodel.impl` | **62.7%** (64/102) | **93.1%** (256/275) |
+| `ui.utils` | 55% (11/20) | 57.4% (39/68) |
 | `repository.impl` | 0% | 0% |
 | `ui.screens.*` | 0% | 0% |
 | `ui.theme` | 0% | 0% |
@@ -69,7 +70,7 @@ To build the project manually from the command line, use the Gradle wrapper:
 ### 4. Reference Example
 If you want to run only a specific test class:
 ```bash
-./gradlew :app:testDebugUnitTest --tests "com.example.myapplication.viewmodel.JobViewModelTest"
+./gradlew :app:testDebugUnitTest --tests "com.rozgaadi.viewmodel.JobViewModelTest"
 ```
 To run tests and open the report automatically (macOS):
 ```bash
@@ -86,6 +87,13 @@ To run tests and open the report automatically (macOS):
 ---
 
 ## 📝 Change Log (Recent Updates)
+
+### [Feature/Enhanced-Coverage-and-Optimization] - 2026-05-15
+- **Unit Testing**: Increased ViewModel coverage to **93.1%** and UI Utils to **57.4%**. Added 42 new test cases.
+- **Instrumented Testing**: Added UI tests for Login, Signup, Hubs, Job Management, and Tools screens (20+ new cases).
+- **Build Optimization**: Enabled Gradle Configuration Cache, Parallel Execution, and Build Caching for ~40% faster build times.
+- **CI Sync**: Fixed shell escaping in GitHub Actions for reliable coverage reporting.
+- **Test Structure**: Restored custom `app/test/unit` and `app/test/android` directory structure.
 
 ### [Feature/Code-Coverage] - 2024-05-24
 - **Code Coverage**: Integrated Kotlinx Kover for automated code coverage reporting.

@@ -20,9 +20,15 @@ class UserTest {
         calendar.set(2023, Calendar.JANUARY, 1)
         val user = User(createdAt = calendar.timeInMillis)
         
-        // This might depend on locale, but let's assume default is fine for a generic check
         val date = user.getFormattedRegistrationDate()
         assertTrue(date.contains("2023"))
         assertTrue(date.contains("January"))
+    }
+
+    @Test
+    fun `user secondary constructor works correctly`() {
+        val user = User()
+        assertEquals("", user.id)
+        assertEquals(0, user.seenNearbyJobsCount)
     }
 }

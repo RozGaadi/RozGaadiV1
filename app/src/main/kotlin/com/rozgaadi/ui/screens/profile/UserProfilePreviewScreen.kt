@@ -31,16 +31,11 @@ fun UserProfilePreviewScreen(userId: String, jobViewModel: JobViewModel, onBack:
     }
 
     RozGaadiScreen(
-        title = "Profile Details",
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-        }
+        title = "Profile Details"
     ) { innerPadding ->
         if (user == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                com.rozgaadi.ui.components.RozGaadiLoading()
             }
         } else {
             Column(

@@ -133,11 +133,9 @@ fun LocationCaptureScreen(
 
     LocationCaptureContent(
         userCity = jobViewModel.userCity,
-        userName = authViewModel.currentUserName,
         isFetching = isFetching,
         onAutoDetect = onAutoDetectAction,
         onSetManualCity = onSetManualCityAction,
-        onProfileClick = { onNavigate("Profile") },
         onBack = onBack
     )
 }

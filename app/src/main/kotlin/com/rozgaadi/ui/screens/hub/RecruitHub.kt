@@ -22,8 +22,17 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
             jobViewModel.markHireHubAsViewed(currentUserId)
         }
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val onDeleteJob = remember(jobViewModel, currentUserId) {
-        { jobId: String -> jobViewModel.deleteJob(jobId, currentUserId) }
+        { jobId: String -> 
+            jobViewModel.deleteJob(jobId, currentUserId) { success ->
+                if (success) {
+                    android.widget.Toast.makeText(context, "Job deleted successfully", android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    android.widget.Toast.makeText(context, "Failed to delete job", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
     val onEditJob = remember(jobViewModel, onNavigate) {
         { job: com.rozgaadi.model.impl.Job ->
@@ -46,9 +55,20 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         }
     }
     val onUpdateStatus = remember(jobViewModel, currentUserId) {
-        { jobId: String, applicationId: String, newStatus: String ->
-            jobViewModel.updateApplicationStatus(jobId, applicationId, newStatus, currentUserId)
+        { jobId: String, applicationId: String, newStatus: String, rejectionReason: String? ->
+            jobViewModel.updateApplicationStatus(jobId, applicationId, newStatus, currentUserId, rejectionReason) { success ->
+                if (success) {
+                    val msg = if (newStatus == "Accepted") "Worker approved!" else "Interest rejected"
+                    android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    android.widget.Toast.makeText(context, "Failed to update status", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
         }
+    }
+    
+    val rejectedAppsCount = remember(jobViewModel.jobApplications) {
+        jobViewModel.jobApplications.values.flatten().count { it.status == "Rejected" }
     }
     
     RecruitHubContent(
@@ -57,8 +77,11 @@ fun RecruitHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavig
         isLoading = jobViewModel.isLoadingJobs,
         myJobs = jobViewModel.myJobs,
         jobApplications = jobViewModel.jobApplications,
+        selectedTab = jobViewModel.recruitSelectedTab,
+        onTabSelected = { jobViewModel.recruitSelectedTab = it },
         pendingAppsCount = jobViewModel.pendingApplicationsCount,
         approvedAppsCount = jobViewModel.approvedApplicationsCount,
+        rejectedAppsCount = rejectedAppsCount,
         onDeleteJob = onDeleteJob,
         onEditJob = onEditJob,
         onUpdateApplicationStatus = onUpdateStatus,

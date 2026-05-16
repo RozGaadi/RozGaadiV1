@@ -113,6 +113,47 @@ class AuthViewModelTest {
         
         assertTrue(completed)
     }
+
+    @Test
+    fun `login with overrides calls repository`() {
+        var completed = false
+        viewModel.login("user", "pass") {
+            completed = true
+        }
+        assertTrue(completed)
+    }
+
+    @Test
+    fun `fetchCurrentUserProfile updates state`() {
+        viewModel.fetchCurrentUserProfile()
+        assertEquals("fake@example.com", viewModel.currentUserEmail)
+    }
+
+    @Test
+    fun `logout calls repository`() {
+        viewModel.logout()
+    }
+
+    @Test
+    fun `uploadAudio calls repository`() {
+        val file = File("test.mp4")
+        var completed = false
+        viewModel.uploadAudio(file) { completed = it }
+        assertTrue(completed)
+    }
+
+    @Test
+    fun `downloadAudio calls repository`() {
+        val file = File("local.mp4")
+        var completed = false
+        viewModel.downloadAudio(file) { completed = it }
+        assertTrue(completed)
+    }
+
+    @Test
+    fun `sendVerification calls repository`() {
+        viewModel.sendVerification()
+    }
 }
 
 class FakeAuthRepository : AuthRepository {

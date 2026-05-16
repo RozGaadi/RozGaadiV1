@@ -42,9 +42,6 @@ fun RoleSelectionContent(
     val onLanguageSelectionClick = remember(context) { 
         { Toast.makeText(context, "Translation system coming soon! Switch between English and Hindi.", Toast.LENGTH_SHORT).show() } 
     }
-    val onVoiceSearchClick = remember(context) { 
-        { Toast.makeText(context, "Voice Search is being trained for local dialects. Stay tuned!", Toast.LENGTH_SHORT).show() } 
-    }
 
     if (showHelpDialog) {
         HelpDialog(onDismiss = { showHelpDialog = false })
@@ -76,7 +73,7 @@ fun RoleSelectionContent(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     
                     val greeting = remember {
                         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
@@ -95,13 +92,13 @@ fun RoleSelectionContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onProfileClick() },
-                        shape = RoundedCornerShape(32.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 8.dp,
+                        shadowElevation = 4.dp,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
                             Brush.linearGradient(
-                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)
+                                listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), Color.Transparent)
                             )
                         )
                     ) {
@@ -110,11 +107,11 @@ fun RoleSelectionContent(
                                 .fillMaxWidth()
                                 .background(
                                     Brush.horizontalGradient(
-                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), Color.Transparent)
+                                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.02f), Color.Transparent)
                                     )
                                 )
                         ) {
-                            Column(modifier = Modifier.padding(28.dp)) {
+                            Column(modifier = Modifier.padding(12.dp)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth(),
@@ -124,26 +121,26 @@ fun RoleSelectionContent(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 text = "$greeting,",
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
                                             LottieAnimation(
                                                 composition = composition,
                                                 progress = { progress },
-                                                modifier = Modifier.size(24.dp)
+                                                modifier = Modifier.size(14.dp)
                                             )
                                         }
                                         Text(
                                             text = userName,
-                                            style = MaterialTheme.typography.displaySmall,
+                                            style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Black,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            letterSpacing = (-1).sp
+                                            letterSpacing = (-0.5).sp
                                         )
                                         
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Spacer(modifier = Modifier.height(2.dp))
                                         
                                         LocationChip(city = userCity, onClick = onLocationClick)
                                     }
@@ -152,14 +149,14 @@ fun RoleSelectionContent(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
-                                            .size(64.dp),
-                                        shadowElevation = 6.dp,
-                                        border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
+                                            .size(40.dp),
+                                        shadowElevation = 2.dp,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
                                                 text = userName.take(1).uppercase(),
-                                                style = MaterialTheme.typography.headlineSmall,
+                                                style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Black,
                                                 color = Color.White
                                             )
@@ -167,42 +164,27 @@ fun RoleSelectionContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(32.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
 
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f))
+                                        .padding(10.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Your Goal Today?",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = "Tap mic to search by voice",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = onVoiceSearchClick,
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary
-                                        )
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Mic,
-                                            contentDescription = "Voice Search",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = "Your Goal Today?",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "Explore the hubs below to get started",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                        fontSize = 10.sp
+                                    )
                                 }
                             }
                         }
@@ -214,13 +196,10 @@ fun RoleSelectionContent(
                         modifier = Modifier.padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        SectionHeader("COLLABORATIVE HUB")
-                        HubInsightCard(
-                            title = "RozGaadi Community",
-                            subtitle = "1,240+ workers found jobs this week. Join the movement!",
-                            icon = Icons.Default.Public,
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.tertiary
+                        SectionHeader("COMMUNITY HUB")
+                        CommunityPulseCard(
+                            city = userCity.ifBlank { "your area" },
+                            activeCount = 1240
                         )
                         
                         Spacer(modifier = Modifier.height(4.dp))
@@ -228,8 +207,8 @@ fun RoleSelectionContent(
                         SectionHeader("QUICK ACTIONS")
                         
                         RoleCard(
-                            title = "I want to Earn",
-                            description = "Find opportunities (Avsar) and start your project today.",
+                            title = "Join to Earn (Hunar)",
+                            description = "Collaborate on projects and showcase your skills to earn daily.",
                             icon = Icons.AutoMirrored.Filled.TrendingUp,
                             color = MaterialTheme.colorScheme.secondary,
                             badgeCount = earnBadgeCount,
@@ -237,8 +216,8 @@ fun RoleSelectionContent(
                         )
 
                         RoleCard(
-                            title = "I want to Hire",
-                            description = "Post requirements and find skilled talent (Hunar) nearby.",
+                            title = "Partner to Hire (Avsar)",
+                            description = "Find trusted talent and build your team for any work project.",
                             icon = Icons.Default.Groups,
                             color = MaterialTheme.colorScheme.primary,
                             badgeCount = hireBadgeCount,
@@ -287,10 +266,6 @@ private fun HelpDialog(onDismiss: () -> Unit) {
                 HelpItem(
                     title = "Avsar (Opportunities)",
                     desc = "Do you have work to give? Switch to 'Hire' to post jobs and find talent."
-                )
-                HelpItem(
-                    title = "Smart Search",
-                    desc = "Use the microphone icon to search for jobs or workers using your voice."
                 )
             }
         },

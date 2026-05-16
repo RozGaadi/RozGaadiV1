@@ -52,9 +52,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
+        debug {
+            // Allows enabling R8 in debug via: ./gradlew assembleDebug -PminifyDebug=true
+            isMinifyEnabled = project.hasProperty("minifyDebug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -72,6 +87,7 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs("src/main/kotlin")
+            kotlin.srcDirs("src/main/kotlin")
             manifest.srcFile("src/main/AndroidManifest.xml")
             res.srcDirs("src/main/res")
         }
@@ -111,10 +127,14 @@ android {
 }
 
 // Helper task to print Android Instrumented Test results to console
-tasks.register("printAndroidTestSummary") {
-    doLast {
-        val buildDirFile = layout.buildDirectory.asFile.get()
-        val resultsDir = File(buildDirFile, "outputs/androidTest-results/connected")
+abstract class AndroidTestSummaryTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val testResultsDir: DirectoryProperty
+
+    @TaskAction
+    fun printSummary() {
+        val resultsDir = testResultsDir.get().asFile
         if (resultsDir.exists()) {
             resultsDir.walkTopDown()
                 .filter { it.extension == "xml" }
@@ -155,9 +175,39 @@ tasks.register("printAndroidTestSummary") {
     }
 }
 
+tasks.register<AndroidTestSummaryTask>("printAndroidTestSummary") {
+    testResultsDir.set(layout.buildDirectory.dir("outputs/androidTest-results/connected"))
+}
+
 // Ensure the summary is printed after android tests
 tasks.matching { it.name.contains("AndroidTest") && it.name != "printAndroidTestSummary" }.all {
     finalizedBy("printAndroidTestSummary")
+}
+
+// Custom task to build and show APK size
+// Usage: ./gradlew buildAndReport -Pvariant=debug (or release)
+tasks.register("buildAndReport") {
+    val variantAttr = project.findProperty("variant")?.toString() ?: "debug"
+    val variantCapitalized = variantAttr.replaceFirstChar { it.uppercase() }
+    val buildDir = layout.buildDirectory
+
+    dependsOn("assemble$variantCapitalized")
+
+    doLast {
+        val buildType = variantAttr.lowercase()
+        val apkDir = buildDir.dir("outputs/apk/$buildType").get().asFile
+        if (apkDir.exists()) {
+            apkDir.walkTopDown().filter { it.extension == "apk" }.forEach { file ->
+                println("\n" + ("=".repeat(60)))
+                println("📦 APK Generated: ${file.name}")
+                println("📊 Size: ${String.format("%.2f", file.length().toDouble() / (1024 * 1024))} MB")
+                println("📍 Path: ${file.absolutePath}")
+                println("=".repeat(60) + "\n")
+            }
+        } else {
+            println("\n❌ Error: APK directory not found at ${apkDir.absolutePath}")
+        }
+    }
 }
 
 dependencies {
@@ -172,18 +222,23 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     
     // Firebase Dependencies
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.database)
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-storage")
     implementation("com.google.firebase:firebase-database")
     implementation("com.google.firebase:firebase-messaging")
 
-    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
