@@ -280,7 +280,7 @@ class FakeJobRepository : JobRepository {
         onResult(myApplications)
     }
 
-    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) {
+    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String?, onComplete: (Boolean) -> Unit) {
         onComplete(true)
     }
 

@@ -46,7 +46,7 @@ class FakeJobRepository : JobRepository {
     override fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
     override fun getApplicationsForProvider(providerId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
     override fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
-    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) { onComplete(true) }
+    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String?, onComplete: (Boolean) -> Unit) { onComplete(true) }
     override fun getProviderProfile(providerId: String, onResult: (User?) -> Unit) { onResult(User(id = providerId, username = "Fake")) }
     override fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int) {}
 }
