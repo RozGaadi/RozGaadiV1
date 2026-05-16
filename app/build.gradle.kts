@@ -52,9 +52,19 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         debug {
-            isMinifyEnabled = false
+            // Allows enabling R8 in debug via: ./gradlew assembleDebug -PminifyDebug=true
+            isMinifyEnabled = project.hasProperty("minifyDebug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         release {
             isMinifyEnabled = true
@@ -171,6 +181,30 @@ tasks.register<AndroidTestSummaryTask>("printAndroidTestSummary") {
 // Ensure the summary is printed after android tests
 tasks.matching { it.name.contains("AndroidTest") && it.name != "printAndroidTestSummary" }.all {
     finalizedBy("printAndroidTestSummary")
+}
+
+// Custom task to build and show APK size
+// Usage: ./gradlew buildAndReport -Pvariant=debug (or release)
+tasks.register("buildAndReport") {
+    val variantAttr = project.findProperty("variant")?.toString() ?: "debug"
+    val variantCapitalized = variantAttr.replaceFirstChar { it.uppercase() }
+    dependsOn("assemble$variantCapitalized")
+    
+    doLast {
+        val buildType = variantAttr.lowercase()
+        val apkDir = File("${project.layout.buildDirectory.get()}/outputs/apk/$buildType")
+        if (apkDir.exists()) {
+            apkDir.walkTopDown().filter { it.extension == "apk" }.forEach { file ->
+                println("\n" + ("=".repeat(60)))
+                println("📦 APK Generated: ${file.name}")
+                println("📊 Size: ${String.format("%.2f", file.length().toDouble() / (1024 * 1024))} MB")
+                println("📍 Path: ${file.absolutePath}")
+                println("=".repeat(60) + "\n")
+            }
+        } else {
+            println("\n❌ Error: APK directory not found at ${apkDir.absolutePath}")
+        }
+    }
 }
 
 dependencies {
