@@ -238,6 +238,8 @@ private fun RecruitSummary(
             )
         }
         
+        item { SuccessInspirationCard("Trusted by 200+ local businesses for reliable hiring!") }
+        
         item { Spacer(modifier = Modifier.height(12.dp)) }
         item { LocationChip(city = userCity, onClick = onChangeLocation) }
         

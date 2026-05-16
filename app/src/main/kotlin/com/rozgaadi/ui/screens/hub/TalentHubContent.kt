@@ -172,6 +172,8 @@ private fun TalentSummary(
             )
         }
         
+        item { SuccessInspirationCard("Over 500+ workers found work in your city this week!") }
+
         item { Spacer(modifier = Modifier.height(12.dp)) }
         item { LocationChip(city = userCity, onClick = onChangeLocation) }
         
