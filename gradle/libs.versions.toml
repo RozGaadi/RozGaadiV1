@@ -13,7 +13,7 @@ mockk = "1.14.9"
 firebaseBom = "34.14.0"
 playServicesLocation = "21.3.0"
 netty = "4.2.14.Final"
-protobuf = "4.34.1"
+protobuf = "4.35.0"
 jackson = "2.21.3"
 okio = "3.9.1"
 
