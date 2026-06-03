@@ -7,8 +7,9 @@ import com.rozgaadi.repository.api.JobRepository
 import com.google.firebase.database.FirebaseDatabase
 import com.rozgaadi.model.impl.AppNotification
 
-class FirebaseJobRepository : JobRepository {
-    private val db = FirebaseDatabase.getInstance()
+class FirebaseJobRepository(
+    private val db: FirebaseDatabase = FirebaseDatabase.getInstance()
+) : JobRepository {
     private val jobsRef = db.reference.child("jobs")
     private val applicationsRef = db.reference.child("applications")
 

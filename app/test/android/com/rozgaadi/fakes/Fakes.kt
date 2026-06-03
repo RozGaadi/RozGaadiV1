@@ -1,5 +1,6 @@
 package com.rozgaadi.fakes
 
+import com.rozgaadi.model.impl.AppNotification
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.model.impl.User
@@ -35,6 +36,8 @@ class FakeAuthRepository : AuthRepository {
     override fun updateUserProfile(user: User, onComplete: (Boolean) -> Unit) {
         onComplete(true)
     }
+
+    override fun updateFcmToken(token: String) {}
 }
 
 class FakeJobRepository : JobRepository {
@@ -46,7 +49,8 @@ class FakeJobRepository : JobRepository {
     override fun getApplicationsForJob(jobId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
     override fun getApplicationsForProvider(providerId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
     override fun getMyApplications(workerId: String, onResult: (List<JobApplication>) -> Unit) { onResult(emptyList()) }
-    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, onComplete: (Boolean) -> Unit) { onComplete(true) }
+    override fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String?, onComplete: (Boolean) -> Unit) { onComplete(true) }
     override fun getProviderProfile(providerId: String, onResult: (User?) -> Unit) { onResult(User(id = providerId, username = "Fake")) }
     override fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int) {}
+    override fun sendNotification(receiverId: String, notification: AppNotification) {}
 }

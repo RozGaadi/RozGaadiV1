@@ -9,10 +9,11 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.storage.FirebaseStorage
 import java.io.File
 
-class FirebaseAuthRepository : AuthRepository {
-    private val auth = FirebaseAuth.getInstance()
-    private val db = FirebaseDatabase.getInstance()
-    private val storage = FirebaseStorage.getInstance()
+class FirebaseAuthRepository(
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
+    private val db: FirebaseDatabase = FirebaseDatabase.getInstance(),
+    private val storage: FirebaseStorage = FirebaseStorage.getInstance()
+) : AuthRepository {
 
     override val currentUserName: String get() = auth.currentUser?.displayName ?: ""
     override val currentUserEmail: String get() = auth.currentUser?.email ?: ""
