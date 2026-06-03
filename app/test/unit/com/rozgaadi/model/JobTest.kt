@@ -17,6 +17,8 @@ class JobTest {
         assertEquals("Open", job.status)
         assertEquals(1, job.countOfPeople)
         assertEquals(0.0, job.laborCostPerPerson, 0.0)
+        assertNull(job.latitude)
+        assertNull(job.longitude)
     }
 
     @Test
@@ -24,9 +26,13 @@ class JobTest {
         val job = Job()
         job.title = "Plumber"
         job.laborCostPerPerson = 1200.50
+        job.latitude = 28.6139
+        job.longitude = 77.2090
         
         assertEquals("Plumber", job.title)
         assertEquals(1200.50, job.laborCostPerPerson, 0.0)
+        assertEquals(28.6139, job.latitude!!, 0.0001)
+        assertEquals(77.2090, job.longitude!!, 0.0001)
     }
 
     @Test

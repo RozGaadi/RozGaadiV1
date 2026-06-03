@@ -9,10 +9,12 @@ import com.rozgaadi.viewmodel.impl.JobViewModel
 @Composable
 fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val currentUserId = authViewModel.currentUserId
-    LaunchedEffect(currentUserId, jobViewModel.userCity) {
+    LaunchedEffect(currentUserId, jobViewModel.userCity, jobViewModel.searchLatitude, jobViewModel.searchLongitude, jobViewModel.searchRadius) {
         if (currentUserId.isNotBlank()) {
             jobViewModel.fetchMyApplications(currentUserId)
-            if (jobViewModel.userCity.isNotBlank()) {
+            if (jobViewModel.searchLatitude != null && jobViewModel.searchLongitude != null) {
+                jobViewModel.fetchJobsByLocation(jobViewModel.searchLatitude!!, jobViewModel.searchLongitude!!, currentUserId)
+            } else if (jobViewModel.userCity.isNotBlank()) {
                 jobViewModel.fetchNearbyJobs(jobViewModel.userCity, currentUserId)
             }
         }
@@ -40,6 +42,8 @@ fun TalentHub(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onNaviga
         selectedTab = jobViewModel.talentSelectedTab,
         onTabSelected = { jobViewModel.talentSelectedTab = it },
         nearbyJobsCount = jobViewModel.nearbyJobs.size,
+        searchRadius = jobViewModel.searchRadius,
+        onRadiusChange = { jobViewModel.searchRadius = it },
         onNavigate = onNavigate,
         onProfileClick = onProfileClick,
         onChangeLocation = { onNavigate("LocationCapture") },

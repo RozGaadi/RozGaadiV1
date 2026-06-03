@@ -34,4 +34,22 @@ class SharedPrefsCredentialStorage(context: Context) : ICredentialStorage {
     }
 
     override fun getUserCity(): String? = prefs.getString("u_city", null)
+
+    override fun saveUserCoordinates(lat: Double, lon: Double) {
+        prefs.edit().apply {
+            putLong("u_lat", java.lang.Double.doubleToRawLongBits(lat))
+            putLong("u_lon", java.lang.Double.doubleToRawLongBits(lon))
+            apply()
+        }
+    }
+
+    override fun getUserLatitude(): Double? {
+        if (!prefs.contains("u_lat")) return null
+        return java.lang.Double.longBitsToDouble(prefs.getLong("u_lat", 0L))
+    }
+
+    override fun getUserLongitude(): Double? {
+        if (!prefs.contains("u_lon")) return null
+        return java.lang.Double.longBitsToDouble(prefs.getLong("u_lon", 0L))
+    }
 }

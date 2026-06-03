@@ -1,6 +1,8 @@
 package com.rozgaadi.ui.screens.profile
 
+import android.location.Geocoder
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.rozgaadi.ui.components.RozGaadiFooter
 import com.rozgaadi.ui.components.RozGaadiScreen
 import com.rozgaadi.ui.utils.PreferencesManager
@@ -33,23 +36,28 @@ fun ProfileContent(
     onAutoDetectAddress: () -> Unit,
     onLogout: () -> Unit,
     onChangeLocation: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAddressQueryChange: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     var isEditing by remember { mutableStateOf(false) }
+    var showSuggestions by remember { mutableStateOf(false) }
 
     RozGaadiScreen(
         title = "Profile Details",
         actions = {
             if (isEditing) {
                 TextButton(onClick = {
-                    viewModel.updateProfile { success ->
-                        if (success) {
-                            isEditing = false
-                            Toast.makeText(context, "Profile Updated", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, "Update Failed", Toast.LENGTH_SHORT).show()
+                    val geocoder = Geocoder(context, Locale.getDefault())
+                    viewModel.resolveAddress(viewModel.userAddress, geocoder) {
+                        viewModel.updateProfile { success ->
+                            if (success) {
+                                isEditing = false
+                                Toast.makeText(context, "Profile Updated", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, "Update Failed", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
                 }) {
@@ -147,9 +155,37 @@ fun ProfileContent(
                         label = "Full Address",
                         value = viewModel.userAddress,
                         isEditing = isEditing,
-                        onValueChange = { viewModel.userAddress = it },
+                        onValueChange = { 
+                            viewModel.userAddress = it 
+                            onAddressQueryChange(it)
+                            showSuggestions = true
+                        },
                         placeholder = "Add your address"
                     )
+
+                    if (isEditing && showSuggestions && viewModel.addressSuggestions.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column {
+                                viewModel.addressSuggestions.forEach { suggestion ->
+                                    ListItem(
+                                        headlineContent = { Text(suggestion, style = MaterialTheme.typography.bodyMedium) },
+                                        modifier = Modifier.clickable {
+                                            viewModel.userAddress = suggestion
+                                            showSuggestions = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     if (isEditing) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

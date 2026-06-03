@@ -6,6 +6,7 @@ import com.rozgaadi.model.impl.JobApplication
 interface JobRepository {
     fun postJob(job: Job, onComplete: (Boolean) -> Unit)
     fun getJobsByCity(city: String, onResult: (List<Job>) -> Unit)
+    fun getJobsByLocation(latitude: Double, longitude: Double, radiusInKm: Double, onResult: (List<Job>) -> Unit)
     fun getMyJobs(providerId: String, onResult: (List<Job>) -> Unit)
     fun deleteJob(jobId: String, onComplete: (Boolean) -> Unit)
     

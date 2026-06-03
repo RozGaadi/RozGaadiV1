@@ -5,6 +5,8 @@ import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.repository.api.JobRepository
 import com.google.firebase.database.FirebaseDatabase
+import com.firebase.geofire.GeoFireUtils
+import com.firebase.geofire.GeoLocation
 
 class FirebaseJobRepository : JobRepository {
     private val db = FirebaseDatabase.getInstance()
@@ -17,6 +19,13 @@ class FirebaseJobRepository : JobRepository {
         // Update the job object with the ID and lowercase city
         job.id = jobId
         job.city = job.city.lowercase()
+
+        // Generate geohash for location searches
+        if (job.latitude != null && job.longitude != null) {
+            job.geohash = GeoFireUtils.getGeoHashForLocation(GeoLocation(job.latitude!!, job.longitude!!))
+        } else {
+            job.geohash = null
+        }
         
         Log.d("FirebaseJobRepository", "Posting/Updating job to path /jobs/$jobId")
         jobsRef.child(jobId).setValue(job).addOnCompleteListener { task ->
@@ -26,6 +35,65 @@ class FirebaseJobRepository : JobRepository {
                 Log.e("FirebaseJobRepository", "Post job failed: ${task.exception?.message}")
             }
             onComplete(task.isSuccessful)
+        }
+    }
+
+    override fun getJobsByLocation(latitude: Double, longitude: Double, radiusInKm: Double, onResult: (List<Job>) -> Unit) {
+        val center = GeoLocation(latitude, longitude)
+        val radiusInM = radiusInKm * 1000.0
+
+        Log.d("FirebaseJobRepository", "Radius Search: Lat=$latitude, Lon=$longitude, Radius=${radiusInKm}km")
+
+        val bounds = GeoFireUtils.getGeoHashQueryBounds(center, radiusInM)
+        val totalJobs = mutableListOf<Job>()
+        var pendingQueries = bounds.size
+
+        if (pendingQueries == 0) {
+            Log.w("FirebaseJobRepository", "No query bounds generated")
+            onResult(emptyList())
+            return
+        }
+
+        for (b in bounds) {
+            Log.d("FirebaseJobRepository", "Querying bound: ${b.startHash} to ${b.endHash}")
+            jobsRef.orderByChild("geohash")
+                .startAt(b.startHash)
+                .endAt(b.endHash)
+                .addListenerForSingleValueEvent(object : com.google.firebase.database.ValueEventListener {
+                    override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                        Log.d("FirebaseJobRepository", "Bound result: ${snapshot.childrenCount} items")
+                        snapshot.children.forEach { child ->
+                            child.getValue(Job::class.java)?.let { job ->
+                                Log.d("FirebaseJobRepository", "Checking job: ${job.title}, Status=${job.status}, Lat=${job.latitude}, Lon=${job.longitude}, Geohash=${job.geohash}")
+                                if (job.status == "Open" && job.latitude != null && job.longitude != null) {
+                                    val jobLoc = GeoLocation(job.latitude!!, job.longitude!!)
+                                    val distanceInM = GeoFireUtils.getDistanceBetween(jobLoc, center)
+                                    val distKm = distanceInM / 1000.0
+                                    Log.d("FirebaseJobRepository", "Job ${job.title} distance: ${distKm}km")
+                                    if (distanceInM <= radiusInM) {
+                                        job.distanceKm = distKm
+                                        totalJobs.add(job)
+                                    }
+                                }
+                            }
+                        }
+                        
+                        pendingQueries--
+                        if (pendingQueries == 0) {
+                            val sortedJobs = totalJobs.distinctBy { it.id }.sortedBy { it.distanceKm ?: Double.MAX_VALUE }
+                            Log.d("FirebaseJobRepository", "Total Jobs Found within radius: ${sortedJobs.size}")
+                            onResult(sortedJobs)
+                        }
+                    }
+
+                    override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                        Log.e("FirebaseJobRepository", "Radius query failed: ${error.message}")
+                        pendingQueries--
+                        if (pendingQueries == 0) {
+                            onResult(totalJobs.distinctBy { it.id })
+                        }
+                    }
+                })
         }
     }
 
@@ -84,6 +152,8 @@ class FirebaseJobRepository : JobRepository {
 
     override fun deleteJob(jobId: String, onComplete: (Boolean) -> Unit) {
         Log.d("FirebaseJobRepository", "Deleting job: $jobId")
+        // Also delete from geohash if you were using a separate index, 
+        // but here it's part of the job object, so removeValue() is enough.
         jobsRef.child(jobId).removeValue().addOnCompleteListener { task ->
             onComplete(task.isSuccessful)
         }

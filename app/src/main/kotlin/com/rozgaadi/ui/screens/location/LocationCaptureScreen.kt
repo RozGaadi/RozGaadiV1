@@ -58,8 +58,11 @@ fun LocationCaptureScreen(
 
                         if (detectedCity != null) {
                             jobViewModel.userCity = detectedCity
+                            jobViewModel.searchLatitude = location.latitude
+                            jobViewModel.searchLongitude = location.longitude
                             val prefsManager = com.rozgaadi.ui.utils.PreferencesManager(context)
                             prefsManager.saveUserCity(detectedCity)
+                            prefsManager.saveUserCoordinates(location.latitude, location.longitude)
                             Toast.makeText(context, "Detected: $detectedCity", Toast.LENGTH_SHORT).show()
                             isFetching = false
                             onLocationCaptured()
@@ -86,11 +89,33 @@ fun LocationCaptureScreen(
             startDetection()
         }
     }
+
+    val checkSettingsAndStartDetection = {
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
+        val settingsRequest = LocationSettingsRequest.Builder().addLocationRequest(locationRequest).build()
+        
+        settingsClient.checkLocationSettings(settingsRequest)
+            .addOnSuccessListener {
+                startDetection()
+            }
+            .addOnFailureListener { exception ->
+                if (exception is ResolvableApiException) {
+                    try {
+                        val intentSenderRequest = IntentSenderRequest.Builder(exception.resolution.intentSender).build()
+                        gpsLauncher.launch(intentSenderRequest)
+                    } catch (sendEx: IntentSender.SendIntentException) {
+                        Log.e("Location", "Error launching settings resolution", sendEx)
+                    }
+                } else {
+                    Toast.makeText(context, "Location settings are not satisfied.", Toast.LENGTH_SHORT).show()
+                }
+            }
+    }
     
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true || 
             permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
-            // Permissions granted, now check settings
+            checkSettingsAndStartDetection()
         } else {
             Toast.makeText(context, "Permission Denied. Please enter city manually.", Toast.LENGTH_LONG).show()
         }
@@ -100,25 +125,7 @@ fun LocationCaptureScreen(
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         } else {
-            val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
-            val settingsRequest = LocationSettingsRequest.Builder().addLocationRequest(locationRequest).build()
-            
-            settingsClient.checkLocationSettings(settingsRequest)
-                .addOnSuccessListener {
-                    startDetection()
-                }
-                .addOnFailureListener { exception ->
-                    if (exception is ResolvableApiException) {
-                        try {
-                            val intentSenderRequest = IntentSenderRequest.Builder(exception.resolution.intentSender).build()
-                            gpsLauncher.launch(intentSenderRequest)
-                        } catch (sendEx: IntentSender.SendIntentException) {
-                            Log.e("Location", "Error launching settings resolution", sendEx)
-                        }
-                    } else {
-                        Toast.makeText(context, "Location settings are not satisfied.", Toast.LENGTH_SHORT).show()
-                    }
-                }
+            checkSettingsAndStartDetection()
         }
         Unit
     }
@@ -126,9 +133,17 @@ fun LocationCaptureScreen(
     val onSetManualCityAction = { city: String ->
         val trimmedCity = city.trim()
         jobViewModel.userCity = trimmedCity
-        val prefsManager = com.rozgaadi.ui.utils.PreferencesManager(context)
-        prefsManager.saveUserCity(trimmedCity)
-        onLocationCaptured()
+        val geocoder = Geocoder(context, Locale.getDefault())
+        jobViewModel.resolveAddress(trimmedCity, geocoder) {
+            val prefsManager = com.rozgaadi.ui.utils.PreferencesManager(context)
+            prefsManager.saveUserCity(trimmedCity)
+            jobViewModel.searchLatitude?.let { lat ->
+                jobViewModel.searchLongitude?.let { lon ->
+                    prefsManager.saveUserCoordinates(lat, lon)
+                }
+            }
+            onLocationCaptured()
+        }
     }
 
     LocationCaptureContent(
@@ -136,6 +151,11 @@ fun LocationCaptureScreen(
         isFetching = isFetching,
         onAutoDetect = onAutoDetectAction,
         onSetManualCity = onSetManualCityAction,
-        onBack = onBack
+        onBack = onBack,
+        suggestions = jobViewModel.addressSuggestions,
+        onQueryChange = { query ->
+            val geocoder = Geocoder(context, Locale.getDefault())
+            jobViewModel.fetchAddressSuggestions(query, geocoder)
+        }
     )
 }

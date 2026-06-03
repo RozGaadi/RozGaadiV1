@@ -13,6 +13,9 @@ open class Job(
     override var description: String = "",
     override var city: String = "",
     override var address: String = "",
+    override var geohash: String? = null,
+    override var latitude: Double? = null,
+    override var longitude: Double? = null,
     override var providerId: String = "",
     override var providerName: String = "",
     override var providerPhone: String = "",
@@ -22,8 +25,10 @@ open class Job(
     override var requirements: String = "",
     override var postedAt: Long = System.currentTimeMillis(),
     override var status: String = "Open",
-    override var assignedWorkerId: String? = null
+    override var assignedWorkerId: String? = null,
+    @get:com.google.firebase.database.Exclude
+    var distanceKm: Double? = null
 ) : IJob {
     // Required for Firebase
-    constructor() : this("", "General", "", "", "", "", "", "", "", "", 1, 0.0, "", System.currentTimeMillis(), "Open", null)
+    constructor() : this("", "General", "", "", "", "", null, null, null, "", "", "", "", 1, 0.0, "", System.currentTimeMillis(), "Open", null)
 }

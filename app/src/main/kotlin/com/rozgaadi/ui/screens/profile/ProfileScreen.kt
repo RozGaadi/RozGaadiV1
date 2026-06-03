@@ -22,10 +22,39 @@ fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLo
     val context = LocalContext.current
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
     
+    val detectLocation = {
+        authViewModel.isDetectingAddress = true
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnSuccessListener { location ->
+                if (location != null) {
+                    val geocoder = Geocoder(context, Locale.getDefault())
+                    try {
+                        @Suppress("DEPRECATION")
+                        val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
+                        val address = addresses?.firstOrNull()?.getAddressLine(0) ?: "Lat: ${location.latitude}, Lon: ${location.longitude}"
+                        authViewModel.userAddress = address
+                        authViewModel.userLatitude = location.latitude
+                        authViewModel.userLongitude = location.longitude
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Detection failed", Toast.LENGTH_SHORT).show()
+                    } finally {
+                        authViewModel.isDetectingAddress = false
+                    }
+                } else {
+                    authViewModel.isDetectingAddress = false
+                    Toast.makeText(context, "Could not get location", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener {
+                authViewModel.isDetectingAddress = false
+                Toast.makeText(context, "Location request failed", Toast.LENGTH_SHORT).show()
+            }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true || 
             permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
-            // Permission granted
+            detectLocation()
         }
     }
 
@@ -33,30 +62,7 @@ fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLo
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         } else {
-            authViewModel.isDetectingAddress = true
-            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-                .addOnSuccessListener { location ->
-                    if (location != null) {
-                        val geocoder = Geocoder(context, Locale.getDefault())
-                        try {
-                            @Suppress("DEPRECATION")
-                            val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
-                            val address = addresses?.firstOrNull()?.getAddressLine(0) ?: "Lat: ${location.latitude}, Lon: ${location.longitude}"
-                            authViewModel.userAddress = address
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Detection failed", Toast.LENGTH_SHORT).show()
-                        } finally {
-                            authViewModel.isDetectingAddress = false
-                        }
-                    } else {
-                        authViewModel.isDetectingAddress = false
-                        Toast.makeText(context, "Could not get location", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .addOnFailureListener {
-                    authViewModel.isDetectingAddress = false
-                    Toast.makeText(context, "Location request failed", Toast.LENGTH_SHORT).show()
-                }
+            detectLocation()
         }
         Unit
     }
@@ -71,6 +77,10 @@ fun ProfileScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onLo
         onAutoDetectAddress = onAutoDetectAddress,
         onLogout = onLogout,
         onChangeLocation = { onNavigate("LocationCapture") },
-        onBack = onBack
+        onBack = onBack,
+        onAddressQueryChange = { query ->
+            val geocoder = Geocoder(context, Locale.getDefault())
+            authViewModel.fetchAddressSuggestions(query, geocoder)
+        }
     )
 }

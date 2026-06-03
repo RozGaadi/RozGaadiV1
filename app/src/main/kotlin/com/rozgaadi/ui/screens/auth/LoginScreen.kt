@@ -241,8 +241,7 @@ fun LoginScreen(
                     enabled = !viewModel.isLoading
                 ) {
                     Text("Sign Up", fontWeight = FontWeight.ExtraBold)
-                }
-            }
+                }            }
         }
     }
 }

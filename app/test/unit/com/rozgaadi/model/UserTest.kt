@@ -12,6 +12,17 @@ class UserTest {
         val user = User()
         assertEquals("", user.username)
         assertEquals(0, user.seenNearbyJobsCount)
+        assertNull(user.latitude)
+        assertNull(user.longitude)
+    }
+
+    @Test
+    fun `user property assignment works`() {
+        val user = User()
+        user.latitude = 12.34
+        user.longitude = 56.78
+        assertEquals(12.34, user.latitude!!, 0.001)
+        assertEquals(56.78, user.longitude!!, 0.001)
     }
 
     @Test

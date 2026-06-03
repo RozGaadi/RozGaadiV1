@@ -1,5 +1,6 @@
 package com.rozgaadi.ui.screens.jobs
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,9 +34,12 @@ fun CreateJobContent(
     userCity: String,
     onPostJob: () -> Unit,
     onAutoDetectAddress: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAddressQueryChange: (String) -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var expanded by remember { mutableStateOf(false) }
+    var showSuggestions by remember { mutableStateOf(false) }
     val jobTypes = com.rozgaadi.model.impl.JobFactory.availableTypes
 
     RozGaadiScreen(
@@ -168,6 +172,8 @@ fun CreateJobContent(
                             onValueChange = { 
                                 jobPosting.jobAddress = it
                                 jobPosting.onFieldChanged("jobAddress")
+                                onAddressQueryChange(it)
+                                showSuggestions = true
                             }, 
                             placeholder = { Text("Enter street, landmark, etc.") },
                             modifier = Modifier.fillMaxWidth(),
@@ -183,11 +189,49 @@ fun CreateJobContent(
                                 imeAction = androidx.compose.ui.text.input.ImeAction.Next
                             )
                         )
+
+                        if (showSuggestions && jobPosting.addressSuggestions.isNotEmpty()) {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                            ) {
+                                Column {
+                                    jobPosting.addressSuggestions.forEach { suggestion ->
+                                        ListItem(
+                                            headlineContent = { Text(suggestion, style = MaterialTheme.typography.bodyMedium) },
+                                            modifier = Modifier.clickable {
+                                                jobPosting.jobAddress = suggestion
+                                                showSuggestions = false
+                                                val geocoder = android.location.Geocoder(context, java.util.Locale.getDefault())
+                                                jobPosting.resolveAddress(suggestion, geocoder)
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (jobPosting.jobLatitude != null) {
+                                Icon(Icons.Default.GpsFixed, null, modifier = Modifier.size(14.dp), tint = Color(0xFF2E7D32))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Location Captured", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32))
+                                Spacer(modifier = Modifier.weight(1f))
+                            } else if (jobPosting.jobAddress.isNotBlank()) {
+                                Icon(Icons.Default.GpsOff, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Location missing", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+
                             Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                             if (jobPosting.isDetectingAddress) {
                                 Spacer(modifier = Modifier.width(8.dp))

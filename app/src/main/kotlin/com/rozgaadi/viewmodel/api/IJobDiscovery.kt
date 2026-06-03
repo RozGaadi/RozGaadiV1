@@ -12,8 +12,12 @@ interface IJobDiscovery {
     var myApplications: List<com.rozgaadi.model.impl.JobApplication>
     val myApplicationsCount: Int
     var talentSelectedTab: String
+    var searchRadius: Double
+    var searchLatitude: Double?
+    var searchLongitude: Double?
     
     fun fetchNearbyJobs(city: String, currentUserId: String)
+    fun fetchJobsByLocation(latitude: Double, longitude: Double, currentUserId: String)
     fun fetchProviderProfile(providerId: String)
     fun fetchUserProfile(userId: String)
     fun fetchMyApplications(workerId: String)

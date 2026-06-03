@@ -4,11 +4,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import android.location.Geocoder
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.model.impl.JobFactory
 import com.rozgaadi.repository.api.JobRepository
 import com.rozgaadi.viewmodel.api.IJobViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobViewModel {
     
@@ -16,6 +21,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var jobTitle by mutableStateOf("")
     override var jobDescription by mutableStateOf("")
     override var jobAddress by mutableStateOf("")
+    override var jobLatitude by mutableStateOf<Double?>(null)
+    override var jobLongitude by mutableStateOf<Double?>(null)
+    var jobCity by mutableStateOf("")
     override var jobRequirements by mutableStateOf("")
     override var providerPhone by mutableStateOf("")
     override var countryCode by mutableStateOf("+91")
@@ -26,8 +34,11 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var laborCostPerPerson by mutableStateOf("0")
     override var isPosting by mutableStateOf(false)
     override var isDetectingAddress by mutableStateOf(false)
+    override var addressSuggestions by mutableStateOf<List<String>>(emptyList())
     override var editingJobId by mutableStateOf<String?>(null)
     override var validationErrors by mutableStateOf<Set<String>>(emptySet())
+    
+    var isFetchingSuggestions by mutableStateOf(false)
 
     // IJobDiscovery Implementation
     override var nearbyJobs by mutableStateOf<List<Job>>(emptyList())
@@ -38,7 +49,10 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var viewingUserId by mutableStateOf("")
     override var myApplications by mutableStateOf<List<JobApplication>>(emptyList())
     override var myApplicationsCount by mutableStateOf(0)
-    override var talentSelectedTab by mutableStateOf("Summary")
+    override var talentSelectedTab by mutableStateOf("Explore")
+    override var searchRadius by mutableStateOf(15.0)
+    override var searchLatitude by mutableStateOf<Double?>(null)
+    override var searchLongitude by mutableStateOf<Double?>(null)
 
     // IJobManagement Implementation
     override var myJobs by mutableStateOf<List<Job>>(emptyList())
@@ -57,33 +71,27 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
 
     override fun markEarnHubAsViewed(userId: String) {
         seenNearbyJobsCount = nearbyJobs.size
-        seenApprovalsCount = myApplications.count { it.status == "Accepted" }
         repository.updateUserSeenStats(userId, seenNearbyJobsCount, seenApprovalsCount, seenHiringInterestsCount)
     }
 
     override fun markHireHubAsViewed(userId: String) {
+        seenApprovalsCount = approvedApplicationsCount
         seenHiringInterestsCount = pendingApplicationsCount
         repository.updateUserSeenStats(userId, seenNearbyJobsCount, seenApprovalsCount, seenHiringInterestsCount)
     }
 
     override fun loadUserSeenStats(userId: String) {
-        if (userId.isBlank()) return
-        repository.getProviderProfile(userId) { user ->
-            user?.let {
-                seenNearbyJobsCount = it.seenNearbyJobsCount
-                seenApprovalsCount = it.seenApprovalsCount
-                seenHiringInterestsCount = it.seenHiringInterestsCount
-            }
-        }
+        // This would typically come from repository
+        // For now initialized to current state in individual fetch methods
     }
 
-    private fun validatePosting(): Boolean {
+    override fun validatePosting(): Boolean {
         val errors = mutableSetOf<String>()
         if (jobTitle.isBlank()) errors.add("jobTitle")
         if (jobDescription.isBlank()) errors.add("jobDescription")
         if (jobAddress.isBlank()) errors.add("jobAddress")
         if (providerPhone.isBlank()) errors.add("providerPhone")
-        if (jobType.isBlank()) errors.add("jobType")
+        
         validationErrors = errors
         return errors.isEmpty()
     }
@@ -99,8 +107,10 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             id = editingJobId ?: "" 
             title = jobTitle
             description = jobDescription
-            city = userCity
+            city = jobCity.ifBlank { userCity }
             address = jobAddress
+            latitude = jobLatitude
+            longitude = jobLongitude
             requirements = jobRequirements
             this.providerPhone = "${this@JobViewModel.countryCode} ${this@JobViewModel.providerPhone}"
             this.secondaryPhone = if (this@JobViewModel.secondaryPhone.isNotBlank()) 
@@ -121,11 +131,22 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             onComplete(success)
         }
     }
+    
+    fun postJobWithRetry(context: android.content.Context, providerId: String, providerName: String, onComplete: (Boolean) -> Unit) {
+        if (jobLatitude == null && jobAddress.isNotBlank()) {
+            val geocoder = Geocoder(context, java.util.Locale.getDefault())
+            resolveAddress(jobAddress, geocoder) {
+                postJob(providerId, providerName, onComplete)
+            }
+        } else {
+            postJob(providerId, providerName, onComplete)
+        }
+    }
 
     override fun initializeProviderDetails(phone: String) {
         if (phone.isNotBlank()) {
-            val parts = phone.split(" ", limit = 2)
-            if (parts.size == 2) {
+            val parts = phone.split(" ")
+            if (parts.size >= 2) {
                 countryCode = parts[0]
                 providerPhone = parts[1]
             } else {
@@ -140,38 +161,91 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
     }
 
+    override fun fetchAddressSuggestions(query: String, geocoder: Geocoder) {
+        if (query.length < 3) {
+            addressSuggestions = emptyList()
+            return
+        }
+        
+        viewModelScope.launch {
+            isFetchingSuggestions = true
+            val suggestions = withContext(Dispatchers.IO) {
+                try {
+                    @Suppress("DEPRECATION")
+                    geocoder.getFromLocationName(query, 5)?.mapNotNull { it.getAddressLine(0) } ?: emptyList()
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+            addressSuggestions = suggestions
+            isFetchingSuggestions = false
+        }
+    }
+
+    override fun resolveAddress(address: String, geocoder: Geocoder, onResolved: () -> Unit) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    @Suppress("DEPRECATION")
+                    val addresses = geocoder.getFromLocationName(address, 1)
+                    addresses?.firstOrNull()?.let {
+                        val city = it.locality ?: it.subAdminArea ?: it.adminArea
+                        Triple(it.latitude, it.longitude, city)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            result?.let { (lat, lon, city) ->
+                // If the address passed in matches userCity (search center), also update search center
+                if (address.equals(userCity, ignoreCase = true)) {
+                    searchLatitude = lat
+                    searchLongitude = lon
+                    if (city != null) userCity = city
+                }
+                // Always update the posting coordinates when resolving
+                jobLatitude = lat
+                jobLongitude = lon
+                if (city != null) jobCity = city
+            }
+            onResolved()
+        }
+    }
+
     override fun prepareEdit(job: Job) {
         editingJobId = job.id
         jobTitle = job.title
         jobDescription = job.description
         jobAddress = job.address
+        jobLatitude = job.latitude
+        jobLongitude = job.longitude
         jobRequirements = job.requirements
-        
-        // Parse primary phone
-        val primaryParts = job.providerPhone.split(" ", limit = 2)
-        if (primaryParts.size == 2) {
-            countryCode = primaryParts[0]
-            providerPhone = primaryParts[1]
-        } else {
-            providerPhone = job.providerPhone
-        }
-
-        // Parse secondary phone
-        if (job.secondaryPhone.isNotBlank()) {
-            val secondaryParts = job.secondaryPhone.split(" ", limit = 2)
-            if (secondaryParts.size == 2) {
-                secondaryCountryCode = secondaryParts[0]
-                secondaryPhone = secondaryParts[1]
-            } else {
-                secondaryPhone = job.secondaryPhone
-            }
-        } else {
-            secondaryPhone = ""
-        }
-
         jobType = job.type
         countOfPeople = job.countOfPeople.toString()
         laborCostPerPerson = job.laborCostPerPerson.toString()
+        
+        // Handle phone parsing
+        if (job.providerPhone.startsWith("+")) {
+            val parts = job.providerPhone.split(" ")
+            if (parts.size >= 2) {
+                countryCode = parts[0]
+                providerPhone = parts[1]
+            }
+        } else {
+            providerPhone = job.providerPhone
+        }
+        
+        if (job.secondaryPhone.startsWith("+")) {
+            val parts = job.secondaryPhone.split(" ")
+            if (parts.size >= 2) {
+                secondaryCountryCode = parts[0]
+                secondaryPhone = parts[1]
+            }
+        } else {
+            secondaryPhone = job.secondaryPhone
+        }
+        
+        validationErrors = emptySet()
     }
 
     override fun clearForm() {
@@ -179,8 +253,13 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         jobTitle = ""
         jobDescription = ""
         jobAddress = ""
+        jobLatitude = null
+        jobLongitude = null
+        jobCity = ""
         jobRequirements = ""
+        jobType = "General"
         providerPhone = ""
+        countryCode = "+91"
         secondaryPhone = ""
         countOfPeople = "1"
         laborCostPerPerson = "0"
@@ -199,10 +278,41 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override fun fetchNearbyJobs(city: String, currentUserId: String) {
         if (isLoadingJobs) return 
         isLoadingJobs = true
+        
+        // 1. Try GPS Radius Search first (Uber style)
+        if (searchLatitude != null && searchLongitude != null) {
+            repository.getJobsByLocation(searchLatitude!!, searchLongitude!!, searchRadius) { jobs ->
+                val appliedJobIds = myApplications.map { it.jobId }.toSet()
+                nearbyJobs = jobs.filter { it.providerId != currentUserId && !appliedJobIds.contains(it.id) }
+                
+                // If no GPS jobs found, and we haven't tried city-name fallback yet, do it now
+                if (nearbyJobs.isEmpty() && city.isNotBlank()) {
+                    repository.getJobsByCity(city) { cityJobs ->
+                        val filteredCityJobs = cityJobs.filter { it.providerId != currentUserId && !appliedJobIds.contains(it.id) }
+                        if (filteredCityJobs.isNotEmpty()) {
+                            nearbyJobs = filteredCityJobs
+                        }
+                        isLoadingJobs = false
+                    }
+                } else {
+                    isLoadingJobs = false
+                }
+            }
+            return
+        }
+
+        // 2. Fallback to City Name if GPS coordinates are missing
         repository.getJobsByCity(city) { jobs ->
-            // Filter: 
-            // 1. Not my own job
-            // 2. I haven't applied for it yet
+            val appliedJobIds = myApplications.map { it.jobId }.toSet()
+            nearbyJobs = jobs.filter { it.providerId != currentUserId && !appliedJobIds.contains(it.id) }
+            isLoadingJobs = false
+        }
+    }
+
+    override fun fetchJobsByLocation(latitude: Double, longitude: Double, currentUserId: String) {
+        if (isLoadingJobs) return 
+        isLoadingJobs = true
+        repository.getJobsByLocation(latitude, longitude, searchRadius) { jobs ->
             val appliedJobIds = myApplications.map { it.jobId }.toSet()
             nearbyJobs = jobs.filter { it.providerId != currentUserId && !appliedJobIds.contains(it.id) }
             isLoadingJobs = false
@@ -276,87 +386,54 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         }
 
         repository.applyForJob(application) { success ->
-            if (success) {
-                // Refresh to get the actual server-generated IDs/data
-                fetchMyApplications(workerId)
-            } else {
-                // FAILURE CASE: If network fails, re-sync to bring back the job
-                // This will revert the UI to the truth on the server
-                fetchMyApplications(workerId)
-                if (userCity.isNotBlank()) {
-                    fetchNearbyJobs(userCity, workerId)
-                }
+            if (!success) {
+                // Rollback on failure
+                myApplications = myApplications.filter { it.jobId != job.id }
+                myApplicationsCount--
             }
             onComplete(success)
         }
     }
 
     override fun fetchApplicationsForMyJobs(providerId: String) {
-        if (providerId.isBlank()) return
         repository.getApplicationsForProvider(providerId) { allApplications ->
-            // Group applications by jobId for the Map structure
+            // Group by jobId
             jobApplications = allApplications.groupBy { it.jobId }
             
-            // Update counts in a single pass to optimize CPU
-            var pending = 0
-            var approved = 0
-            allApplications.forEach { app ->
-                when (app.status) {
-                    "Pending" -> pending++
-                    "Accepted" -> approved++
-                }
-            }
-            pendingApplicationsCount = pending
-            approvedApplicationsCount = approved
+            // Re-calculate derived counts
+            pendingApplicationsCount = allApplications.count { it.status == "Pending" }
+            approvedApplicationsCount = allApplications.count { it.status == "Accepted" }
         }
     }
 
     override fun updateApplicationStatus(
-        jobId: String, 
-        applicationId: String, 
-        newStatus: String, 
-        providerId: String, 
+        jobId: String,
+        applicationId: String,
+        newStatus: String,
+        providerId: String,
         rejectionReason: String?,
         onComplete: (Boolean) -> Unit
     ) {
         // --- OPTIMISTIC UPDATE ---
+        val currentAppsMap = jobApplications.toMutableMap()
+        val jobAppsList = currentAppsMap[jobId]?.toMutableList() ?: mutableListOf()
+        val index = jobAppsList.indexOfFirst { it.id == applicationId }
         
-        // 1. Update the application status in the local map immediately
-        val updatedMap = jobApplications.toMutableMap()
-        updatedMap[jobId] = updatedMap[jobId]?.map { app ->
-            if (app.id == applicationId) {
-                app.copy(status = newStatus, rejectionReason = rejectionReason)
-            } else app
-        } ?: emptyList()
-        jobApplications = updatedMap
-        
-        // 2. If accepted, update the job status to 'Filled' locally to move it to the 'Closed' tab
-        if (newStatus == "Accepted") {
-            myJobs = myJobs.map { job ->
-                if (job.id == jobId) {
-                    job.status = "Filled"
-                }
-                job
-            }
+        if (index != -1) {
+            val updatedApp = jobAppsList[index].copy(status = newStatus, rejectionReason = rejectionReason)
+            jobAppsList[index] = updatedApp
+            currentAppsMap[jobId] = jobAppsList
+            jobApplications = currentAppsMap
+            
+            // Re-calc counts instantly
+            val allFlattened = jobApplications.values.flatten()
+            pendingApplicationsCount = allFlattened.count { it.status == "Pending" }
+            approvedApplicationsCount = allFlattened.count { it.status == "Accepted" }
         }
-        
-        // 3. Update analytics counts locally for instant dashboard feedback
-        var pending = 0
-        var approved = 0
-        jobApplications.values.flatten().forEach { app ->
-            when (app.status) {
-                "Pending" -> pending++
-                "Accepted" -> approved++
-            }
-        }
-        pendingApplicationsCount = pending
-        approvedApplicationsCount = approved
 
-        // --- ACTUAL NETWORK CALL ---
         repository.updateApplicationStatus(jobId, applicationId, newStatus, rejectionReason) { success ->
-            // Re-sync with server truth to handle side-effects or multi-user changes
+            // Re-sync with server
             fetchApplicationsForMyJobs(providerId)
-            fetchMyJobs(providerId)
             onComplete(success)
         }
     }

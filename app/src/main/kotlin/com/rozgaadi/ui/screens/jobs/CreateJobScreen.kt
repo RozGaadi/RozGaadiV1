@@ -36,6 +36,8 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
                         val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 1)
                         val address = addresses?.firstOrNull()?.getAddressLine(0) ?: "Lat: ${location.latitude}, Lon: ${location.longitude}"
                         jobViewModel.jobAddress = address
+                        jobViewModel.jobLatitude = location.latitude
+                        jobViewModel.jobLongitude = location.longitude
                     } catch (e: Exception) {
                         Toast.makeText(context, "Detection failed", Toast.LENGTH_SHORT).show()
                     } finally {
@@ -59,16 +61,38 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
             startDetection()
         }
     }
+
+    val checkSettingsAndStartDetection = {
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
+        val settingsRequest = LocationSettingsRequest.Builder().addLocationRequest(locationRequest).build()
+        
+        settingsClient.checkLocationSettings(settingsRequest)
+            .addOnSuccessListener {
+                startDetection()
+            }
+            .addOnFailureListener { exception ->
+                if (exception is ResolvableApiException) {
+                    try {
+                        val intentSenderRequest = IntentSenderRequest.Builder(exception.resolution.intentSender).build()
+                        gpsLauncher.launch(intentSenderRequest)
+                    } catch (sendEx: IntentSender.SendIntentException) {
+                        Log.e("Location", "Error launching settings resolution", sendEx)
+                    }
+                } else {
+                    Toast.makeText(context, "Location settings not satisfied.", Toast.LENGTH_SHORT).show()
+                }
+            }
+    }
     
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true || 
             permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
-            // Permissions granted
+            checkSettingsAndStartDetection()
         }
     }
 
     val onPostJobAction = {
-        jobViewModel.postJob(authViewModel.currentUserId, authViewModel.currentUserName) { success ->
+        jobViewModel.postJobWithRetry(context, authViewModel.currentUserId, authViewModel.currentUserName) { success ->
             if (success) {
                 onJobPosted()
             } else if (jobViewModel.validationErrors.isNotEmpty()) {
@@ -81,25 +105,7 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         } else {
-            val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
-            val settingsRequest = LocationSettingsRequest.Builder().addLocationRequest(locationRequest).build()
-            
-            settingsClient.checkLocationSettings(settingsRequest)
-                .addOnSuccessListener {
-                    startDetection()
-                }
-                .addOnFailureListener { exception ->
-                    if (exception is ResolvableApiException) {
-                        try {
-                            val intentSenderRequest = IntentSenderRequest.Builder(exception.resolution.intentSender).build()
-                            gpsLauncher.launch(intentSenderRequest)
-                        } catch (sendEx: IntentSender.SendIntentException) {
-                            Log.e("Location", "Error launching settings resolution", sendEx)
-                        }
-                    } else {
-                        Toast.makeText(context, "Location settings not satisfied.", Toast.LENGTH_SHORT).show()
-                    }
-                }
+            checkSettingsAndStartDetection()
         }
         Unit
     }
@@ -109,6 +115,10 @@ fun CreateJobScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, on
         userCity = jobViewModel.userCity,
         onPostJob = onPostJobAction,
         onAutoDetectAddress = onAutoDetectAddressAction,
-        onBack = onBack
+        onBack = onBack,
+        onAddressQueryChange = { query ->
+            val geocoder = Geocoder(context, Locale.getDefault())
+            jobViewModel.fetchAddressSuggestions(query, geocoder)
+        }
     )
 }

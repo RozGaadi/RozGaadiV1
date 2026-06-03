@@ -43,9 +43,11 @@ fun TalentHubContent(
     userName: String,
     userCity: String,
     myApplications: List<JobApplication>,
-    selectedTab: String = "Summary", // New parameter
-    onTabSelected: (String) -> Unit = {}, // New parameter
+    selectedTab: String = "Summary",
+    onTabSelected: (String) -> Unit = {},
     nearbyJobsCount: Int = 0,
+    searchRadius: Double = 15.0,
+    onRadiusChange: (Double) -> Unit = {},
     onNavigate: (String) -> Unit,
     onProfileClick: () -> Unit,
     onChangeLocation: () -> Unit,
@@ -90,6 +92,8 @@ fun TalentHubContent(
                         approvedCount = approvedApps.size,
                         rejectedCount = rejectedApps.size, // New stat
                         nearbyJobsCount = nearbyJobsCount,
+                        searchRadius = searchRadius,
+                        onRadiusChange = onRadiusChange,
                         highlightedTile = highlightedTile,
                         onFindWork = { onNavigate("NearbyJobs") },
                         onViewRaised = { onTabSelected("Raised Requests") },
@@ -155,8 +159,10 @@ private fun TalentSummary(
     userCity: String,
     pendingCount: Int,
     approvedCount: Int,
-    rejectedCount: Int, // New count
+    rejectedCount: Int,
     nearbyJobsCount: Int,
+    searchRadius: Double,
+    onRadiusChange: (Double) -> Unit,
     highlightedTile: TalentTile,
     onFindWork: () -> Unit,
     onViewRaised: () -> Unit,
@@ -192,7 +198,27 @@ private fun TalentSummary(
         item { SuccessInspirationCard("Over 500+ workers found work in your city this week!") }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
-        item { LocationChip(city = userCity, onClick = onChangeLocation) }
+        item {
+            Column {
+                LocationChip(city = userCity, onClick = onChangeLocation)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Search Radius: ${searchRadius.toInt()} km",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Slider(
+                        value = searchRadius.toFloat(),
+                        onValueChange = { onRadiusChange(it.toDouble()) },
+                        valueRange = 5f..150f,
+                        steps = 28,
+                        modifier = Modifier.weight(1f).padding(horizontal = 16.dp)
+                    )
+                }
+            }
+        }
         
         item { Spacer(modifier = Modifier.height(24.dp)) }
         item {

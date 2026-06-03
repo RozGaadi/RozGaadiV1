@@ -4,9 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import android.location.Geocoder
 import com.rozgaadi.model.impl.User
 import com.rozgaadi.repository.api.AuthRepository
 import com.rozgaadi.viewmodel.api.IAuthViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuthViewModel {
@@ -15,6 +20,9 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
     override var countryCode by mutableStateOf("+91")
     override var mobileNumber by mutableStateOf("")
     override var userAddress by mutableStateOf("")
+    override var userLatitude by mutableStateOf<Double?>(null)
+    override var userLongitude by mutableStateOf<Double?>(null)
+    override var addressSuggestions by mutableStateOf<List<String>>(emptyList())
     override var password by mutableStateOf("")
     override var confirmPassword by mutableStateOf("")
     
@@ -105,6 +113,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
             email = currentUserEmail,
             mobileNumber = mobileNumber, // uses the mutable state for editing
             address = userAddress, // uses the mutable state for editing
+            latitude = userLatitude,
+            longitude = userLongitude,
             createdAt = System.currentTimeMillis() // This should ideally be preserved, but let's simplify for now
         )
         // Note: For real app, fetch existing User first to preserve createdAt
@@ -133,6 +143,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
                     // Initialize edit fields
                     mobileNumber = user.mobileNumber
                     userAddress = user.address
+                    userLatitude = user.latitude
+                    userLongitude = user.longitude
                 }
             }
         }
@@ -143,6 +155,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         email = ""
         mobileNumber = ""
         userAddress = ""
+        userLatitude = null
+        userLongitude = null
         password = ""
         confirmPassword = ""
         errorMessage = null
@@ -155,6 +169,50 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel(), IAuth
         }
         if (validationErrors.isEmpty()) {
             errorMessage = null
+        }
+    }
+
+    override fun fetchAddressSuggestions(query: String, geocoder: Geocoder) {
+        if (query.length < 3) {
+            addressSuggestions = emptyList()
+            return
+        }
+        isLoading = true
+        viewModelScope.launch {
+            val suggestions = withContext(Dispatchers.IO) {
+                try {
+                    @Suppress("DEPRECATION")
+                    val addresses = geocoder.getFromLocationName(query, 5)
+                    addresses?.mapNotNull { 
+                        it.getAddressLine(0) ?: it.locality ?: it.subAdminArea ?: it.adminArea 
+                    }?.distinct() ?: emptyList()
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            }
+            addressSuggestions = suggestions
+            isLoading = false
+        }
+    }
+
+    override fun resolveAddress(address: String, geocoder: Geocoder, onResolved: () -> Unit) {
+        viewModelScope.launch {
+            val location = withContext(Dispatchers.IO) {
+                try {
+                    @Suppress("DEPRECATION")
+                    val addresses = geocoder.getFromLocationName(address, 1)
+                    addresses?.firstOrNull()?.let {
+                        Pair(it.latitude, it.longitude)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            location?.let {
+                userLatitude = it.first
+                userLongitude = it.second
+            }
+            onResolved()
         }
     }
 

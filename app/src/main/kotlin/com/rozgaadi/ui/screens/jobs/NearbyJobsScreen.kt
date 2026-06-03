@@ -11,17 +11,26 @@ fun NearbyJobsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
     val currentUserId = authViewModel.currentUserId
     val userCity = jobViewModel.userCity
     
-    LaunchedEffect(userCity, currentUserId) { 
+    LaunchedEffect(userCity, currentUserId, jobViewModel.searchLatitude, jobViewModel.searchLongitude, jobViewModel.searchRadius) { 
         if (currentUserId.isNotBlank()) {
             jobViewModel.fetchMyApplications(currentUserId)
         }
-        if (userCity.isNotBlank()) {
+        
+        if (jobViewModel.searchLatitude != null && jobViewModel.searchLongitude != null) {
+            jobViewModel.fetchJobsByLocation(jobViewModel.searchLatitude!!, jobViewModel.searchLongitude!!, currentUserId)
+        } else if (userCity.isNotBlank()) {
             jobViewModel.fetchNearbyJobs(userCity, currentUserId) 
         }
     }
 
     val onRefresh = remember(jobViewModel, userCity, currentUserId) {
-        { jobViewModel.fetchNearbyJobs(userCity, currentUserId) }
+        { 
+            if (jobViewModel.searchLatitude != null && jobViewModel.searchLongitude != null) {
+                jobViewModel.fetchJobsByLocation(jobViewModel.searchLatitude!!, jobViewModel.searchLongitude!!, currentUserId)
+            } else if (userCity.isNotBlank()) {
+                jobViewModel.fetchNearbyJobs(userCity, currentUserId) 
+            }
+        }
     }
 
     NearbyJobsContent(

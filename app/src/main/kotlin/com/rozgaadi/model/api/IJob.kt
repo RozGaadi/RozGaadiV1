@@ -7,6 +7,9 @@ interface IJob {
     var description: String
     var city: String
     var address: String
+    var geohash: String?
+    var latitude: Double?
+    var longitude: Double?
     var providerId: String
     var providerName: String
     var providerPhone: String

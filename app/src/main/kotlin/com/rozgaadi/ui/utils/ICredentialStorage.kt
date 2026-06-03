@@ -12,4 +12,7 @@ interface ICredentialStorage {
     fun isRememberMeEnabled(): Boolean
     fun saveUserCity(city: String)
     fun getUserCity(): String?
+    fun saveUserCoordinates(lat: Double, lon: Double)
+    fun getUserLatitude(): Double?
+    fun getUserLongitude(): Double?
 }

@@ -16,6 +16,7 @@ netty = "4.2.13.Final"
 protobuf = "4.34.1"
 jackson = "2.21.3"
 okio = "3.9.1"
+geofire = "3.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,7 @@ netty-codec-http = { group = "io.netty", name = "netty-codec-http", version.ref 
 protobuf-java = { group = "com.google.protobuf", name = "protobuf-java", version.ref = "protobuf" }
 jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref = "jackson" }
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
+geofire-common = { group = "com.firebase", name = "geofire-android-common", version.ref = "geofire" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -230,6 +230,7 @@ dependencies {
     implementation(libs.firebase.database)
 
     implementation(libs.play.services.location)
+    implementation("com.firebase:geofire-android-common:3.2.0")
 
     // Security Patches: Force-aligning transitive dependencies to resolve security vulnerabilities
     constraints {

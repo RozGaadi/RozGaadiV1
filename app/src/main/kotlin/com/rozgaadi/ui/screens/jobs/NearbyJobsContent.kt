@@ -98,9 +98,9 @@ fun NearbyJobsContent(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Current City",
+                                    text = if (jobDiscovery.searchLatitude != null) "Search Center (GPS)" else "Search Center (City)",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (jobDiscovery.searchLatitude != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
                                 )
                                 Text(
                                     text = userCity.ifBlank { "Not Set" },
@@ -111,6 +111,70 @@ fun NearbyJobsContent(
                             }
                             IconButton(onClick = onChangeLocation) {
                                 Icon(Icons.Default.EditLocation, "Change Location", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Text(
+                        text = "SEARCH RADIUS",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+                        letterSpacing = 1.sp
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 2.dp,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Distance: ${jobDiscovery.searchRadius.toInt()} km",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (jobDiscovery.searchRadius <= 5) "Close-by" else if (jobDiscovery.searchRadius <= 25) "Nearby" else "Wide Search",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            var sliderValue by remember(jobDiscovery.searchRadius) { mutableFloatStateOf(jobDiscovery.searchRadius.toFloat()) }
+                            
+                            Slider(
+                                value = sliderValue,
+                                onValueChange = { sliderValue = it },
+                                onValueChangeFinished = { jobDiscovery.searchRadius = sliderValue.toDouble() },
+                                valueRange = 1f..200f,
+                                steps = 39, // 5km steps for 200km
+                                colors = SliderDefaults.colors(
+                                    thumbColor = MaterialTheme.colorScheme.primary,
+                                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                                    inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                )
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("1 km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                                Text("200 km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -243,12 +307,21 @@ private fun JobDiscoveryTile(
                             tint = Color(0xFF2E7D32)
                         )
                     }
-                    Text(
-                        text = "By ${job.providerName}", 
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "By ${job.providerName}", 
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (job.distanceKm != null) {
+                            Text(
+                                text = " • %.1f km away".format(job.distanceKm),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                        }
+                    }
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),

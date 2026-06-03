@@ -1,6 +1,7 @@
 package com.rozgaadi.ui.screens.location
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -32,9 +33,12 @@ fun LocationCaptureContent(
     isFetching: Boolean,
     onAutoDetect: () -> Unit,
     onSetManualCity: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    suggestions: List<String> = emptyList(),
+    onQueryChange: (String) -> Unit = {}
 ) {
     var manualCity by remember(userCity) { mutableStateOf(userCity) }
+    var showSuggestions by remember { mutableStateOf(false) }
     
     // Animation for the location pin
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
@@ -162,39 +166,76 @@ fun LocationCaptureContent(
             }
             
             item {
-                OutlinedTextField(
-                    value = manualCity, 
-                    onValueChange = { manualCity = it }, 
-                    label = { Text("City Name") }, 
-                    placeholder = { Text("e.g. Noida, Delhi") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
-                    trailingIcon = {
-                        if (manualCity.isNotBlank()) {
-                            IconButton(onClick = { onSetManualCity(manualCity) }) {
-                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Submit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                            }
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                        focusedLabelColor = MaterialTheme.colorScheme.primary
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Done,
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Text
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
+                Column {
+                    OutlinedTextField(
+                        value = manualCity, 
+                        onValueChange = { 
+                            manualCity = it
+                            onQueryChange(it)
+                            showSuggestions = true
+                        }, 
+                        label = { Text("City Name") }, 
+                        placeholder = { Text("e.g. Noida, Delhi") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.EditLocation, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
+                        trailingIcon = {
                             if (manualCity.isNotBlank()) {
-                                onSetManualCity(manualCity)
+                                IconButton(onClick = { onSetManualCity(manualCity) }) {
+                                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Submit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                }
+                            }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Text
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (manualCity.isNotBlank()) {
+                                    onSetManualCity(manualCity)
+                                }
+                            }
+                        )
+                    )
+
+                    if (showSuggestions && suggestions.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column {
+                                suggestions.forEach { suggestion ->
+                                    Text(
+                                        text = suggestion,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                manualCity = suggestion
+                                                showSuggestions = false
+                                                onSetManualCity(suggestion)
+                                            }
+                                            .padding(16.dp),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    if (suggestion != suggestions.last()) {
+                                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                                    }
+                                }
                             }
                         }
-                    )
-                )
+                    }
+                }
             }
 
             item {

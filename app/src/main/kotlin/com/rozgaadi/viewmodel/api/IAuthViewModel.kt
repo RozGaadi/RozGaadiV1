@@ -8,6 +8,9 @@ interface IAuthViewModel {
     var countryCode: String
     var mobileNumber: String
     var userAddress: String
+    var userLatitude: Double?
+    var userLongitude: Double?
+    var addressSuggestions: List<String>
     var password: String
     var confirmPassword: String
     var isLoading: Boolean
@@ -28,6 +31,8 @@ interface IAuthViewModel {
     fun signup(onSuccess: () -> Unit)
     fun updateProfile(onComplete: (Boolean) -> Unit)
     fun fetchCurrentUserProfile()
+    fun fetchAddressSuggestions(query: String, geocoder: android.location.Geocoder)
+    fun resolveAddress(address: String, geocoder: android.location.Geocoder, onResolved: () -> Unit = {})
     fun clearState()
     fun onFieldChanged(field: String)
     fun resetPassword(onComplete: (String?) -> Unit)

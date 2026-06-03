@@ -56,6 +56,8 @@ fun AppNavigation() {
         if (!savedCity.isNullOrBlank()) {
             jobViewModel.userCity = savedCity
         }
+        jobViewModel.searchLatitude = prefsManager.getUserLatitude()
+        jobViewModel.searchLongitude = prefsManager.getUserLongitude()
     }
     
     LaunchedEffect(authViewModel.currentUserId) {
