@@ -15,7 +15,7 @@ playServicesLocation = "21.3.0"
 netty = "4.2.15.Final"
 protobuf = "4.35.0"
 jackson = "2.22.0"
-okio = "3.9.1"
+okio = "3.17.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
