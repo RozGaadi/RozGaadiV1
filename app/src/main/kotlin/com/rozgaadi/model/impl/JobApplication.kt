@@ -20,5 +20,5 @@ data class JobApplication(
     var appliedAt: Long = System.currentTimeMillis()
 ) {
     // Required for Firebase
-    constructor() : this("", "", "", "", "", "", "", "", "", "Pending", null, System.currentTimeMillis())
+    constructor() : this("")
 }

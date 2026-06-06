@@ -420,11 +420,22 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         val index = jobAppsList.indexOfFirst { it.id == applicationId }
         
         if (index != -1) {
+            // 1. Update the application status in the local map immediately
             val updatedApp = jobAppsList[index].copy(status = newStatus, rejectionReason = rejectionReason)
             jobAppsList[index] = updatedApp
             currentAppsMap[jobId] = jobAppsList
             jobApplications = currentAppsMap
             
+            // 2. If accepted, update the job status to 'Filled' locally to move it to the 'Closed' tab
+            if (newStatus == "Accepted") {
+                myJobs = myJobs.map { job ->
+                    if (job.id == jobId) {
+                        job.status = "Filled"
+                    }
+                    job
+                }
+            }
+
             // Re-calc counts instantly
             val allFlattened = jobApplications.values.flatten()
             pendingApplicationsCount = allFlattened.count { it.status == "Pending" }
