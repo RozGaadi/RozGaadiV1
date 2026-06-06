@@ -186,9 +186,9 @@ tasks.register("buildAndReport") {
     val variantAttr = project.findProperty("variant")?.toString() ?: "debug"
     val variantCapitalized = variantAttr.replaceFirstChar { it.uppercase() }
     val buildDir = layout.buildDirectory
-    
+
     dependsOn("assemble$variantCapitalized")
-    
+
     doLast {
         val buildType = variantAttr.lowercase()
         val apkDir = buildDir.dir("outputs/apk/$buildType").get().asFile
@@ -212,6 +212,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.compose.ui)
+    implementation(libs.firebase.firestore)
     implementation(libs.lottie.compose)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -224,6 +225,11 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.database)
+    implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-storage")
+    implementation("com.google.firebase:firebase-database")
+    implementation("com.google.firebase:firebase-messaging")
 
     implementation(libs.play.services.location)
 

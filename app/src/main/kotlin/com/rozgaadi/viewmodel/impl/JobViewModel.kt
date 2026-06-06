@@ -325,7 +325,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         val updatedMap = jobApplications.toMutableMap()
         updatedMap[jobId] = updatedMap[jobId]?.map { app ->
             if (app.id == applicationId) {
-                app.copy(status = newStatus, rejectionReason = rejectionReason)
+                app.status = newStatus
+                app.rejectionReason = rejectionReason
+                app
             } else app
         } ?: emptyList()
         jobApplications = updatedMap

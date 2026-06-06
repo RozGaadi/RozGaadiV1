@@ -16,4 +16,5 @@ interface JobRepository {
     fun updateApplicationStatus(jobId: String, applicationId: String, status: String, rejectionReason: String? = null, onComplete: (Boolean) -> Unit)
     fun getProviderProfile(providerId: String, onResult: (com.rozgaadi.model.impl.User?) -> Unit)
     fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int)
+    fun sendNotification(receiverId: String, notification: com.rozgaadi.model.impl.AppNotification)
 }
