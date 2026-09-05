@@ -1,5 +1,7 @@
 package com.rozgaadi.ui.screens.jobs
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,13 +14,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.rozgaadi.R
 import com.rozgaadi.ui.components.CountryCodePicker
 import com.rozgaadi.ui.components.MandatoryLabel
 import com.rozgaadi.ui.components.RozGaadiFooter
@@ -36,10 +44,19 @@ fun CreateJobContent(
     onBack: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var hiringExpanded by remember { mutableStateOf(false) }
     val jobTypes = com.rozgaadi.model.impl.JobFactory.availableTypes
+    val hiringTypes = listOf("Daily", "Weekly", "Monthly", "One-time")
+    
+    val context = LocalContext.current
+    val imagePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri: android.net.Uri? ->
+        jobPosting.selectedImageUri = uri
+    }
 
     RozGaadiScreen(
-        title = "Create New Avsar"
+        title = stringResource(R.string.create_new_avsar)
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -56,7 +73,7 @@ fun CreateJobContent(
             ) {
                 item {
                     Text(
-                        "Fill in the details to find the right talent (Hunar) for your work.",
+                        stringResource(R.string.fill_details_talent),
                         color = MaterialTheme.colorScheme.secondary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -65,7 +82,7 @@ fun CreateJobContent(
 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Work Category", hasError = jobPosting.validationErrors.contains("jobType"))
+                        MandatoryLabel(stringResource(R.string.work_category), hasError = jobPosting.validationErrors.contains("jobType"))
                         ExposedDropdownMenuBox(
                             expanded = expanded,
                             onExpandedChange = { expanded = !expanded },
@@ -73,7 +90,7 @@ fun CreateJobContent(
                         ) {
                             val metadata = JobUiProvider.getMetadata(jobPosting.jobType)
                             OutlinedTextField(
-                                value = jobPosting.jobType,
+                                value = stringResource(metadata.titleRes),
                                 onValueChange = {},
                                 readOnly = true,
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
@@ -86,15 +103,16 @@ fun CreateJobContent(
                                 onDismissRequest = { expanded = false }
                             ) {
                                 jobTypes.forEach { type ->
+                                    val itemMetadata = JobUiProvider.getMetadata(type)
                                     DropdownMenuItem(
-                                        text = { Text(type) },
+                                        text = { Text(stringResource(itemMetadata.titleRes)) },
                                         onClick = {
                                             jobPosting.jobType = type
                                             jobPosting.onFieldChanged("jobType")
                                             expanded = false
                                         },
                                         leadingIcon = {
-                                            Icon(JobUiProvider.getMetadata(type).icon, null, modifier = Modifier.size(18.dp))
+                                            Icon(itemMetadata.icon, null, modifier = Modifier.size(18.dp))
                                         }
                                     )
                                 }
@@ -116,7 +134,7 @@ fun CreateJobContent(
                             Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text("Work City", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Text(stringResource(R.string.work_city), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                                 Text(userCity, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                             }
                         }
@@ -125,14 +143,14 @@ fun CreateJobContent(
                 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Short Title", hasError = jobPosting.validationErrors.contains("jobTitle"))
+                        MandatoryLabel(stringResource(R.string.short_title), hasError = jobPosting.validationErrors.contains("jobTitle"))
                         OutlinedTextField(
                             value = jobPosting.jobTitle, 
                             onValueChange = { 
                                 jobPosting.jobTitle = it
                                 jobPosting.onFieldChanged("jobTitle")
                             }, 
-                            placeholder = { Text("e.g. Need Painter") }, 
+                            placeholder = { Text(stringResource(R.string.title_hint)) }, 
                             modifier = Modifier.fillMaxWidth().testTag("job_title_field"),
                             shape = RoundedCornerShape(12.dp),
                             leadingIcon = { Icon(Icons.Default.Title, null) },
@@ -144,7 +162,7 @@ fun CreateJobContent(
 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Describe the Work", hasError = jobPosting.validationErrors.contains("jobDescription"))
+                        MandatoryLabel(stringResource(R.string.describe_work), hasError = jobPosting.validationErrors.contains("jobDescription"))
                         OutlinedTextField(
                             value = jobPosting.jobDescription, 
                             onValueChange = { 
@@ -162,14 +180,14 @@ fun CreateJobContent(
 
                 item {
                     Column {
-                        MandatoryLabel("Exact Work Address", hasError = jobPosting.validationErrors.contains("jobAddress"))
+                        MandatoryLabel(stringResource(R.string.exact_address), hasError = jobPosting.validationErrors.contains("jobAddress"))
                         OutlinedTextField(
                             value = jobPosting.jobAddress, 
                             onValueChange = { 
                                 jobPosting.jobAddress = it
                                 jobPosting.onFieldChanged("jobAddress")
                             }, 
-                            placeholder = { Text("Enter street, landmark, etc.") },
+                            placeholder = { Text(stringResource(R.string.address_hint)) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             isError = jobPosting.validationErrors.contains("jobAddress"),
@@ -188,12 +206,12 @@ fun CreateJobContent(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Don't know the address?", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                            Text(stringResource(R.string.dont_know_address), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                             if (jobPosting.isDetectingAddress) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Detecting...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.detecting), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             } else {
                                 TextButton(
                                     onClick = onAutoDetectAddress,
@@ -201,7 +219,7 @@ fun CreateJobContent(
                                 ) {
                                     Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Auto-detect", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.auto_detect), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -210,11 +228,11 @@ fun CreateJobContent(
 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Requirements", isMandatory = false)
+                        MandatoryLabel(stringResource(R.string.requirements), isMandatory = false)
                         OutlinedTextField(
                             value = jobPosting.jobRequirements, 
                             onValueChange = { jobPosting.jobRequirements = it }, 
-                            placeholder = { Text("e.g. Must bring own tools") },
+                            placeholder = { Text(stringResource(R.string.req_hint)) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             leadingIcon = { Icon(Icons.Default.Build, null) }
@@ -224,7 +242,7 @@ fun CreateJobContent(
 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Your Contact Number", hasError = jobPosting.validationErrors.contains("providerPhone"))
+                        MandatoryLabel(stringResource(R.string.contact_number), hasError = jobPosting.validationErrors.contains("providerPhone"))
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CountryCodePicker(
                                 selectedCode = jobPosting.countryCode, 
@@ -254,7 +272,7 @@ fun CreateJobContent(
 
                 item {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        MandatoryLabel("Secondary Mobile Number (Optional)", isMandatory = false)
+                        MandatoryLabel(stringResource(R.string.secondary_number_opt), isMandatory = false)
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CountryCodePicker(
                                 selectedCode = jobPosting.secondaryCountryCode, 
@@ -269,7 +287,7 @@ fun CreateJobContent(
                                         jobPosting.secondaryPhone = digitsOnly
                                     }
                                 }, 
-                                placeholder = { Text("Secondary number") },
+                                placeholder = { Text(stringResource(R.string.secondary_hint)) },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 leadingIcon = { Icon(Icons.Default.PhoneIphone, null) },
@@ -283,7 +301,7 @@ fun CreateJobContent(
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Column(modifier = Modifier.weight(1f)) {
-                            MandatoryLabel("Workers")
+                            MandatoryLabel(stringResource(R.string.workers))
                             OutlinedTextField(
                                 value = jobPosting.countOfPeople, 
                                 onValueChange = { 
@@ -299,7 +317,7 @@ fun CreateJobContent(
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            MandatoryLabel("Rate/Head")
+                            MandatoryLabel(stringResource(R.string.rate_head))
                             OutlinedTextField(
                                 value = jobPosting.laborCostPerPerson, 
                                 onValueChange = { 
@@ -318,6 +336,119 @@ fun CreateJobContent(
                 }
                 
                 item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MandatoryLabel(stringResource(R.string.hiring_type))
+                        ExposedDropdownMenuBox(
+                            expanded = hiringExpanded,
+                            onExpandedChange = { hiringExpanded = !hiringExpanded },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            val displayTextRes = when(jobPosting.hiringType) {
+                                "Daily" -> R.string.hiring_daily
+                                "Weekly" -> R.string.hiring_weekly
+                                "Monthly" -> R.string.hiring_monthly
+                                else -> R.string.hiring_one_time
+                            }
+                            OutlinedTextField(
+                                value = stringResource(displayTextRes),
+                                onValueChange = {},
+                                readOnly = true,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = hiringExpanded) },
+                                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                leadingIcon = { Icon(Icons.Default.CalendarToday, null) }
+                            )
+                            ExposedDropdownMenu(
+                                expanded = hiringExpanded,
+                                onDismissRequest = { hiringExpanded = false }
+                            ) {
+                                hiringTypes.forEach { type ->
+                                    val itemTextRes = when(type) {
+                                        "Daily" -> R.string.hiring_daily
+                                        "Weekly" -> R.string.hiring_weekly
+                                        "Monthly" -> R.string.hiring_monthly
+                                        else -> R.string.hiring_one_time
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(itemTextRes)) },
+                                        onClick = {
+                                            jobPosting.hiringType = type
+                                            hiringExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Restaurant, null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.food_provided), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        Switch(
+                            checked = jobPosting.foodProvided,
+                            onCheckedChange = { jobPosting.foodProvided = it }
+                        )
+                    }
+                }
+
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            stringResource(R.string.add_work_image),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.Gray,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .clickable { imagePickerLauncher.launch("image/*") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (jobPosting.selectedImageUri != null) {
+                                AsyncImage(
+                                    model = jobPosting.selectedImageUri,
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Surface(
+                                    color = Color.Black.copy(alpha = 0.5f),
+                                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                                ) {
+                                    Text(
+                                        stringResource(R.string.change_image),
+                                        color = Color.White,
+                                        modifier = Modifier.padding(8.dp),
+                                        textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            } else {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.AddPhotoAlternate, null, modifier = Modifier.size(48.dp), tint = Color.Gray)
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text("Tap to pick image", color = Color.Gray)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
                     Spacer(modifier = Modifier.height(8.dp))
                     
                     if (jobPosting.isPosting) {
@@ -332,7 +463,7 @@ fun CreateJobContent(
                             Icon(if (jobPosting.editingJobId != null) Icons.Default.EditNote else Icons.Default.CloudUpload, null)
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                if (jobPosting.editingJobId != null) "UPDATE OPPORTUNITY" else "POST OPPORTUNITY", 
+                                if (jobPosting.editingJobId != null) stringResource(R.string.update_opportunity) else stringResource(R.string.post_opportunity), 
                                 fontSize = 16.sp, 
                                 fontWeight = FontWeight.Bold, 
                                 letterSpacing = 1.sp
@@ -342,7 +473,7 @@ fun CreateJobContent(
                 }
             }
             RozGaadiFooter(
-                infoText = "Post accurate details to get better responses from talent.",
+                infoText = stringResource(R.string.post_accurate_details),
                 showBranding = false,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
             )

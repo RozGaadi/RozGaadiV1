@@ -3,7 +3,6 @@ package com.rozgaadi.ui.screens.hub
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,18 +11,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.rozgaadi.R
 import com.rozgaadi.model.api.ApplicationStatus
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.ui.components.*
@@ -77,8 +75,21 @@ fun TalentHubContent(
         onTabSelected("Summary")
     }
 
+    val hubTitle = stringResource(R.string.talent_hub_title)
+    val raisedRequestsTab = stringResource(R.string.raised_requests_tab)
+    val approvedWorkTab = stringResource(R.string.approved_work_tab)
+    val rejectedRequestsTab = stringResource(R.string.rejected_requests_tab)
+
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Hunar Hub (Earning)" else selectedTab }
+        title = remember(selectedTab) { 
+            when(selectedTab) {
+                "Summary" -> hubTitle
+                "Raised Requests" -> raisedRequestsTab
+                "Approved Work" -> approvedWorkTab
+                "Rejected Requests" -> rejectedRequestsTab
+                else -> selectedTab
+            }
+        }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Box(modifier = Modifier.weight(1f)) {
@@ -125,19 +136,19 @@ private fun TalentDetailsList(
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         when (selectedTab) {
             "Raised Requests" -> {
-                if (pendingApps.isEmpty()) item { EmptyState("No pending requests", Icons.Default.Timer) }
+                if (pendingApps.isEmpty()) item { EmptyState(stringResource(R.string.no_pending_requests), Icons.Default.Timer) }
                 items(pendingApps, key = { it.id }) { app -> 
                     ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
             "Approved Work" -> {
-                if (approvedApps.isEmpty()) item { EmptyState("No approved work", Icons.Default.CheckCircle) }
+                if (approvedApps.isEmpty()) item { EmptyState(stringResource(R.string.no_approved_work), Icons.Default.CheckCircle) }
                 items(approvedApps, key = { it.id }) { app -> 
                     ApplicationStatusTile(app, onViewProviderProfile) 
                 }
             }
             "Rejected Requests" -> {
-                if (rejectedApps.isEmpty()) item { EmptyState("No rejected requests", Icons.Default.Cancel) }
+                if (rejectedApps.isEmpty()) item { EmptyState(stringResource(R.string.no_rejected_requests), Icons.Default.Cancel) }
                 items(rejectedApps, key = { it.id }) { app ->
                     ApplicationStatusTile(app, onViewProviderProfile)
                 }
@@ -168,10 +179,10 @@ private fun TalentSummary(
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greetingSubtext = when (hour) {
-        in 5..11 -> "Ready to showcase your skills today?"
-        in 12..16 -> "Keep up the great work!"
-        in 17..20 -> "Reviewing today's progress?"
-        else -> "Rest well, new opportunities await!"
+        in 5..11 -> stringResource(R.string.ready_to_showcase)
+        in 12..16 -> stringResource(R.string.keep_up_work)
+        in 17..20 -> stringResource(R.string.review_progress)
+        else -> stringResource(R.string.rest_well)
     }
 
     val listState = rememberLazyListState()
@@ -189,7 +200,7 @@ private fun TalentSummary(
             )
         }
         
-        item { SuccessInspirationCard("Over 500+ workers found work in your city this week!") }
+        item { SuccessInspirationCard(stringResource(R.string.success_inspiration_talent)) }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
         item { LocationChip(city = userCity, onClick = onChangeLocation) }
@@ -197,12 +208,12 @@ private fun TalentSummary(
         item { Spacer(modifier = Modifier.height(24.dp)) }
         item {
             AnalyticsSnapshotCard(
-                title = "Earning Analytics",
+                title = stringResource(R.string.earning_analytics),
                 stats = listOf(
-                    Triple("Openings", nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
-                    Triple("Pending", pendingCount.toString(), Color(0xFFF59E0B)),
-                    Triple("Approved", approvedCount.toString(), Color(0xFF10B981)),
-                    Triple("Rejected", rejectedCount.toString(), Color.Red)
+                    Triple(stringResource(R.string.openings_stat), nearbyJobsCount.toString(), MaterialTheme.colorScheme.primary),
+                    Triple(stringResource(R.string.pending_stat), pendingCount.toString(), Color(0xFFF59E0B)),
+                    Triple(stringResource(R.string.approved_stat), approvedCount.toString(), Color(0xFF10B981)),
+                    Triple(stringResource(R.string.rejected_stat), rejectedCount.toString(), Color.Red)
                 ),
                 onStatClick = listOf(
                     { 
@@ -226,16 +237,16 @@ private fun TalentSummary(
         }
 
         item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { ProTipCard("A complete profile with a phone number gets you 3x more job interests!") }
+        item { ProTipCard(stringResource(R.string.pro_tip_talent)) }
         
         item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { SectionHeader("WORKER DASHBOARD") }
+        item { SectionHeader(stringResource(R.string.worker_dashboard)) }
         item { Spacer(modifier = Modifier.height(12.dp)) }
         
-        item { SummaryTile("Find Nearby Jobs", "Explore work opportunities in your area", Icons.Default.Search, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == TalentTile.FindJobs, onClick = onFindWork) }
-        item { SummaryTile("Raised Requests ($pendingCount)", "Track status of your sent interests", Icons.Default.Send, Color(0xFFF59E0B), isHighlighted = highlightedTile == TalentTile.RaisedRequests, onClick = onViewRaised) }
-        item { SummaryTile("Approved Work ($approvedCount)", "Your confirmed upcoming projects", Icons.Default.CheckCircle, Color(0xFF10B981), isHighlighted = highlightedTile == TalentTile.ApprovedWork, onClick = onViewApproved) }
-        item { SummaryTile("Rejected Requests ($rejectedCount)", "View interests that were not moved forward", Icons.Default.Cancel, Color.Red.copy(alpha = 0.7f), isHighlighted = highlightedTile == TalentTile.RejectedRequests, onClick = onViewRejected) }
+        item { SummaryTile(stringResource(R.string.find_nearby_jobs), stringResource(R.string.explore_work_desc), Icons.Default.Search, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == TalentTile.FindJobs, onClick = onFindWork) }
+        item { SummaryTile(stringResource(R.string.raised_requests_label, pendingCount), stringResource(R.string.track_interests_desc), Icons.Default.Send, Color(0xFFF59E0B), isHighlighted = highlightedTile == TalentTile.RaisedRequests, onClick = onViewRaised) }
+        item { SummaryTile(stringResource(R.string.approved_work_label, approvedCount), stringResource(R.string.confirmed_projects_desc), Icons.Default.CheckCircle, Color(0xFF10B981), isHighlighted = highlightedTile == TalentTile.ApprovedWork, onClick = onViewApproved) }
+        item { SummaryTile(stringResource(R.string.rejected_requests_label, rejectedCount), stringResource(R.string.not_moved_forward_desc), Icons.Default.Cancel, Color.Red.copy(alpha = 0.7f), isHighlighted = highlightedTile == TalentTile.RejectedRequests, onClick = onViewRejected) }
         
         item { Spacer(modifier = Modifier.height(16.dp)) }
     }
@@ -274,12 +285,12 @@ private fun ApplicationStatusTile(app: JobApplication, onViewProviderProfile: (S
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = app.jobTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                     if (app.providerName.isNotBlank()) {
-                        val prefix = if (status == ApplicationStatus.Rejected) "Rejected by" else "By"
+                        val prefix = if (status == ApplicationStatus.Rejected) stringResource(R.string.rejected_by, "") else stringResource(R.string.by_prefix)
                         Text(text = "$prefix ${app.providerName}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                     }
-                    Text(text = "Status: ${status.label}", style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.Black)
+                    Text(text = stringResource(R.string.status_label, status.label), style = MaterialTheme.typography.labelMedium, color = status.color, fontWeight = FontWeight.Black)
                     if (status == ApplicationStatus.Accepted) {
-                        Text(text = "Provider Phone: ${app.providerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                        Text(text = stringResource(R.string.provider_phone_label, app.providerPhone), style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
                     }
                 }
                 if (status == ApplicationStatus.Accepted) {
@@ -302,7 +313,7 @@ private fun ApplicationStatusTile(app: JobApplication, onViewProviderProfile: (S
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Reason: ${app.rejectionReason}",
+                        text = stringResource(R.string.reason_label, app.rejectionReason ?: ""),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

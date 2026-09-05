@@ -11,10 +11,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rozgaadi.R
 import com.rozgaadi.viewmodel.impl.AuthViewModel
 
 @Composable
@@ -40,10 +42,10 @@ fun ForgotPasswordScreen(
         
         Spacer(modifier = Modifier.height(24.dp))
         
-        Text("Reset Password", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.reset_password), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            "Enter your username and we will send a reset link to your registered email.", 
+            stringResource(R.string.reset_password_instruction), 
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.secondary,
             lineHeight = 22.sp
@@ -53,7 +55,7 @@ fun ForgotPasswordScreen(
         OutlinedTextField(
             value = viewModel.username,
             onValueChange = { viewModel.username = it },
-            label = { Text("Username") },
+            label = { Text(stringResource(R.string.username)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !viewModel.isLoading,
             shape = RoundedCornerShape(12.dp),
@@ -76,7 +78,7 @@ fun ForgotPasswordScreen(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("SEND RESET LINK", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.send_reset_link), fontWeight = FontWeight.Bold)
             }
         }
         
@@ -89,7 +91,7 @@ fun ForgotPasswordScreen(
         TextButton(onClick = onBackToLogin, enabled = !viewModel.isLoading) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Back to Login", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.back_to_login), fontWeight = FontWeight.Bold)
         }
     }
 }

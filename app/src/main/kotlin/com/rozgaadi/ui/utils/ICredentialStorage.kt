@@ -12,4 +12,7 @@ interface ICredentialStorage {
     fun isRememberMeEnabled(): Boolean
     fun saveUserCity(city: String)
     fun getUserCity(): String?
+    fun saveLanguage(languageCode: String)
+    fun getLanguage(): String
+    fun isLanguageSet(): Boolean
 }

@@ -1,6 +1,5 @@
 package com.rozgaadi.ui.screens.hub
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,11 +17,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.airbnb.lottie.compose.*
+import com.rozgaadi.R
 import com.rozgaadi.ui.components.*
+import com.rozgaadi.ui.utils.LanguageUtils
 
 @Composable
 fun RoleSelectionContent(
@@ -39,22 +41,32 @@ fun RoleSelectionContent(
     val onLocationClick = remember(onNavigate) { { onNavigate("LocationCapture") } }
     val onWorkerHomeClick = remember(onNavigate) { { onNavigate("WorkerHome") } }
     val onProviderHomeClick = remember(onNavigate) { { onNavigate("ProviderHome") } }
-    val onLanguageSelectionClick = remember(context) { 
-        { Toast.makeText(context, "Translation system coming soon! Switch between English and Hindi.", Toast.LENGTH_SHORT).show() } 
-    }
+    
+    var showLanguageDialog by remember { mutableStateOf(false) }
 
     if (showHelpDialog) {
         HelpDialog(onDismiss = { showHelpDialog = false })
     }
+    
+    if (showLanguageDialog) {
+        LanguageSelectionDialog(
+            currentLanguage = LanguageUtils.getAppLocale(context),
+            onDismiss = { showLanguageDialog = false },
+            onLanguageSelected = { code ->
+                LanguageUtils.setAppLocale(context, code)
+                showLanguageDialog = false
+            }
+        )
+    }
 
     RozGaadiScreen(
-        title = "My RozGaadi",
+        title = stringResource(R.string.my_rozgaadi),
         actions = {
             IconButton(onClick = { showHelpDialog = true }) {
                 Icon(Icons.Default.HelpOutline, contentDescription = "Help", tint = MaterialTheme.colorScheme.primary)
             }
             TextButton(
-                onClick = onLanguageSelectionClick,
+                onClick = { showLanguageDialog = true },
                 modifier = Modifier.padding(end = 4.dp)
             ) {
                 Text("EN/हि", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -78,10 +90,10 @@ fun RoleSelectionContent(
                     val greeting = remember {
                         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
                         when (hour) {
-                            in 5..11 -> "Good Morning"
-                            in 12..16 -> "Good Afternoon"
-                            in 17..20 -> "Good Evening"
-                            else -> "Good Night"
+                            in 5..11 -> R.string.good_morning
+                            in 12..16 -> R.string.good_afternoon
+                            in 17..20 -> R.string.good_evening
+                            else -> R.string.good_night
                         }
                     }
                     
@@ -120,7 +132,7 @@ fun RoleSelectionContent(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                text = "$greeting,",
+                                                text = stringResource(greeting) + ",",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.Bold
@@ -174,13 +186,13 @@ fun RoleSelectionContent(
                                         .padding(10.dp)
                                 ) {
                                     Text(
-                                        text = "Your Goal Today?",
+                                        text = stringResource(R.string.your_goal_today),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "Explore the hubs below to get started",
+                                        text = stringResource(R.string.explore_hubs),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
                                         fontSize = 10.sp
@@ -196,19 +208,19 @@ fun RoleSelectionContent(
                         modifier = Modifier.padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        SectionHeader("COMMUNITY HUB")
+                        SectionHeader(stringResource(R.string.community_hub))
                         CommunityPulseCard(
-                            city = userCity.ifBlank { "your area" },
+                            city = userCity.ifBlank { stringResource(R.string.not_set) },
                             activeCount = 1240
                         )
                         
                         Spacer(modifier = Modifier.height(4.dp))
                         
-                        SectionHeader("QUICK ACTIONS")
+                        SectionHeader(stringResource(R.string.quick_actions))
                         
                         RoleCard(
-                            title = "Join to Earn (Hunar)",
-                            description = "Collaborate on projects and showcase your skills to earn daily.",
+                            title = stringResource(R.string.join_to_earn),
+                            description = stringResource(R.string.join_to_earn_desc),
                             icon = Icons.AutoMirrored.Filled.TrendingUp,
                             color = MaterialTheme.colorScheme.secondary,
                             badgeCount = earnBadgeCount,
@@ -216,8 +228,8 @@ fun RoleSelectionContent(
                         )
 
                         RoleCard(
-                            title = "Partner to Hire (Avsar)",
-                            description = "Find trusted talent and build your team for any work project.",
+                            title = stringResource(R.string.partner_to_hire),
+                            description = stringResource(R.string.partner_to_hire_desc),
                             icon = Icons.Default.Groups,
                             color = MaterialTheme.colorScheme.primary,
                             badgeCount = hireBadgeCount,
@@ -254,23 +266,23 @@ private fun HelpDialog(onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("New to RozGaadi?", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.new_to_rozgaadi), fontWeight = FontWeight.Bold)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 HelpItem(
-                    title = "Hunar (Skills)",
-                    desc = "Are you looking for work? Switch to 'Earn' to find jobs based on your skills."
+                    title = stringResource(R.string.hunar_title),
+                    desc = stringResource(R.string.hunar_desc)
                 )
                 HelpItem(
-                    title = "Avsar (Opportunities)",
-                    desc = "Do you have work to give? Switch to 'Hire' to post jobs and find talent."
+                    title = stringResource(R.string.avsar_title),
+                    desc = stringResource(R.string.avsar_desc)
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("GOT IT") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.got_it)) }
         },
         shape = RoundedCornerShape(28.dp)
     )
@@ -281,5 +293,66 @@ private fun HelpItem(title: String, desc: String) {
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun LanguageSelectionDialog(
+    currentLanguage: String,
+    onDismiss: () -> Unit,
+    onLanguageSelected: (String) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Select Language / भाषा चुनें", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LanguageOption(
+                    label = "English",
+                    subLabel = "Default",
+                    isSelected = currentLanguage.contains("en", ignoreCase = true),
+                    onClick = { onLanguageSelected("en") }
+                )
+                LanguageOption(
+                    label = "हिंदी",
+                    subLabel = "Hindi",
+                    isSelected = currentLanguage.contains("hi", ignoreCase = true),
+                    onClick = { onLanguageSelected("hi") }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("CANCEL") }
+        },
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+@Composable
+private fun LanguageOption(
+    label: String,
+    subLabel: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        border = if (isSelected) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                Text(subLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (isSelected) {
+                Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
     }
 }

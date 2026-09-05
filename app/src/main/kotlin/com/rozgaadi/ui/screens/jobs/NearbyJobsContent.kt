@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,12 +18,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.rozgaadi.R
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.ui.components.RozGaadiFooter
 import com.rozgaadi.ui.components.RozGaadiScreen
@@ -46,7 +48,7 @@ fun NearbyJobsContent(
     val context = LocalContext.current
 
     RozGaadiScreen(
-        title = "Discover Avsar",
+        title = stringResource(R.string.discover_avsar),
         actions = {
             IconButton(onClick = onRefresh) {
                 Icon(Icons.Default.Refresh, "Refresh")
@@ -66,7 +68,7 @@ fun NearbyJobsContent(
             ) {
                 item {
                     Text(
-                        text = "MY LOCATION",
+                        text = stringResource(R.string.my_location),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Black,
@@ -98,12 +100,12 @@ fun NearbyJobsContent(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Current City",
+                                    text = stringResource(R.string.current_city),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = userCity.ifBlank { "Not Set" },
+                                    text = userCity.ifBlank { stringResource(R.string.not_set) },
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Black,
                                     color = MaterialTheme.colorScheme.primary
@@ -118,7 +120,7 @@ fun NearbyJobsContent(
 
                 item {
                     Text(
-                        text = "AVAILABLE AVSAR",
+                        text = stringResource(R.string.available_avsar),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Black,
@@ -141,7 +143,7 @@ fun NearbyJobsContent(
                 } else if (jobDiscovery.nearbyJobs.isEmpty()) {
                     item {
                         com.rozgaadi.ui.components.EmptyState(
-                            msg = "No jobs found in your area yet.",
+                            msg = stringResource(R.string.no_jobs_found),
                             icon = Icons.Default.SearchOff
                         )
                     }
@@ -166,7 +168,7 @@ fun NearbyJobsContent(
             }
             
             RozGaadiFooter(
-                infoText = "Tap on 'Interested' to let the provider know you are available.",
+                infoText = stringResource(R.string.interested_tap_hint),
                 showBranding = false,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
@@ -210,117 +212,129 @@ private fun JobDiscoveryTile(
             ), 
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = metadata.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = job.title, 
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            Icons.Default.Verified, 
-                            contentDescription = "Verified", 
-                            modifier = Modifier.size(14.dp),
-                            tint = Color(0xFF2E7D32)
-                        )
-                    }
-                    Text(
-                        text = "By ${job.providerName}", 
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = job.type, 
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Black
-                    )
-                }
+        Column {
+            if (!job.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = job.imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp),
+                    contentScale = ContentScale.Crop
+                )
             }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = job.description, 
-                style = MaterialTheme.typography.bodyMedium, 
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                lineHeight = 20.sp
-            )
-            
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween, 
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Groups, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.outline)
-                        Spacer(modifier = Modifier.width(6.dp))
+            Column(modifier = Modifier.padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        modifier = Modifier.size(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = metadata.icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = job.title, 
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                Icons.Default.Verified, 
+                                contentDescription = "Verified", 
+                                modifier = Modifier.size(14.dp),
+                                tint = Color(0xFF2E7D32)
+                            )
+                        }
                         Text(
-                            "${job.countOfPeople} Workers", 
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline,
+                            text = stringResource(R.string.by_prefix) + job.providerName, 
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = "₹${job.laborCostPerPerson}/day", 
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2E7D32)
-                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(metadata.titleRes),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
                 }
                 
-                Button(
-                    onClick = {
-                        if (currentUserId.isBlank()) {
-                            Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
-                        } else if (workerPhone.isBlank()) {
-                            Toast.makeText(context, "Profile incomplete: Please ensure your mobile number is set in Profile", Toast.LENGTH_LONG).show()
-                        } else {
-                            onApply(job, currentUserId, workerName, workerPhone) { success ->
-                                if (success) {
-                                    Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    Toast.makeText(context, "Interest failed: Ensure you have a stable connection", Toast.LENGTH_LONG).show()
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = job.description, 
+                    style = MaterialTheme.typography.bodyMedium, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    lineHeight = 20.sp
+                )
+                
+                Spacer(modifier = Modifier.height(20.dp))
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween, 
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Groups, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.outline)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                "${job.countOfPeople} " + stringResource(R.string.workers_label), 
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            text = "₹${job.laborCostPerPerson}" + stringResource(R.string.day_suffix), 
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFF2E7D32)
+                        )
+                    }
+                    
+                    Button(
+                        onClick = {
+                            if (currentUserId.isBlank()) {
+                                Toast.makeText(context, "Please sign in to send interest", Toast.LENGTH_LONG).show()
+                            } else if (workerPhone.isBlank()) {
+                                Toast.makeText(context, "Profile incomplete: Please ensure your mobile number is set in Profile", Toast.LENGTH_LONG).show()
+                            } else {
+                                onApply(job, currentUserId, workerName, workerPhone) { success ->
+                                    if (success) {
+                                        Toast.makeText(context, "Interest sent successfully!", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        Toast.makeText(context, "Interest failed: Ensure you have a stable connection", Toast.LENGTH_LONG).show()
+                                    }
                                 }
                             }
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                ) {
-                    Text("Interested", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                    ) {
+                        Text(stringResource(R.string.interested), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                    }
                 }
             }
         }

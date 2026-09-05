@@ -17,4 +17,5 @@ interface JobRepository {
     fun getProviderProfile(providerId: String, onResult: (com.rozgaadi.model.impl.User?) -> Unit)
     fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int)
     fun sendNotification(receiverId: String, notification: com.rozgaadi.model.impl.AppNotification)
+    fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit)
 }

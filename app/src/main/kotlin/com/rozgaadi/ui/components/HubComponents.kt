@@ -20,8 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.airbnb.lottie.compose.*
+import com.rozgaadi.R
 import java.util.Calendar
 
 @Composable
@@ -97,7 +99,7 @@ fun LocationChip(city: String, onClick: () -> Unit) {
             Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = city.ifBlank { "Set Location" },
+                text = city.ifBlank { stringResource(R.string.set_location) },
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -121,10 +123,10 @@ fun HubWelcomeCard(
     val greeting = remember {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         when (hour) {
-            in 5..11 -> "Good Morning"
-            in 12..16 -> "Good Afternoon"
-            in 17..20 -> "Good Evening"
-            else -> "Good Night"
+            in 5..11 -> R.string.good_morning
+            in 12..16 -> R.string.good_afternoon
+            in 17..20 -> R.string.good_evening
+            else -> R.string.good_night
         }
     }
     
@@ -147,7 +149,7 @@ fun HubWelcomeCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "$greeting,", 
+                            text = stringResource(greeting) + ",", 
                             style = MaterialTheme.typography.titleSmall, 
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
@@ -209,7 +211,7 @@ fun ProTipCard(text: String) {
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
-                    "PRO TIP", 
+                    stringResource(R.string.pro_tip_label), 
                     style = MaterialTheme.typography.labelSmall, 
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.tertiary
@@ -233,8 +235,6 @@ fun SummaryTile(
     isHighlighted: Boolean = false,
     onClick: () -> Unit
 ) {
-    // Pulse between a light and slightly darker version of the theme color
-    // This avoids flickering back to the white surface color
     val highlightColor by animateColorAsState(
         targetValue = if (isHighlighted) color.copy(alpha = 0.25f) else color.copy(alpha = 0.05f),
         animationSpec = if (isHighlighted) {
@@ -254,14 +254,13 @@ fun SummaryTile(
             .padding(vertical = 8.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface, // Base color remains stable
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (isHighlighted) 12.dp else 6.dp,
         border = androidx.compose.foundation.BorderStroke(
             width = if (isHighlighted) 2.dp else 1.dp, 
             color = if (isHighlighted) color else color.copy(alpha = 0.2f)
         )
     ) {
-        // Use the pulsing color in the overlay box to avoid "white" flicker
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -339,7 +338,7 @@ fun EmptyState(msg: String, icon: ImageVector = Icons.Default.Lightbulb) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "New opportunities are added daily. Keep checking back!",
+                text = stringResource(R.string.empty_state_daily_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -361,7 +360,7 @@ fun RozGaadiLoading(modifier: Modifier = Modifier) {
         label = "scale"
     )
 
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(com.rozgaadi.R.raw.worker_animation))
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.worker_animation))
     val progress by animateLottieCompositionAsState(
         composition,
         iterations = LottieConstants.IterateForever,
@@ -399,7 +398,7 @@ fun RozGaadiLoading(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(20.dp))
         
         Text(
-            text = "ROZGAADI ON THE WAY...",
+            text = stringResource(R.string.loading_rozgaadi),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Black,
@@ -408,7 +407,7 @@ fun RozGaadiLoading(modifier: Modifier = Modifier) {
         )
         
         Text(
-            text = "Fetching the latest Avsar",
+            text = stringResource(R.string.fetching_avsar),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
             fontWeight = FontWeight.Bold,
@@ -440,14 +439,14 @@ fun CommunityPulseCard(city: String, activeCount: Int) {
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
-                    text = "COMMUNITY PULSE",
+                    text = stringResource(R.string.community_pulse_label),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.secondary,
                     letterSpacing = 1.sp
                 )
                 Text(
-                    text = "$activeCount+ people are active in $city right now. You're in good company!",
+                    text = stringResource(R.string.community_pulse_desc, activeCount, city),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp

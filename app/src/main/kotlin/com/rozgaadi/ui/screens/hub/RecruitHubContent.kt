@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,18 +16,20 @@ import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rozgaadi.R
 import com.rozgaadi.model.api.ApplicationStatus
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.ui.components.*
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -48,14 +49,14 @@ fun RecruitHubContent(
     isLoading: Boolean,
     myJobs: List<Job>,
     jobApplications: Map<String, List<JobApplication>>,
-    selectedTab: String = "Summary", // New parameter
-    onTabSelected: (String) -> Unit = {}, // New parameter
+    selectedTab: String = "Summary",
+    onTabSelected: (String) -> Unit = {},
     pendingAppsCount: Int = 0,
     approvedAppsCount: Int = 0,
-    rejectedAppsCount: Int = 0, // Added rejected count
+    rejectedAppsCount: Int = 0,
     onDeleteJob: (String) -> Unit,
     onEditJob: (Job) -> Unit,
-    onUpdateApplicationStatus: (String, String, String, String?) -> Unit, // Updated signature
+    onUpdateApplicationStatus: (String, String, String, String?) -> Unit,
     onPostNewClick: () -> Unit,
     onProfileClick: () -> Unit,
     onChangeLocation: () -> Unit,
@@ -75,7 +76,6 @@ fun RecruitHubContent(
     val activeJobs = remember(myJobs) { myJobs.filter { it.status == "Open" } }
     val filledJobs = remember(myJobs) { myJobs.filter { it.status == "Filled" } }
 
-    // RAII: State management for tile highlighting
     var highlightedTile by remember { mutableStateOf(RecruitTile.None) }
 
     LaunchedEffect(highlightedTile) {
@@ -85,7 +85,6 @@ fun RecruitHubContent(
         }
     }
 
-    // Rejection Dialog State
     var showRejectionDialog by remember { mutableStateOf<JobApplication?>(null) }
 
     if (showRejectionDialog != null) {
@@ -100,13 +99,27 @@ fun RecruitHubContent(
         )
     }
 
-    // SOLID: SRP - Internal navigation handler for the Hub tabs
     BackHandler(enabled = selectedTab != "Summary") {
         onTabSelected("Summary")
     }
 
+    val hubTitle = stringResource(R.string.recruit_hub_title)
+    val myPostingsTab = stringResource(R.string.my_postings_tab)
+    val receivedInterestsTab = stringResource(R.string.received_interests_tab)
+    val approvedHiresTab = stringResource(R.string.approved_hires_tab)
+    val rejectedInterestsTab = stringResource(R.string.rejected_interests_tab)
+
     RozGaadiScreen(
-        title = remember(selectedTab) { if (selectedTab == "Summary") "My Avsar Hub (Hiring)" else selectedTab }
+        title = remember(selectedTab) { 
+            when(selectedTab) {
+                "Summary" -> hubTitle
+                "My Postings" -> myPostingsTab
+                "Received Interests" -> receivedInterestsTab
+                "Approved Hires" -> approvedHiresTab
+                "Rejected Interests" -> rejectedInterestsTab
+                else -> selectedTab
+            }
+        }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Box(modifier = Modifier.weight(1f)) {
@@ -117,14 +130,14 @@ fun RecruitHubContent(
                         activePostsCount = activeJobs.size,
                         receivedRequestsCount = pendingAppsCount,
                         approvedRequestsCount = approvedAppsCount,
-                        rejectedRequestsCount = rejectedAppsCount, // Pass rejected count
+                        rejectedRequestsCount = rejectedAppsCount,
                         totalPostsCount = myJobs.size,
                         highlightedTile = highlightedTile,
                         onPostNew = onPostNewClick,
                         onViewActive = { onTabSelected("My Postings") },
                         onViewReceived = { onTabSelected("Received Interests") },
                         onViewApproved = { onTabSelected("Approved Hires") },
-                        onViewRejected = { onTabSelected("Rejected Interests") }, // New action
+                        onViewRejected = { onTabSelected("Rejected Interests") },
                         onHighlightTile = { highlightedTile = it },
                         onProfileClick = onProfileClick,
                         onChangeLocation = onChangeLocation
@@ -136,11 +149,11 @@ fun RecruitHubContent(
                         filledJobs = filledJobs,
                         pendingApps = pendingApps,
                         approvedApps = approvedApps,
-                        rejectedApps = rejectedApps, // Pass rejected list
+                        rejectedApps = rejectedApps,
                         onEditJob = onEditJob,
                         onDeleteJob = onDeleteJob,
                         onUpdateApplicationStatus = onUpdateApplicationStatus,
-                        onRejectClick = { showRejectionDialog = it }, // Open dialog
+                        onRejectClick = { showRejectionDialog = it },
                         onViewWorkerProfile = onViewWorkerProfile
                     )
                 }
@@ -155,13 +168,22 @@ private fun RejectionReasonDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
-    var selectedReason by remember { mutableStateOf("Already hired someone") }
+    val hiredSomeone = stringResource(R.string.rejection_hired_someone)
+    val profileMismatch = stringResource(R.string.rejection_profile_mismatch)
+    val other = stringResource(R.string.rejection_other)
+    val notMentioned = stringResource(R.string.rejection_not_mentioned)
+    
+    var selectedReason by remember { mutableStateOf(hiredSomeone) }
     var otherReason by remember { mutableStateOf("") }
-    val reasons = listOf("Already hired someone", "Worker profile not matching", "Other reason")
+    val reasons = listOf(hiredSomeone, profileMismatch, other)
+    
+    LaunchedEffect(hiredSomeone) {
+        selectedReason = hiredSomeone
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reason for Rejection") },
+        title = { Text(stringResource(R.string.rejection_reason_title)) },
         text = {
             Column {
                 reasons.forEach { reason ->
@@ -176,11 +198,11 @@ private fun RejectionReasonDialog(
                         Text(reason, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
-                if (selectedReason == "Other reason") {
+                if (selectedReason == other) {
                     OutlinedTextField(
                         value = otherReason,
                         onValueChange = { otherReason = it },
-                        label = { Text("Specify reason (Optional)") },
+                        label = { Text(stringResource(R.string.rejection_specify_hint)) },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                 }
@@ -188,18 +210,18 @@ private fun RejectionReasonDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val finalReason = if (selectedReason == "Other reason") {
-                    if (otherReason.isBlank()) "Reason not mentioned" else otherReason
+                val finalReason = if (selectedReason == other) {
+                    if (otherReason.isBlank()) notMentioned else otherReason
                 } else {
                     selectedReason
                 }
                 onConfirm(finalReason)
             }) {
-                Text("Confirm Rejection")
+                Text(stringResource(R.string.confirm_rejection))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_now_button)) }
         }
     )
 }
@@ -211,11 +233,11 @@ private fun RecruitDetailsList(
     filledJobs: List<Job>,
     pendingApps: List<JobApplication>,
     approvedApps: List<JobApplication>,
-    rejectedApps: List<JobApplication>, // New list
+    rejectedApps: List<JobApplication>,
     onEditJob: (Job) -> Unit,
     onDeleteJob: (String) -> Unit,
     onUpdateApplicationStatus: (String, String, String, String?) -> Unit,
-    onRejectClick: (JobApplication) -> Unit, // New callback
+    onRejectClick: (JobApplication) -> Unit,
     onViewWorkerProfile: (String) -> Unit
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -231,7 +253,7 @@ private fun RecruitDetailsList(
                             FilterChip(
                                 selected = filterState == "Open",
                                 onClick = { filterState = "Open" },
-                                label = { Text("Open (${activeJobs.size})") },
+                                label = { Text(stringResource(R.string.open_filter, activeJobs.size)) },
                                 leadingIcon = if (filterState == "Open") {
                                     { Icon(Icons.Default.Check, null, Modifier.size(18.dp)) }
                                 } else null
@@ -239,7 +261,7 @@ private fun RecruitDetailsList(
                             FilterChip(
                                 selected = filterState == "Filled",
                                 onClick = { filterState = "Filled" },
-                                label = { Text("Closed (${filledJobs.size})") },
+                                label = { Text(stringResource(R.string.closed_filter, filledJobs.size)) },
                                 leadingIcon = if (filterState == "Filled") {
                                     { Icon(Icons.Default.Check, null, Modifier.size(18.dp)) }
                                 } else null
@@ -248,7 +270,8 @@ private fun RecruitDetailsList(
                         
                         val displayedJobs = if (filterState == "Open") activeJobs else filledJobs
                         if (displayedJobs.isEmpty()) {
-                            EmptyState("No ${filterState.lowercase()} postings found", Icons.AutoMirrored.Filled.Assignment)
+                            val filterLabel = if (filterState == "Open") "open" else "closed" 
+                            EmptyState(stringResource(R.string.no_postings_found, filterLabel), Icons.AutoMirrored.Filled.Assignment)
                         } else {
                             displayedJobs.forEach { job ->
                                 JobTile(job, onEditJob, onDeleteJob)
@@ -258,19 +281,19 @@ private fun RecruitDetailsList(
                 }
             }
             "Received Interests" -> {
-                if (pendingApps.isEmpty()) item { EmptyState("No new interests received", Icons.Default.Inbox) }
+                if (pendingApps.isEmpty()) item { EmptyState(stringResource(R.string.no_new_interests), Icons.Default.Inbox) }
                 items(pendingApps, key = { it.id }) { app -> 
                     ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile, onRejectClick) 
                 }
             }
             "Approved Hires" -> {
-                if (approvedApps.isEmpty()) item { EmptyState("No approved hires yet", Icons.Default.VerifiedUser) }
+                if (approvedApps.isEmpty()) item { EmptyState(stringResource(R.string.no_approved_hires), Icons.Default.VerifiedUser) }
                 items(approvedApps, key = { it.id }) { app -> 
                     ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile, onRejectClick) 
                 }
             }
             "Rejected Interests" -> {
-                if (rejectedApps.isEmpty()) item { EmptyState("No rejected interests", Icons.Default.Cancel) }
+                if (rejectedApps.isEmpty()) item { EmptyState(stringResource(R.string.no_rejected_interests), Icons.Default.Cancel) }
                 items(rejectedApps, key = { it.id }) { app ->
                     ApplicationTile(app, onUpdateApplicationStatus, app.jobId, onViewWorkerProfile, onRejectClick)
                 }
@@ -279,10 +302,6 @@ private fun RecruitDetailsList(
     }
 }
 
-/**
- * RecruitSummary follows SRP by only handling the dashboard overview layout.
- * It uses RAII-friendly rememberLazyListState to handle scrolling.
- */
 @Composable
 private fun RecruitSummary(
     userName: String,
@@ -290,24 +309,24 @@ private fun RecruitSummary(
     activePostsCount: Int,
     receivedRequestsCount: Int,
     approvedRequestsCount: Int,
-    rejectedRequestsCount: Int, // New stat
+    rejectedRequestsCount: Int,
     totalPostsCount: Int,
     highlightedTile: RecruitTile,
     onPostNew: () -> Unit,
     onViewActive: () -> Unit,
     onViewReceived: () -> Unit,
     onViewApproved: () -> Unit,
-    onViewRejected: () -> Unit, // New action
+    onViewRejected: () -> Unit,
     onHighlightTile: (RecruitTile) -> Unit,
     onProfileClick: () -> Unit,
     onChangeLocation: () -> Unit
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greetingSubtext = when (hour) {
-        in 5..11 -> "Let's find the best talent today!"
-        in 12..16 -> "Hiring for your next big project?"
-        in 17..20 -> "Reviewing candidate interests?"
-        else -> "Planning your tomorrow's workforce?"
+        in 5..11 -> stringResource(R.string.find_best_talent)
+        in 12..16 -> stringResource(R.string.hiring_next_project)
+        in 17..20 -> stringResource(R.string.reviewing_candidate_interests)
+        else -> stringResource(R.string.planning_workforce)
     }
 
     val listState = rememberLazyListState()
@@ -326,7 +345,7 @@ private fun RecruitSummary(
             )
         }
         
-        item { SuccessInspirationCard("Trusted by 200+ local businesses for reliable hiring!") }
+        item { SuccessInspirationCard(stringResource(R.string.success_inspiration_recruit)) }
         
         item { Spacer(modifier = Modifier.height(12.dp)) }
         item { LocationChip(city = userCity, onClick = onChangeLocation) }
@@ -334,12 +353,12 @@ private fun RecruitSummary(
         item { Spacer(modifier = Modifier.height(24.dp)) }
         item {
             AnalyticsSnapshotCard(
-                title = "Hiring Analytics",
+                title = stringResource(R.string.hiring_analytics),
                 stats = listOf(
-                    Triple("Open Posts", activePostsCount.toString(), MaterialTheme.colorScheme.primary),
-                    Triple("Interests", receivedRequestsCount.toString(), Color(0xFFF59E0B)),
-                    Triple("Hired", approvedRequestsCount.toString(), Color(0xFF10B981)),
-                    Triple("Rejected", rejectedRequestsCount.toString(), Color.Red)
+                    Triple(stringResource(R.string.open_posts_stat), activePostsCount.toString(), MaterialTheme.colorScheme.primary),
+                    Triple(stringResource(R.string.interests_stat), receivedRequestsCount.toString(), Color(0xFFF59E0B)),
+                    Triple(stringResource(R.string.hired_stat), approvedRequestsCount.toString(), Color(0xFF10B981)),
+                    Triple(stringResource(R.string.rejected_stat), rejectedRequestsCount.toString(), Color.Red)
                 ),
                 onStatClick = listOf(
                     { 
@@ -363,17 +382,17 @@ private fun RecruitSummary(
         }
 
         item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { ProTipCard("Adding a fair daily wage (₹) helps you find skilled workers much faster!") }
+        item { ProTipCard(stringResource(R.string.pro_tip_recruit)) }
         
         item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { SectionHeader("HIRING WORKFLOW") }
+        item { SectionHeader(stringResource(R.string.hiring_workflow)) }
         item { Spacer(modifier = Modifier.height(12.dp)) }
         
-        item { SummaryTile("Create New Avsar", "Find talent for your next work project", Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == RecruitTile.Create, onClick = onPostNew) }
-        item { SummaryTile("My Posts ($totalPostsCount)", "Manage your job listings", Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, isHighlighted = highlightedTile == RecruitTile.MyPosts, onClick = onViewActive) }
-        item { SummaryTile("Received Interests ($receivedRequestsCount)", "Review and accept workers", Icons.Default.Inbox, Color(0xFFF59E0B), isHighlighted = highlightedTile == RecruitTile.ReceivedInterests, onClick = onViewReceived) }
-        item { SummaryTile("Approved Hires ($approvedRequestsCount)", "Contact confirmed talent", Icons.Default.VerifiedUser, Color(0xFF10B981), isHighlighted = highlightedTile == RecruitTile.ApprovedHires, onClick = onViewApproved) }
-        item { SummaryTile("Rejected Interests ($rejectedRequestsCount)", "View rejected candidate requests", Icons.Default.Cancel, Color.Red.copy(alpha = 0.7f), isHighlighted = highlightedTile == RecruitTile.RejectedInterests, onClick = onViewRejected) }
+        item { SummaryTile(stringResource(R.string.create_new_avsar_tile), stringResource(R.string.find_talent_desc), Icons.Default.AddCircle, MaterialTheme.colorScheme.primary, isHighlighted = highlightedTile == RecruitTile.Create, onClick = onPostNew) }
+        item { SummaryTile(stringResource(R.string.my_posts_label, totalPostsCount), stringResource(R.string.manage_listings_desc), Icons.AutoMirrored.Filled.Assignment, MaterialTheme.colorScheme.secondary, isHighlighted = highlightedTile == RecruitTile.MyPosts, onClick = onViewActive) }
+        item { SummaryTile(stringResource(R.string.received_interests_label, receivedRequestsCount), stringResource(R.string.review_accept_desc), Icons.Default.Inbox, Color(0xFFF59E0B), isHighlighted = highlightedTile == RecruitTile.ReceivedInterests, onClick = onViewReceived) }
+        item { SummaryTile(stringResource(R.string.approved_hires_label, approvedRequestsCount), stringResource(R.string.contact_confirmed_talent_desc), Icons.Default.VerifiedUser, Color(0xFF10B981), isHighlighted = highlightedTile == RecruitTile.ApprovedHires, onClick = onViewApproved) }
+        item { SummaryTile(stringResource(R.string.rejected_interests_label, rejectedRequestsCount), stringResource(R.string.view_rejected_candidate_desc), Icons.Default.Cancel, Color.Red.copy(alpha = 0.7f), isHighlighted = highlightedTile == RecruitTile.RejectedInterests, onClick = onViewRejected) }
         
         item { Spacer(modifier = Modifier.height(16.dp)) }
     }
@@ -391,7 +410,7 @@ private fun JobTile(job: Job, onEdit: (Job) -> Unit, onDelete: (String) -> Unit)
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                    Text("${job.city} • ₹${job.laborCostPerPerson}/day", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
+                    Text("${job.city} • ₹${job.laborCostPerPerson}${stringResource(R.string.day_suffix)}", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
                 }
                 IconButton(onClick = { onEdit(job) }) { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary) }
                 IconButton(onClick = { onDelete(job.id) }) { Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.colorScheme.error) }
@@ -406,7 +425,7 @@ private fun ApplicationTile(
     onUpdateStatus: (String, String, String, String?) -> Unit, 
     jobId: String, 
     onViewWorkerProfile: (String) -> Unit,
-    onRejectClick: (JobApplication) -> Unit // Added callback
+    onRejectClick: (JobApplication) -> Unit 
 ) {
     val status = ApplicationStatus.fromString(app.status)
     val context = LocalContext.current
@@ -432,7 +451,7 @@ private fun ApplicationTile(
                     Text(app.workerName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.ExtraBold)
                     Text(app.jobTitle, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                     if (app.workerPhone.isNotBlank()) {
-                        Text(text = "Worker Phone: ${app.workerPhone}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                        Text(text = stringResource(R.string.worker_phone_label, app.workerPhone), style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
                     }
                 }
                 if (status == ApplicationStatus.Pending) {
@@ -460,7 +479,7 @@ private fun ApplicationTile(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Reason: ${app.rejectionReason}",
+                        text = stringResource(R.string.reason_label, app.rejectionReason ?: ""),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.Red,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

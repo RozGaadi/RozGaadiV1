@@ -17,4 +17,7 @@ interface IJob {
     var postedAt: Long
     var status: String
     var assignedWorkerId: String?
+    var imageUrl: String?
+    var foodProvided: Boolean
+    var hiringType: String // "Daily" or "Monthly"
 }

@@ -34,4 +34,12 @@ class SharedPrefsCredentialStorage(context: Context) : ICredentialStorage {
     }
 
     override fun getUserCity(): String? = prefs.getString("u_city", null)
+
+    override fun saveLanguage(languageCode: String) {
+        prefs.edit().putString("app_lang", languageCode).apply()
+    }
+
+    override fun getLanguage(): String = prefs.getString("app_lang", "en") ?: "en"
+    
+    override fun isLanguageSet(): Boolean = prefs.contains("app_lang")
 }

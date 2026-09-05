@@ -223,6 +223,16 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    
+    // Image Loading
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network)
+    
+    // ML Kit Translation
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
     
     // Firebase Dependencies
     implementation(platform(libs.firebase.bom))
