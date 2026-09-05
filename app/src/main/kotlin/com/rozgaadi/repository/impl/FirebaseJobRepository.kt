@@ -5,10 +5,13 @@ import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.repository.api.JobRepository
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.storage.FirebaseStorage
 import com.rozgaadi.model.impl.AppNotification
+import java.util.UUID
 
 class FirebaseJobRepository(
-    private val db: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val db: FirebaseDatabase = FirebaseDatabase.getInstance(),
+    private val storage: FirebaseStorage = FirebaseStorage.getInstance()
 ) : JobRepository {
     private val jobsRef = db.reference.child("jobs")
     private val applicationsRef = db.reference.child("applications")
@@ -309,6 +312,25 @@ class FirebaseJobRepository(
                 Log.d("FirebaseJobRepository", "[REPO] Notification SUCCESSFULLY written to notifications/$receiverId")
             } else {
                 Log.e("FirebaseJobRepository", "[REPO] Notification write FAILED for $receiverId: ${task.exception?.message}")
+            }
+        }
+    }
+
+    override fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit) {
+        val fileName = "job_images/${UUID.randomUUID()}.jpg"
+        val ref = storage.reference.child(fileName)
+        
+        ref.putFile(uri).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                ref.downloadUrl.addOnCompleteListener { urlTask ->
+                    if (urlTask.isSuccessful) {
+                        onComplete(urlTask.result.toString())
+                    } else {
+                        onComplete(null)
+                    }
+                }
+            } else {
+                onComplete(null)
             }
         }
     }

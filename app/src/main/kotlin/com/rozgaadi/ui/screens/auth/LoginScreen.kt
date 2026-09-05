@@ -14,12 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rozgaadi.R
 import com.rozgaadi.ui.utils.PreferencesManager
 import com.rozgaadi.viewmodel.impl.AuthViewModel
 
@@ -41,8 +43,8 @@ fun LoginScreen(
                 showSaveDialog = false
                 onLoginSuccess() 
             },
-            title = { Text("Save Credentials?", fontWeight = FontWeight.Bold) },
-            text = { Text("Would you like to save your login details for faster access next time?") },
+            title = { Text(stringResource(R.string.save_credentials_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.save_credentials_message)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -51,7 +53,7 @@ fun LoginScreen(
                         onLoginSuccess()
                     }
                 ) {
-                    Text("SAVE")
+                    Text(stringResource(R.string.save_button))
                 }
             },
             dismissButton = {
@@ -62,7 +64,7 @@ fun LoginScreen(
                         onLoginSuccess()
                     }
                 ) {
-                    Text("NOT NOW")
+                    Text(stringResource(R.string.not_now_button))
                 }
             },
             shape = RoundedCornerShape(24.dp)
@@ -106,14 +108,14 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
             
             Text(
-                text = "Welcome Back",
+                text = stringResource(R.string.welcome_back),
                 fontSize = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary,
                 letterSpacing = (-1).sp
             )
             Text(
-                text = "Connecting Hunar with Avsar",
+                text = stringResource(R.string.tagline),
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.primary, // Blue only
                 fontWeight = FontWeight.Medium
@@ -132,8 +134,8 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = viewModel.username, 
                         onValueChange = { viewModel.username = it }, 
-                        label = { Text("Username") }, 
-                        placeholder = { Text("Enter your unique username") },
+                        label = { Text(stringResource(R.string.username)) }, 
+                        placeholder = { Text(stringResource(R.string.username_hint)) },
                         modifier = Modifier.fillMaxWidth(), 
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(14.dp),
@@ -146,7 +148,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = viewModel.password, 
                         onValueChange = { viewModel.password = it }, 
-                        label = { Text("Password") }, 
+                        label = { Text(stringResource(R.string.password)) }, 
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -169,7 +171,7 @@ fun LoginScreen(
                         modifier = Modifier.align(Alignment.End),
                         contentPadding = PaddingValues(0.dp)
                     ) {
-                        Text("Forgot Password?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.forgot_password), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -185,7 +187,7 @@ fun LoginScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        "Signing you in safely...", 
+                        stringResource(R.string.signing_in), 
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
@@ -210,7 +212,7 @@ fun LoginScreen(
                     shape = RoundedCornerShape(12.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                 ) {
-                    Text("SIGN IN", fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(stringResource(R.string.sign_in), fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 }
             }
             
@@ -232,7 +234,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
             
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Don't have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.dont_have_account), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(
                     onClick = {
                         viewModel.clearState()
@@ -240,7 +242,7 @@ fun LoginScreen(
                     }, 
                     enabled = !viewModel.isLoading
                 ) {
-                    Text("Sign Up", fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.sign_up), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

@@ -4,11 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.JobApplication
 import com.rozgaadi.model.impl.JobFactory
 import com.rozgaadi.repository.api.JobRepository
+import com.rozgaadi.ui.utils.TranslationUtils
 import com.rozgaadi.viewmodel.api.IJobViewModel
+import kotlinx.coroutines.launch
 
 class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobViewModel {
     
@@ -24,6 +27,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
     override var jobType by mutableStateOf("General")
     override var countOfPeople by mutableStateOf("1")
     override var laborCostPerPerson by mutableStateOf("0")
+    override var foodProvided by mutableStateOf(false)
+    override var hiringType by mutableStateOf("One-time")
+    override var selectedImageUri by mutableStateOf<android.net.Uri?>(null)
     override var isPosting by mutableStateOf(false)
     override var isDetectingAddress by mutableStateOf(false)
     override var editingJobId by mutableStateOf<String?>(null)
@@ -94,7 +100,23 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             return
         }
         isPosting = true
-        
+
+        val imageUri = selectedImageUri
+        if (imageUri != null) {
+            uploadJobImage(imageUri) { imageUrl ->
+                if (imageUrl != null) {
+                    performPost(providerId, providerName, imageUrl, onComplete)
+                } else {
+                    isPosting = false
+                    onComplete(false)
+                }
+            }
+        } else {
+            performPost(providerId, providerName, null, onComplete)
+        }
+    }
+
+    private fun performPost(providerId: String, providerName: String, imageUrl: String?, onComplete: (Boolean) -> Unit) {
         val job = JobFactory.createJob(jobType).apply {
             id = editingJobId ?: "" 
             title = jobTitle
@@ -110,6 +132,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             this.providerName = providerName
             countOfPeople = this@JobViewModel.countOfPeople.toIntOrNull() ?: 1
             laborCostPerPerson = this@JobViewModel.laborCostPerPerson.toDoubleOrNull() ?: 0.0
+            this.foodProvided = this@JobViewModel.foodProvided
+            this.hiringType = this@JobViewModel.hiringType
+            this.imageUrl = imageUrl
         }
         
         repository.postJob(job) { success ->
@@ -120,6 +145,10 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
             }
             onComplete(success)
         }
+    }
+
+    override fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit) {
+        repository.uploadJobImage(uri, onComplete)
     }
 
     override fun initializeProviderDetails(phone: String) {
@@ -172,6 +201,8 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         jobType = job.type
         countOfPeople = job.countOfPeople.toString()
         laborCostPerPerson = job.laborCostPerPerson.toString()
+        foodProvided = job.foodProvided
+        hiringType = job.hiringType
     }
 
     override fun clearForm() {
@@ -184,6 +215,9 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
         secondaryPhone = ""
         countOfPeople = "1"
         laborCostPerPerson = "0"
+        foodProvided = false
+        hiringType = "One-time"
+        selectedImageUri = null
         validationErrors = emptySet()
     }
 
@@ -288,6 +322,30 @@ class JobViewModel(private val repository: JobRepository) : ViewModel(), IJobVie
                 }
             }
             onComplete(success)
+        }
+    }
+
+    override fun translateJobDetails(job: Job, targetLanguage: String) {
+        if (targetLanguage == "hi") {
+            viewModelScope.launch {
+                val translatedTitle = TranslationUtils.translateToHindi(job.title)
+                val translatedDesc = TranslationUtils.translateToHindi(job.description)
+                val translatedReq = TranslationUtils.translateToHindi(job.requirements)
+                
+                // Update the job object with translated content (in-memory only)
+                job.title = translatedTitle
+                job.description = translatedDesc
+                job.requirements = translatedReq
+                
+                // Trigger UI update by refreshing the list or selected job
+                if (selectedJob?.id == job.id) {
+                    selectedJob = null // Force recompose
+                    selectedJob = job
+                }
+                
+                // Update in nearby jobs list
+                nearbyJobs = nearbyJobs.map { if (it.id == job.id) job else it }
+            }
         }
     }
 

@@ -1,0 +1,224 @@
+<resources>
+    <string name="app_name">रोज़गाड़ी</string>
+
+    <!-- Auth Screens -->
+    <string name="welcome_back">स्वागत है</string>
+    <string name="tagline">हुनर को अवसर से जोड़ना</string>
+    <string name="username">उपयोगकर्ता नाम</string>
+    <string name="username_hint">अपना अनूठा उपयोगकर्ता नाम दर्ज करें</string>
+    <string name="password">पासवर्ड</string>
+    <string name="forgot_password">पासवर्ड भूल गए?</string>
+    <string name="sign_in">साइन इन करें</string>
+    <string name="signing_in">सुरक्षित रूप से साइन इन किया जा रहा है…</string>
+    <string name="dont_have_account">क्या आपका अकाउंट नहीं है?</string>
+    <string name="sign_up">साइन अप करें</string>
+
+    <string name="save_credentials_title">क्रेडेंशियल सहेजें?</string>
+    <string name="save_credentials_message">क्या आप अगली बार तेज़ पहुंच के लिए अपना लॉगिन विवरण सहेजना चाहेंगे?</string>
+    <string name="save_button">सहेजें</string>
+    <string name="not_now_button">अभी नहीं</string>
+
+    <string name="join_rozgaadi">रोज़गाड़ी से जुड़ें</string>
+    <string name="empowering_tagline">हुनर को सशक्त बनाना, अवसर से जोड़ना</string>
+    <string name="email_address">ईमेल पता</string>
+    <string name="email_hint">जीमेल आईडी दर्ज करें</string>
+    <string name="mobile_number">मोबाइल नंबर</string>
+    <string name="mobile_hint">मोबाइल नंबर दर्ज करें</string>
+    <string name="password_security_hint">सुरक्षा के लिए न्यूनतम 6 अक्षर</string>
+    <string name="confirm_password">पासवर्ड की पुष्टि करें</string>
+    <string name="setting_up_profile">आपकी प्रोफ़ाइल सेट की जा रही है…</string>
+    <string name="create_account">अकाउंट बनाएं</string>
+    <string name="already_have_account">क्या आपके पास पहले से ही अकाउंट है?</string>
+
+    <string name="reset_password">पासवर्ड रीसेट करें</string>
+    <string name="reset_password_instruction">अपना उपयोगकर्ता नाम दर्ज करें और हम आपके पंजीकृत ईमेल पर एक रीसेट लिंक भेजेंगे।</string>
+    <string name="send_reset_link">रीसेट लिंक भेजें</string>
+    <string name="back_to_login">लॉगिन पर वापस जाएं</string>
+
+    <!-- Hub Screen -->
+    <string name="my_rozgaadi">मेरी रोज़गाड़ी</string>
+    <string name="good_morning">सुप्रभात</string>
+    <string name="good_afternoon">नमस्कार</string>
+    <string name="good_evening">शुभ संध्या</string>
+    <string name="good_night">शुभ रात्रि</string>
+    <string name="your_goal_today">आज आपका लक्ष्य क्या है?</string>
+    <string name="explore_hubs">शुरू करने के लिए नीचे दिए गए हब देखें</string>
+    <string name="community_hub">कम्युनिटी हब</string>
+    <string name="quick_actions">त्वरित क्रियाएं</string>
+    <string name="join_to_earn">कमाने के लिए जुड़ें (हुनर)</string>
+    <string name="join_to_earn_desc">परियोजनाओं पर सहयोग करें और रोजाना कमाने के लिए अपना हुनर दिखाएं।</string>
+    <string name="partner_to_hire">हायर करने के लिए जुड़ें (अवसर)</string>
+    <string name="partner_to_hire_desc">भरोसेमंद टैलेंट खोजें और किसी भी काम के लिए अपनी टीम बनाएं।</string>
+
+    <string name="new_to_rozgaadi">रोज़गाड़ी में नए हैं?</string>
+    <string name="hunar_title">हुनर (कौशल)</string>
+    <string name="hunar_desc">क्या आप काम ढूंढ रहे हैं? अपने हुनर के आधार पर काम खोजने के लिए \'कमाएं\' पर जाएं।</string>
+    <string name="avsar_title">अवसर (काम देना)</string>
+    <string name="avsar_desc">क्या आपके पास देने के लिए काम है? काम पोस्ट करने और टैलेंट खोजने के लिए \'हायर\' पर जाएं।</string>
+    <string name="got_it">समझ गया</string>
+
+    <!-- Create Job Screen -->
+    <string name="create_new_avsar">नया अवसर बनाएं</string>
+    <string name="fill_details_talent">अपने काम के लिए सही हुनर खोजने के लिए विवरण भरें।</string>
+    <string name="work_category">कार्य श्रेणी</string>
+    <string name="work_city">कार्य शहर</string>
+    <string name="short_title">छोटा शीर्षक</string>
+    <string name="title_hint">जैसे: पेंटर चाहिए</string>
+    <string name="describe_work">काम का वर्णन करें</string>
+    <string name="exact_address">सटीक कार्य पता</string>
+    <string name="address_hint">सड़क, लैंडमार्क आदि दर्ज करें</string>
+    <string name="dont_know_address">पता नहीं मालूम?</string>
+    <string name="detecting">पता लगाया जा रहा है…</string>
+    <string name="auto_detect">स्वचालित पता</string>
+    <string name="requirements">आवश्यकताएँ</string>
+    <string name="req_hint">जैसे: अपने औज़ार साथ लाएं</string>
+    <string name="contact_number">आपका संपर्क नंबर</string>
+    <string name="secondary_number_opt">द्वितीयक मोबाइल नंबर (वैकल्पिक)</string>
+    <string name="secondary_hint">दूसरा नंबर</string>
+    <string name="workers">श्रमिक</string>
+    <string name="rate_head">दर/व्यक्ति</string>
+    <string name="hiring_type">किराये के प्रकार</string>
+    <string name="hiring_daily">दैनिक मजदूरी</string>
+    <string name="hiring_weekly">साप्ताहिक मजदूरी</string>
+    <string name="hiring_monthly">मासिक मजदूरी</string>
+    <string name="hiring_one_time">एक बार / अनुबंध</string>
+    <string name="yes">हाँ</string>
+    <string name="no">नहीं</string>
+    <string name="food_provided">मेरे द्वारा भोजन प्रदान किया गया</string>
+    <string name="add_work_image">कार्य चित्र जोड़ें (वैकल्पिक)</string>
+    <string name="change_image">चित्र बदलें</string>
+    <string name="update_opportunity">अवसर अपडेट करें</string>
+    <string name="post_opportunity">अवसर पोस्ट करें</string>
+    <string name="post_accurate_details">टैलेंट से बेहतर प्रतिक्रिया पाने के लिए सटीक विवरण पोस्ट करें।</string>
+
+    <!-- Discover Job Screen -->
+    <string name="discover_avsar">अवसर खोजें</string>
+    <string name="my_location">मेरा स्थान</string>
+    <string name="current_city">वर्तमान शहर</string>
+    <string name="not_set">सेट नहीं है</string>
+    <string name="available_avsar">उपलब्ध अवसर</string>
+    <string name="no_jobs_found">आपके क्षेत्र में अभी तक कोई काम नहीं मिला।</string>
+    <string name="interested_tap_hint">प्रदाता को यह बताने के लिए कि आप उपलब्ध हैं, \'रुचि है\' पर टैप करें।</string>
+    <string name="interested">रुचि है</string>
+    <string name="by_prefix">द्वारा </string>
+    <string name="workers_label">श्रमिक</string>
+    <string name="day_suffix">/दिन</string>
+    <string name="per_person">प्रति व्यक्ति</string>
+
+    <!-- Hub Titles & Tabs -->
+    <string name="talent_hub_title">मेरा हुनर हब (कमाई)</string>
+    <string name="recruit_hub_title">मेरा अवसर हब (हायरिंग)</string>
+    <string name="summary_tab">सारांश</string>
+    <string name="raised_requests_tab">भेजी गई रुचि</string>
+    <string name="approved_work_tab">स्वीकृत कार्य</string>
+    <string name="rejected_requests_tab">अस्वीकृत रुचि</string>
+    <string name="my_postings_tab">मेरी पोस्टिंग</string>
+    <string name="received_interests_tab">प्राप्त रुचि</string>
+    <string name="approved_hires_tab">स्वीकृत हायर</string>
+    <string name="rejected_interests_tab">अस्वीकृत रुचि</string>
+
+    <!-- Greetings & Inspirations -->
+    <string name="ready_to_showcase">क्या आप आज अपना हुनर दिखाने के लिए तैयार हैं?</string>
+    <string name="keep_up_work">शानदार काम जारी रखें!</string>
+    <string name="review_progress">आज की प्रगति की समीक्षा कर रहे हैं?</string>
+    <string name="rest_well">अच्छी तरह आराम करें, नए अवसर आपका इंतजार कर रहे हैं!</string>
+    <string name="find_best_talent">आज सबसे अच्छा टैलेंट खोजते हैं!</string>
+    <string name="hiring_next_project">अपने अगले बड़े प्रोजेक्ट के लिए हायर कर रहे हैं?</string>
+    <string name="reviewing_candidate_interests">उम्मीदवारों की रुचि की समीक्षा कर रहे हैं?</string>
+    <string name="planning_workforce">कल के कार्यबल की योजना बना रहे हैं?</string>
+    <string name="success_inspiration_talent">इस सप्ताह आपके शहर में 500 से अधिक श्रमिकों को काम मिला!</string>
+    <string name="success_inspiration_recruit">भरोसेमंद हायरिंग के लिए 200+ स्थानीय व्यवसायों द्वारा विश्वसनीय!</string>
+
+    <!-- Analytics -->
+    <string name="earning_analytics">कमाई विश्लेषण</string>
+    <string name="hiring_analytics">हायरिंग विश्लेषण</string>
+    <string name="openings_stat">अवसर</string>
+    <string name="pending_stat">लंबित</string>
+    <string name="approved_stat">स्वीकृत</string>
+    <string name="rejected_stat">अस्वीकृत</string>
+    <string name="open_posts_stat">खुले पोस्ट</string>
+    <string name="interests_stat">रुचि</string>
+    <string name="hired_stat">हायर किए</string>
+
+    <!-- Pro Tips -->
+    <string name="pro_tip_talent">फ़ोन नंबर के साथ पूरी प्रोफ़ाइल होने पर आपको 3 गुना अधिक जॉब ऑफर मिलते हैं!</string>
+    <string name="pro_tip_recruit">उचित दैनिक मजदूरी (₹) जोड़ने से आपको कुशल श्रमिक बहुत तेज़ी से मिलते हैं!</string>
+
+    <!-- Dashboard/Workflow -->
+    <string name="worker_dashboard">श्रमिक डैशबोर्ड</string>
+    <string name="hiring_workflow">हायरिंग वर्कफ़्लो</string>
+    <string name="find_nearby_jobs">आस-पास के काम खोजें</string>
+    <string name="explore_work_desc">अपने क्षेत्र में काम के अवसर खोजें</string>
+    <string name="raised_requests_label">भेजी गई रुचि (%1$d)</string>
+    <string name="track_interests_desc">अपनी भेजी गई रुचि की स्थिति ट्रैक करें</string>
+    <string name="approved_work_label">स्वीकृत कार्य (%1$d)</string>
+    <string name="confirmed_projects_desc">आपके पुख्ता आगामी प्रोजेक्ट</string>
+    <string name="rejected_requests_label">अस्वीकृत रुचि (%1$d)</string>
+    <string name="not_moved_forward_desc">वे रुचि देखें जिन्हें आगे नहीं बढ़ाया गया</string>
+    <string name="create_new_avsar_tile">नया अवसर बनाएं</string>
+    <string name="find_talent_desc">अपने अगले प्रोजेक्ट के लिए टैलेंट खोजें</string>
+    <string name="my_posts_label">मेरे पोस्ट (%1$d)</string>
+    <string name="manage_listings_desc">अपनी जॉब लिस्टिंग प्रबंधित करें</string>
+    <string name="received_interests_label">प्राप्त रुचि (%1$d)</string>
+    <string name="review_accept_desc">श्रमिकों की समीक्षा करें और स्वीकार करें</string>
+    <string name="approved_hires_label">स्वीकृत हायर (%1$d)</string>
+    <string name="contact_confirmed_talent_desc">पुख्ता टैलेंट से संपर्क करें</string>
+    <string name="rejected_interests_label">अस्वीकृत रुचि (%1$d)</string>
+    <string name="view_rejected_candidate_desc">अस्वीकृत उम्मीदवार अनुरोध देखें</string>
+
+    <!-- Labels & Details -->
+    <string name="status_label">स्थिति: %1$s</string>
+    <string name="provider_phone_label">प्रदाता फ़ोन: %1$s</string>
+    <string name="worker_phone_label">श्रमिक फ़ोन: %1$s</string>
+    <string name="reason_label">कारण: %1$s</string>
+    <string name="rejected_by">%1$s द्वारा अस्वीकृत</string>
+    <string name="no_pending_requests">कोई लंबित अनुरोध नहीं</string>
+    <string name="no_approved_work">कोई स्वीकृत कार्य नहीं</string>
+    <string name="no_rejected_requests">कोई अस्वीकृत अनुरोध नहीं</string>
+    <string name="no_postings_found">कोई %1$s पोस्टिंग नहीं मिली</string>
+    <string name="no_new_interests">कोई नई रुचि प्राप्त नहीं हुई</string>
+    <string name="no_approved_hires">अभी तक कोई स्वीकृत हायर नहीं</string>
+    <string name="no_rejected_interests">कोई अस्वीकृत रुचि नहीं</string>
+    <string name="open_filter">खुले (%1$d)</string>
+    <string name="closed_filter">बंद (%1$d)</string>
+
+    <!-- Components -->
+    <string name="pro_tip_label">प्रो टिप</string>
+    <string name="set_location">स्थान सेट करें</string>
+    <string name="empty_state_daily_hint">नए अवसर रोजाना जोड़े जाते हैं। देखते रहें!</string>
+    <string name="loading_rozgaadi">रोज़गाड़ी आ रही है…</string>
+    <string name="fetching_avsar">नवीनतम अवसर लाए जा रहे हैं</string>
+    <string name="community_pulse_label">कम्युनिटी पल्स</string>
+    <string name="community_pulse_desc">%1$d+ लोग अभी %2$s में सक्रिय हैं। आप अच्छे साथ में हैं!</string>
+
+    <!-- Rejection Dialog -->
+    <string name="rejection_reason_title">अस्वीकृति का कारण</string>
+    <string name="confirm_rejection">अस्वीकृति की पुष्टि करें</string>
+    <string name="rejection_hired_someone">पहले ही किसी को काम पर रख लिया है</string>
+    <string name="rejection_profile_mismatch">श्रमिक प्रोफ़ाइल मेल नहीं खा रही है</string>
+    <string name="rejection_other">अन्य कारण</string>
+    <string name="rejection_specify_hint">कारण बताएं (वैकल्पिक)</string>
+    <string name="rejection_not_mentioned">कारण नहीं बताया गया</string>
+
+    <!-- Job Details Screen -->
+    <string name="work_overview">कार्य अवलोकन</string>
+    <string name="special_requirements">विशेष आवश्यकताएं:</string>
+    <string name="job_details">कार्य विवरण</string>
+    <string name="work_location">कार्य स्थान</string>
+    <string name="address_landmark">पता / लैंडमार्क</string>
+    <string name="contact_for_location">स्थान के लिए संपर्क करें</string>
+    <string name="team_size_needed">टीम का आकार</string>
+    <string name="daily_wage_offering">दैनिक मजदूरी प्रस्ताव</string>
+    <string name="alternative_contact">वैकल्पिक संपर्क</string>
+    <string name="about_provider">प्रदाता के बारे में</string>
+    <string name="verified_provider_since">%1$s से सत्यापित प्रदाता</string>
+    <string name="review_details_hint">रुचि दिखाने से पहले अवलोकन और प्रदाता विवरण की समीक्षा करें।</string>
+    <string name="interest_already_sent">रुचि पहले ही भेजी जा चुकी है</string>
+    <string name="im_interested">मुझे रुचि है</string>
+
+    <!-- Job Types -->
+    <string name="job_type_farming">खेती (Farming)</string>
+    <string name="job_type_electrician">इलेक्ट्रीशियन (Electrician)</string>
+    <string name="job_type_construction">निर्माण (Construction)</string>
+    <string name="job_type_general">सामान्य (General)</string>
+</resources>

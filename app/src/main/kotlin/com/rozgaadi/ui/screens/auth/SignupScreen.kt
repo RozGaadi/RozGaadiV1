@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rozgaadi.R
 import com.rozgaadi.ui.components.CountryCodePicker
 import com.rozgaadi.ui.components.MandatoryLabel
 import com.rozgaadi.viewmodel.impl.AuthViewModel
@@ -52,14 +54,14 @@ fun SignupScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Join RozGaadi",
+                text = stringResource(R.string.join_rozgaadi),
                 fontSize = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary,
                 letterSpacing = (-1).sp
             )
             Text(
-                text = "Empowering Hunar, Connecting Avsar",
+                text = stringResource(R.string.empowering_tagline),
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.primary, 
                 fontWeight = FontWeight.Medium
@@ -75,7 +77,7 @@ fun SignupScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondaryContainer)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
-                    MandatoryLabel("Username", hasError = viewModel.validationErrors.contains("username"))
+                    MandatoryLabel(stringResource(R.string.username), hasError = viewModel.validationErrors.contains("username"))
                     OutlinedTextField(
                         value = viewModel.username, 
                         onValueChange = { 
@@ -92,14 +94,14 @@ fun SignupScreen(
                     
                     Spacer(modifier = Modifier.height(12.dp))
                     
-                    MandatoryLabel("Email Address", hasError = viewModel.validationErrors.contains("email"))
+                    MandatoryLabel(stringResource(R.string.email_address), hasError = viewModel.validationErrors.contains("email"))
                     OutlinedTextField(
                         value = viewModel.email, 
                         onValueChange = { 
                             viewModel.email = it
                             viewModel.onFieldChanged("email")
                         }, 
-                        placeholder = { Text("Enter gmail Id") },
+                        placeholder = { Text(stringResource(R.string.email_hint)) },
                         modifier = Modifier.fillMaxWidth().testTag("email_field"),
                         enabled = !viewModel.isLoading,
                         shape = RoundedCornerShape(12.dp),
@@ -111,7 +113,7 @@ fun SignupScreen(
                     
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    MandatoryLabel("Mobile Number", hasError = viewModel.validationErrors.contains("mobileNumber"))
+                    MandatoryLabel(stringResource(R.string.mobile_number), hasError = viewModel.validationErrors.contains("mobileNumber"))
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CountryCodePicker(
                             selectedCode = viewModel.countryCode, 
@@ -127,7 +129,7 @@ fun SignupScreen(
                                     viewModel.onFieldChanged("mobileNumber")
                                 }
                             }, 
-                            placeholder = { Text("Enter Mobile number") },
+                            placeholder = { Text(stringResource(R.string.mobile_hint)) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                             isError = viewModel.validationErrors.contains("mobileNumber"),
@@ -139,7 +141,7 @@ fun SignupScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
                     
-                    MandatoryLabel("Password", hasError = viewModel.validationErrors.contains("password"))
+                    MandatoryLabel(stringResource(R.string.password), hasError = viewModel.validationErrors.contains("password"))
                     OutlinedTextField(
                         value = viewModel.password, 
                         onValueChange = { 
@@ -153,7 +155,7 @@ fun SignupScreen(
                             }
                         },
                         supportingText = {
-                            Text("Minimum 6 characters for security")
+                            Text(stringResource(R.string.password_security_hint))
                         },
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth(), 
@@ -166,7 +168,7 @@ fun SignupScreen(
                     
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    MandatoryLabel("Confirm Password", hasError = viewModel.validationErrors.contains("confirmPassword"))
+                    MandatoryLabel(stringResource(R.string.confirm_password), hasError = viewModel.validationErrors.contains("confirmPassword"))
                     OutlinedTextField(
                         value = viewModel.confirmPassword, 
                         onValueChange = { 
@@ -197,7 +199,7 @@ fun SignupScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Setting up your profile...", 
+                        stringResource(R.string.setting_up_profile), 
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
@@ -210,7 +212,7 @@ fun SignupScreen(
                     shape = RoundedCornerShape(12.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                 ) {
-                    Text("CREATE ACCOUNT", fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(stringResource(R.string.create_account), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 }
             }
 
@@ -221,7 +223,7 @@ fun SignupScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Already have an account?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.already_have_account), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(
                     onClick = {
                         viewModel.clearState()
@@ -229,7 +231,7 @@ fun SignupScreen(
                     }, 
                     enabled = !viewModel.isLoading
                 ) {
-                    Text("Sign In", fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.sign_in), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

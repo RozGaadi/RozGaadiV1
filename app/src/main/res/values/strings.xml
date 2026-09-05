@@ -1,3 +1,224 @@
 <resources>
     <string name="app_name">RozGaadi</string>
+
+    <!-- Auth Screens -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="tagline">Connecting Hunar with Avsar</string>
+    <string name="username">Username</string>
+    <string name="username_hint">Enter your unique username</string>
+    <string name="password">Password</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="sign_in">SIGN IN</string>
+    <string name="signing_in">Signing you in safely...</string>
+    <string name="dont_have_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign Up</string>
+
+    <string name="save_credentials_title">Save Credentials?</string>
+    <string name="save_credentials_message">Would you like to save your login details for faster access next time?</string>
+    <string name="save_button">SAVE</string>
+    <string name="not_now_button">NOT NOW</string>
+
+    <string name="join_rozgaadi">Join RozGaadi</string>
+    <string name="empowering_tagline">Empowering Hunar, Connecting Avsar</string>
+    <string name="email_address">Email Address</string>
+    <string name="email_hint">Enter gmail Id</string>
+    <string name="mobile_number">Mobile Number</string>
+    <string name="mobile_hint">Enter Mobile number</string>
+    <string name="password_security_hint">Minimum 6 characters for security</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="setting_up_profile">Setting up your profile...</string>
+    <string name="create_account">CREATE ACCOUNT</string>
+    <string name="already_have_account">Already have an account?</string>
+
+    <string name="reset_password">Reset Password</string>
+    <string name="reset_password_instruction">Enter your username and we will send a reset link to your registered email.</string>
+    <string name="send_reset_link">SEND RESET LINK</string>
+    <string name="back_to_login">Back to Login</string>
+
+    <!-- Hub Screen -->
+    <string name="my_rozgaadi">My RozGaadi</string>
+    <string name="good_morning">Good Morning</string>
+    <string name="good_afternoon">Good Afternoon</string>
+    <string name="good_evening">Good Evening</string>
+    <string name="good_night">Good Night</string>
+    <string name="your_goal_today">Your Goal Today?</string>
+    <string name="explore_hubs">Explore the hubs below to get started</string>
+    <string name="community_hub">COMMUNITY HUB</string>
+    <string name="quick_actions">QUICK ACTIONS</string>
+    <string name="join_to_earn">Join to Earn (Hunar)</string>
+    <string name="join_to_earn_desc">Collaborate on projects and showcase your skills to earn daily.</string>
+    <string name="partner_to_hire">Partner to Hire (Avsar)</string>
+    <string name="partner_to_hire_desc">Find trusted talent and build your team for any work project.</string>
+
+    <string name="new_to_rozgaadi">New to RozGaadi?</string>
+    <string name="hunar_title">Hunar (Skills)</string>
+    <string name="hunar_desc">Are you looking for work? Switch to \'Earn\' to find jobs based on your skills.</string>
+    <string name="avsar_title">Avsar (Opportunities)</string>
+    <string name="avsar_desc">Do you have work to give? Switch to \'Hire\' to post jobs and find talent.</string>
+    <string name="got_it">GOT IT</string>
+
+    <!-- Create Job Screen -->
+    <string name="create_new_avsar">Create New Avsar</string>
+    <string name="fill_details_talent">Fill in the details to find the right talent (Hunar) for your work.</string>
+    <string name="work_category">Work Category</string>
+    <string name="work_city">Work City</string>
+    <string name="short_title">Short Title</string>
+    <string name="title_hint">e.g. Need Painter</string>
+    <string name="describe_work">Describe the Work</string>
+    <string name="exact_address">Exact Work Address</string>
+    <string name="address_hint">Enter street, landmark, etc.</string>
+    <string name="dont_know_address">Don\'t know the address?</string>
+    <string name="detecting">Detecting...</string>
+    <string name="auto_detect">Auto-detect</string>
+    <string name="requirements">Requirements</string>
+    <string name="req_hint">e.g. Must bring own tools</string>
+    <string name="contact_number">Your Contact Number</string>
+    <string name="secondary_number_opt">Secondary Mobile Number (Optional)</string>
+    <string name="secondary_hint">Secondary number</string>
+    <string name="workers">Workers</string>
+    <string name="rate_head">Rate/Head</string>
+    <string name="hiring_type">Hiring Type</string>
+    <string name="hiring_daily">Daily Wage</string>
+    <string name="hiring_weekly">Weekly Wage</string>
+    <string name="hiring_monthly">Monthly Wage</string>
+    <string name="hiring_one_time">One-time / Contract</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="food_provided">Food Provided by me</string>
+    <string name="add_work_image">Add Work Image (Optional)</string>
+    <string name="change_image">Change Image</string>
+    <string name="update_opportunity">UPDATE OPPORTUNITY</string>
+    <string name="post_opportunity">POST OPPORTUNITY</string>
+    <string name="post_accurate_details">Post accurate details to get better responses from talent.</string>
+
+    <!-- Discover Job Screen -->
+    <string name="discover_avsar">Discover Avsar</string>
+    <string name="my_location">MY LOCATION</string>
+    <string name="current_city">Current City</string>
+    <string name="not_set">Not Set</string>
+    <string name="available_avsar">AVAILABLE AVSAR</string>
+    <string name="no_jobs_found">No jobs found in your area yet.</string>
+    <string name="interested_tap_hint">Tap on \'Interested\' to let the provider know you are available.</string>
+    <string name="interested">Interested</string>
+    <string name="by_prefix">By </string>
+    <string name="workers_label">Workers</string>
+    <string name="day_suffix">/day</string>
+    <string name="per_person">per person</string>
+
+    <!-- Hub Titles & Tabs -->
+    <string name="talent_hub_title">My Hunar Hub (Earning)</string>
+    <string name="recruit_hub_title">My Avsar Hub (Hiring)</string>
+    <string name="summary_tab">Summary</string>
+    <string name="raised_requests_tab">Raised Requests</string>
+    <string name="approved_work_tab">Approved Work</string>
+    <string name="rejected_requests_tab">Rejected Requests</string>
+    <string name="my_postings_tab">My Postings</string>
+    <string name="received_interests_tab">Received Interests</string>
+    <string name="approved_hires_tab">Approved Hires</string>
+    <string name="rejected_interests_tab">Rejected Interests</string>
+
+    <!-- Greetings & Inspirations -->
+    <string name="ready_to_showcase">Ready to showcase your skills today?</string>
+    <string name="keep_up_work">Keep up the great work!</string>
+    <string name="review_progress">Reviewing today\'s progress?</string>
+    <string name="rest_well">Rest well, new opportunities await!</string>
+    <string name="find_best_talent">Let\'s find the best talent today!</string>
+    <string name="hiring_next_project">Hiring for your next big project?</string>
+    <string name="reviewing_candidate_interests">Reviewing candidate interests?</string>
+    <string name="planning_workforce">Planning your tomorrow\'s workforce?</string>
+    <string name="success_inspiration_talent">Over 500+ workers found work in your city this week!</string>
+    <string name="success_inspiration_recruit">Trusted by 200+ local businesses for reliable hiring!</string>
+
+    <!-- Analytics -->
+    <string name="earning_analytics">Earning Analytics</string>
+    <string name="hiring_analytics">Hiring Analytics</string>
+    <string name="openings_stat">Openings</string>
+    <string name="pending_stat">Pending</string>
+    <string name="approved_stat">Approved</string>
+    <string name="rejected_stat">Rejected</string>
+    <string name="open_posts_stat">Open Posts</string>
+    <string name="interests_stat">Interests</string>
+    <string name="hired_stat">Hired</string>
+
+    <!-- Pro Tips -->
+    <string name="pro_tip_talent">A complete profile with a phone number gets you 3x more job interests!</string>
+    <string name="pro_tip_recruit">Adding a fair daily wage (₹) helps you find skilled workers much faster!</string>
+
+    <!-- Dashboard/Workflow -->
+    <string name="worker_dashboard">WORKER DASHBOARD</string>
+    <string name="hiring_workflow">HIRING WORKFLOW</string>
+    <string name="find_nearby_jobs">Find Nearby Jobs</string>
+    <string name="explore_work_desc">Explore work opportunities in your area</string>
+    <string name="raised_requests_label">Raised Requests (%1$d)</string>
+    <string name="track_interests_desc">Track status of your sent interests</string>
+    <string name="approved_work_label">Approved Work (%1$d)</string>
+    <string name="confirmed_projects_desc">Your confirmed upcoming projects</string>
+    <string name="rejected_requests_label">Rejected Requests (%1$d)</string>
+    <string name="not_moved_forward_desc">View interests that were not moved forward</string>
+    <string name="create_new_avsar_tile">Create New Avsar</string>
+    <string name="find_talent_desc">Find talent for your next work project</string>
+    <string name="my_posts_label">My Posts (%1$d)</string>
+    <string name="manage_listings_desc">Manage your job listings</string>
+    <string name="received_interests_label">Received Interests (%1$d)</string>
+    <string name="review_accept_desc">Review and accept workers</string>
+    <string name="approved_hires_label">Approved Hires (%1$d)</string>
+    <string name="contact_confirmed_talent_desc">Contact confirmed talent</string>
+    <string name="rejected_interests_label">Rejected Interests (%1$d)</string>
+    <string name="view_rejected_candidate_desc">View rejected candidate requests</string>
+
+    <!-- Labels & Details -->
+    <string name="status_label">Status: %1$s</string>
+    <string name="provider_phone_label">Provider Phone: %1$s</string>
+    <string name="worker_phone_label">Worker Phone: %1$s</string>
+    <string name="reason_label">Reason: %1$s</string>
+    <string name="rejected_by">Rejected by %1$s</string>
+    <string name="no_pending_requests">No pending requests</string>
+    <string name="no_approved_work">No approved work</string>
+    <string name="no_rejected_requests">No rejected requests</string>
+    <string name="no_postings_found">No %1$s postings found</string>
+    <string name="no_new_interests">No new interests received</string>
+    <string name="no_approved_hires">No approved hires yet</string>
+    <string name="no_rejected_interests">No rejected interests</string>
+    <string name="open_filter">Open (%1$d)</string>
+    <string name="closed_filter">Closed (%1$d)</string>
+
+    <!-- Components -->
+    <string name="pro_tip_label">PRO TIP</string>
+    <string name="set_location">Set Location</string>
+    <string name="empty_state_daily_hint">New opportunities are added daily. Keep checking back!</string>
+    <string name="loading_rozgaadi">ROZGAADI ON THE WAY...</string>
+    <string name="fetching_avsar">Fetching the latest Avsar</string>
+    <string name="community_pulse_label">COMMUNITY PULSE</string>
+    <string name="community_pulse_desc">%1$d+ people are active in %2$s right now. You\'re in good company!</string>
+
+    <!-- Rejection Dialog -->
+    <string name="rejection_reason_title">Reason for Rejection</string>
+    <string name="confirm_rejection">Confirm Rejection</string>
+    <string name="rejection_hired_someone">Already hired someone</string>
+    <string name="rejection_profile_mismatch">Worker profile not matching</string>
+    <string name="rejection_other">Other reason</string>
+    <string name="rejection_specify_hint">Specify reason (Optional)</string>
+    <string name="rejection_not_mentioned">Reason not mentioned</string>
+
+    <!-- Job Details Screen -->
+    <string name="work_overview">Work Overview</string>
+    <string name="special_requirements">Special Requirements:</string>
+    <string name="job_details">Job Details</string>
+    <string name="work_location">Work Location</string>
+    <string name="address_landmark">Address / Landmark</string>
+    <string name="contact_for_location">Contact for location</string>
+    <string name="team_size_needed">Team Size Needed</string>
+    <string name="daily_wage_offering">Daily Wage Offering</string>
+    <string name="alternative_contact">Alternative Contact</string>
+    <string name="about_provider">About the Provider</string>
+    <string name="verified_provider_since">Verified Provider since %1$s</string>
+    <string name="review_details_hint">Review the overview and provider details before showing interest.</string>
+    <string name="interest_already_sent">Interest Already Sent</string>
+    <string name="im_interested">I\'m Interested</string>
+
+    <!-- Job Types -->
+    <string name="job_type_farming">Farming</string>
+    <string name="job_type_electrician">Electrician</string>
+    <string name="job_type_construction">Construction</string>
+    <string name="job_type_general">General</string>
 </resources>

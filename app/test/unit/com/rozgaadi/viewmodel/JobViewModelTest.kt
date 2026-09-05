@@ -464,4 +464,5 @@ class FakeJobRepository : JobRepository {
     }
 
     override fun sendNotification(receiverId: String, notification: AppNotification) {}
+    override fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit) { onComplete("https://fake.url") }
 }

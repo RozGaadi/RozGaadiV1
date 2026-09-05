@@ -3,6 +3,7 @@ package com.rozgaadi.service
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -40,8 +41,19 @@ class NotificationService : Service() {
                 currentUserId = userId
                 currentCity = city
                 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    startForeground(1, createForegroundNotification())
+                // --- START FOREGROUND SERVICE (Universal Compatibility) ---
+                val notification = createMinimalForegroundNotification()
+                
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    // Android 14+ (API 34+)
+                    startForeground(
+                        FOREGROUND_SERVICE_ID,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                    )
+                } else {
+                    // Android 6.0 to Android 13
+                    startForeground(FOREGROUND_SERVICE_ID, notification)
                 }
                 
                 if (!city.isNullOrBlank()) {
@@ -60,60 +72,94 @@ class NotificationService : Service() {
         return START_STICKY
     }
 
+    companion object {
+        const val FOREGROUND_SERVICE_ID = 1001
+        const val CHANNEL_SERVICE = "notification_service_channel"
+        const val CHANNEL_ALERTS = "rozgaadi_alerts"
+    }
+
     private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java) ?: return
             
-            // Channel for the foreground service itself
+            // 1. FOREGROUND SERVICE CHANNEL - SILENT
             val serviceChannel = NotificationChannel(
-                "notification_service_channel",
+                CHANNEL_SERVICE,
                 "RozGaadi Background Service",
-                NotificationManager.IMPORTANCE_LOW
-            )
+                NotificationManager.IMPORTANCE_MIN
+            ).apply {
+                description = "Required for background job monitoring"
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
+                setBypassDnd(false)
+                enableLights(false)
+                enableVibration(false)
+                setSound(null, null)
+                vibrationPattern = null
+            }
             manager.createNotificationChannel(serviceChannel)
             
-            // Channel for actual user alerts
+            // 2. ALERTS CHANNEL - HIGH PRIORITY
             val alertsChannel = NotificationChannel(
-                "rozgaadi_alerts",
+                CHANNEL_ALERTS,
                 "RozGaadi Alerts",
                 NotificationManager.IMPORTANCE_HIGH
-            )
+            ).apply {
+                description = "Job alerts, application updates, messages"
+                setShowBadge(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                enableVibration(true)
+                enableLights(true)
+            }
             manager.createNotificationChannel(alertsChannel)
         }
     }
 
-    private fun createForegroundNotification(): Notification {
-        return NotificationCompat.Builder(this, "notification_service_channel")
-            .setContentTitle("RozGaadi is active")
-            .setContentText("Listening for job updates in ${currentCity ?: "your area"}")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+    private fun createMinimalForegroundNotification(): Notification {
+        val icon = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            android.R.color.transparent
+        } else {
+            android.R.drawable.ic_menu_report_image
+        }
+
+        return NotificationCompat.Builder(this, CHANNEL_SERVICE)
+            .setContentTitle("")
+            .setContentText("")
+            .setSubText("")
+            .setSmallIcon(icon)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setOnlyAlertOnce(true)
+            .setColorized(false)
+            .setSilent(true)
             .build()
     }
 
     private fun startListeners(userId: String, city: String) {
         Log.d("NotificationService", "Starting listeners - User: $userId, City: $city")
 
-        // 1. Personal Listener (Applications, Results)
+        // 1. Personal Listener
         val personalPath = "notifications/$userId"
         Log.d("NotificationService", "Listening for personal notifications at: $personalPath")
         val personalRef = db.reference.child(personalPath)
         personalListener = object : ChildEventListener {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-                val value = snapshot.value
                 val notification = snapshot.getValue(AppNotification::class.java)
-                
                 if (notification == null) {
-                    Log.e("NotificationService", "Failed to parse notification object! Raw data: $value")
+                    Log.e("NotificationService", "Failed to parse notification object! Raw: ${snapshot.value}")
                     return
                 }
 
                 if (!notification.isRead) {
                     val age = Math.abs(System.currentTimeMillis() - notification.timestamp)
-                    Log.d("NotificationService", "Personal notification added: ${snapshot.key}, time diff: $age ms")
-                    // Show if within 1 hour window
+                    Log.d("NotificationService", "Personal notification added: ${snapshot.key}, age: $age ms")
                     if (age < 3600000) {
                         showRealNotification(notification)
+                    } else {
+                        Log.d("NotificationService", "Skipping old personal notification (age: $age ms)")
                     }
                 }
             }
@@ -126,34 +172,30 @@ class NotificationService : Service() {
         }
         personalRef.addChildEventListener(personalListener!!)
 
-        // 2. City Broadcast Listener (New Jobs)
+        // 2. Broadcast Listener
         val broadcastPath = "broadcasts/$city"
         Log.d("NotificationService", "Listening for broadcasts at: $broadcastPath")
         val broadcastRef = db.reference.child(broadcastPath)
-
         broadcastListener = object : ChildEventListener {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-                val value = snapshot.value
                 val notification = snapshot.getValue(AppNotification::class.java)
-                
                 if (notification == null) {
-                    Log.e("NotificationService", "Failed to parse broadcast object! Raw data: $value")
+                    Log.e("NotificationService", "Failed to parse broadcast object! Raw: ${snapshot.value}")
                     return
                 }
 
                 if (notification.id.isNotBlank()) {
                     val age = Math.abs(System.currentTimeMillis() - notification.timestamp)
-                    Log.d("NotificationService", "Broadcast received: ${snapshot.key}, time diff: $age ms, sender: ${notification.senderId}")
+                    Log.d("NotificationService", "Broadcast received: ${snapshot.key}, age: $age ms")
                     
-                    // Don't show if I am the one who posted it
                     if (notification.senderId != userId) {
-                        // Show if within 1 hour window
                         if (age < 3600000) {
-                            Log.d("NotificationService", "Triggering alert for: ${notification.title}")
                             showRealNotification(notification)
                         } else {
                             Log.d("NotificationService", "Skipping old broadcast (diff: $age ms)")
                         }
+                    } else {
+                        Log.d("NotificationService", "Ignoring self-posted broadcast")
                     }
                 }
             }
@@ -168,7 +210,7 @@ class NotificationService : Service() {
     }
 
     private fun showRealNotification(appNotification: AppNotification) {
-        Log.d("NotificationService", "[REAL NOTIFICATION SENT] ID: ${appNotification.id}, Title: ${appNotification.title}, Type: ${appNotification.type}")
+        Log.d("NotificationService", "[REAL NOTIFICATION SENT] ID: ${appNotification.id}, Title: ${appNotification.title}")
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
@@ -179,7 +221,7 @@ class NotificationService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = NotificationCompat.Builder(this, "rozgaadi_alerts")
+        val builder = NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(appNotification.title)
             .setContentText(appNotification.message)

@@ -5,12 +5,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.rozgaadi.ui.utils.LanguageUtils
 import com.rozgaadi.viewmodel.impl.AuthViewModel
 import com.rozgaadi.viewmodel.impl.JobViewModel
 
 @Composable
 fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, onBack: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val job = jobViewModel.selectedJob
     val provider = jobViewModel.selectedJobProvider
     val currentUserId = authViewModel.currentUserId
@@ -19,6 +21,15 @@ fun JobDetailsScreen(authViewModel: AuthViewModel, jobViewModel: JobViewModel, o
 
     LaunchedEffect(job?.providerId) {
         job?.providerId?.let { jobViewModel.fetchProviderProfile(it) }
+    }
+    
+    LaunchedEffect(job) {
+        if (job != null) {
+            val currentLang = LanguageUtils.getAppLocale(context)
+            if (currentLang == "hi") {
+                jobViewModel.translateJobDetails(job, "hi")
+            }
+        }
     }
     
     val onInterestClick = remember(job, currentUserId, currentUserName, currentUserMobile) {

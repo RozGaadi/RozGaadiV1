@@ -2,6 +2,7 @@ package com.rozgaadi.ui.utils
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import com.rozgaadi.R
 
 object JobUiProvider {
     /**
@@ -10,10 +11,10 @@ object JobUiProvider {
      * by simply adding them to this map without changing the Screen logic.
      */
     private val typeMetadata = mapOf(
-        "Farming" to JobUiMetadata(Icons.Default.Agriculture, "Farming work"),
-        "Electrician" to JobUiMetadata(Icons.Default.ElectricBolt, "Electrician work"),
-        "Construction" to JobUiMetadata(Icons.Default.Construction, "Construction work"),
-        "General" to JobUiMetadata(Icons.Default.Work, "General work")
+        "Farming" to JobUiMetadata(Icons.Default.Agriculture, "Farming work", R.string.job_type_farming),
+        "Electrician" to JobUiMetadata(Icons.Default.ElectricBolt, "Electrician work", R.string.job_type_electrician),
+        "Construction" to JobUiMetadata(Icons.Default.Construction, "Construction work", R.string.job_type_construction),
+        "General" to JobUiMetadata(Icons.Default.Work, "General work", R.string.job_type_general)
     )
 
     fun getMetadata(jobType: String): JobUiMetadata {

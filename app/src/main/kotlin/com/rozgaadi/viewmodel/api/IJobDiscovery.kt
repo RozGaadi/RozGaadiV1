@@ -18,4 +18,5 @@ interface IJobDiscovery {
     fun fetchUserProfile(userId: String)
     fun fetchMyApplications(workerId: String)
     fun applyForJob(job: com.rozgaadi.model.impl.Job, workerId: String, workerName: String, workerPhone: String, onComplete: (Boolean) -> Unit)
+    fun translateJobDetails(job: Job, targetLanguage: String)
 }

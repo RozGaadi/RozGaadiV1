@@ -14,12 +14,16 @@ interface IJobPosting {
     var jobType: String
     var countOfPeople: String
     var laborCostPerPerson: String
+    var foodProvided: Boolean
+    var hiringType: String
+    var selectedImageUri: android.net.Uri?
     var isPosting: Boolean
     var isDetectingAddress: Boolean
     var editingJobId: String?
     var validationErrors: Set<String>
 
     fun postJob(providerId: String, providerName: String, onComplete: (Boolean) -> Unit)
+    fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit)
     fun initializeProviderDetails(phone: String)
     fun onFieldChanged(field: String)
     fun prepareEdit(job: Job)

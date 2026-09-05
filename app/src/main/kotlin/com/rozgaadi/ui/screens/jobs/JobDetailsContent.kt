@@ -1,7 +1,5 @@
 package com.rozgaadi.ui.screens.jobs
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,21 +10,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.rozgaadi.R
 import com.rozgaadi.model.impl.Job
 import com.rozgaadi.model.impl.User
 import com.rozgaadi.ui.components.RozGaadiFooter
-import com.rozgaadi.ui.components.RozGaadiScreen
-import java.text.SimpleDateFormat
-import java.util.*
+import com.rozgaadi.ui.utils.JobUiProvider
 
 @Composable
 fun JobDetailsContent(
@@ -36,6 +36,7 @@ fun JobDetailsContent(
     onBack: () -> Unit,
     onInterestClick: () -> Unit
 ) {
+    val metadata = remember(job.type) { JobUiProvider.getMetadata(job.type) }
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(
             modifier = Modifier
@@ -50,6 +51,23 @@ fun JobDetailsContent(
                     )
                 )
         ) {
+            if (!job.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = job.imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))
+                            )
+                        )
+                )
+            }
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.padding(16.dp).statusBarsPadding().background(Color.White.copy(alpha = 0.2f), CircleShape)
@@ -67,7 +85,7 @@ fun JobDetailsContent(
                     shape = RoundedCornerShape(8.dp)
                 ) { 
                     Text(
-                        job.type.uppercase(), 
+                        stringResource(metadata.titleRes).uppercase(), 
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Black,
                         color = Color.White, 
@@ -86,7 +104,7 @@ fun JobDetailsContent(
                     Icon(Icons.Default.Verified, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "By ${job.providerName}", 
+                        text = stringResource(R.string.by_prefix) + job.providerName, 
                         style = MaterialTheme.typography.titleMedium, 
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -110,7 +128,7 @@ fun JobDetailsContent(
                     contentPadding = PaddingValues(top = 32.dp, bottom = 32.dp)
                 ) {
                     item {
-                        Text("Work Overview", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.work_overview), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(16.dp))
                         
                         Surface(
@@ -124,7 +142,7 @@ fun JobDetailsContent(
                                 Text(text = job.description, style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp)
                                 if (job.requirements.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(20.dp))
-                                    Text("Special Requirements:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.special_requirements), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(text = job.requirements, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -133,20 +151,32 @@ fun JobDetailsContent(
                         
                         Spacer(modifier = Modifier.height(32.dp))
                         
-                        Text("Job Details", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.job_details), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(16.dp))
                         
-                        DetailItem(icon = Icons.Default.LocationOn, label = "Work Location", value = job.city)
-                        DetailItem(icon = Icons.Default.Home, label = "Address / Landmark", value = job.address.ifEmpty { "Contact for location" })
-                        DetailItem(icon = Icons.Default.Groups, label = "Team Size Needed", value = "${job.countOfPeople} Workers")
-                        DetailItem(icon = Icons.Default.Payments, label = "Daily Wage Offering", value = "₹${job.laborCostPerPerson} per person")
+                        DetailItem(icon = Icons.Default.LocationOn, label = stringResource(R.string.work_location), value = job.city)
+                        DetailItem(icon = Icons.Default.Home, label = stringResource(R.string.address_landmark), value = job.address.ifEmpty { stringResource(R.string.contact_for_location) })
+                        DetailItem(icon = Icons.Default.Groups, label = stringResource(R.string.team_size_needed), value = "${job.countOfPeople} " + stringResource(R.string.workers_label))
+                        DetailItem(icon = Icons.Default.Payments, label = stringResource(R.string.daily_wage_offering), value = "₹${job.laborCostPerPerson} " + stringResource(R.string.per_person))
+                        if (job.foodProvided) {
+                            DetailItem(icon = Icons.Default.Restaurant, label = stringResource(R.string.food_provided), value = stringResource(R.string.yes))
+                        }
+                        if (job.hiringType != "One-time") {
+                            val hiringTypeRes = when(job.hiringType) {
+                                "Daily" -> R.string.hiring_daily
+                                "Weekly" -> R.string.hiring_weekly
+                                "Monthly" -> R.string.hiring_monthly
+                                else -> R.string.hiring_one_time
+                            }
+                            DetailItem(icon = Icons.Default.CalendarToday, label = stringResource(R.string.hiring_type), value = stringResource(hiringTypeRes))
+                        }
                         if (job.secondaryPhone.isNotBlank()) {
-                            DetailItem(icon = Icons.Default.PhoneIphone, label = "Alternative Contact", value = job.secondaryPhone)
+                            DetailItem(icon = Icons.Default.PhoneIphone, label = stringResource(R.string.alternative_contact), value = job.secondaryPhone)
                         }
                         
                         Spacer(modifier = Modifier.height(32.dp))
                         
-                        Text("About the Provider", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.about_provider), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(16.dp))
                         
                         Surface(
@@ -169,7 +199,7 @@ fun JobDetailsContent(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(text = job.providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                                     val registrationDate = providerProfile?.getFormattedRegistrationDate() ?: "January 2024"
-                                    Text(text = "Verified Provider since $registrationDate", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                                    Text(text = stringResource(R.string.verified_provider_since, registrationDate), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                         }
@@ -177,7 +207,7 @@ fun JobDetailsContent(
                     
                     item {
                         RozGaadiFooter(
-                            infoText = "Review the overview and provider details before showing interest.",
+                            infoText = stringResource(R.string.review_details_hint),
                             showBranding = false
                         )
                     }
@@ -200,7 +230,7 @@ fun JobDetailsContent(
                         colors = if (hasApplied) ButtonDefaults.buttonColors(containerColor = Color.Gray) else ButtonDefaults.buttonColors()
                     ) {
                         Text(
-                            if (hasApplied) "Interest Already Sent" else "I'm Interested", 
+                            if (hasApplied) stringResource(R.string.interest_already_sent) else stringResource(R.string.im_interested),
                             style = MaterialTheme.typography.labelLarge, 
                             fontWeight = FontWeight.Black, 
                             letterSpacing = 1.sp

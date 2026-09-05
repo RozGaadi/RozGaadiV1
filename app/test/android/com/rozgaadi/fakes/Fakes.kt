@@ -53,4 +53,5 @@ class FakeJobRepository : JobRepository {
     override fun getProviderProfile(providerId: String, onResult: (User?) -> Unit) { onResult(User(id = providerId, username = "Fake")) }
     override fun updateUserSeenStats(userId: String, nearbyCount: Int, approvalsCount: Int, interestsCount: Int) {}
     override fun sendNotification(receiverId: String, notification: AppNotification) {}
+    override fun uploadJobImage(uri: android.net.Uri, onComplete: (String?) -> Unit) { onComplete("https://fake-url.com/image.jpg") }
 }

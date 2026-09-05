@@ -25,6 +25,7 @@ import com.rozgaadi.ui.screens.location.*
 import com.rozgaadi.ui.screens.profile.*
 import com.rozgaadi.ui.screens.misc.*
 import com.rozgaadi.ui.theme.RozGaadiTheme
+import com.rozgaadi.ui.utils.LanguageUtils
 import com.rozgaadi.ui.utils.NavigationState
 import com.rozgaadi.viewmodel.impl.AuthViewModel
 import com.rozgaadi.viewmodel.impl.JobViewModel
@@ -32,6 +33,7 @@ import com.rozgaadi.viewmodel.impl.JobViewModel
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LanguageUtils.applySavedLocale(this)
         enableEdgeToEdge()
         setContent {
             RozGaadiTheme {
