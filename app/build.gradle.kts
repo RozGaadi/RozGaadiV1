@@ -36,16 +36,12 @@ kover {
 
 android {
     namespace = "com.rozgaadi"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.rozgaadi"
         minSdk = 23
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -246,6 +242,14 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
 
     implementation(libs.play.services.location)
+
+    // Security Patches: Force-aligning transitive dependencies to resolve security vulnerabilities
+    constraints {
+        implementation(libs.netty.codec.http) { because("CVE-2024-29025, CVE-2026-41417 (RCE/DoS)") }
+        implementation(libs.protobuf.java) { because("CVE-2024-7254 (DoS)") }
+        implementation(libs.jackson.databind) { because("CVE-2018-7489, CVE-2023-35116 (RCE)") }
+        implementation(libs.okio) { because("Ensures latest memory-safe I/O layer") }
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
